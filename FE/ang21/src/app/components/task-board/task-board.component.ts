@@ -30,12 +30,16 @@ export class TaskBoardComponent {
     map(tasks => tasks.filter(t => t.status === 'review'))
 );
 
+public testingTasks$: Observable<Task[]> = this.taskService.filteredTasks$.pipe(
+  map(tasks => tasks.filter(t => t.status === 'testing'))
+);
+
   public doneTasks$: Observable<Task[]> = this.taskService.filteredTasks$.pipe(
     map(tasks => tasks.filter(t => t.status === 'done'))
   );
 
   // Quick Add State
-  public activeQuickAddColumn: 'todo' | 'defined' | 'in-progress' | 'review' | 'done' | null = null;
+  public activeQuickAddColumn: 'todo' | 'defined' | 'in-progress' | 'review' |'testing' | 'done' | null = null;
   public quickAddTitle = '';
 
   // Local delete state
@@ -44,7 +48,7 @@ export class TaskBoardComponent {
   constructor(private taskService: TaskService) {}
 
   // Quick Add handlers
-  public openQuickAdd(column: 'todo' |'defined' | 'in-progress' | 'review' |'done'): void {
+  public openQuickAdd(column: 'todo' |'defined' | 'in-progress' | 'review' |'testing' |'done'): void {
     this.activeQuickAddColumn = column;
     this.quickAddTitle = '';
   }
@@ -54,7 +58,7 @@ export class TaskBoardComponent {
     this.quickAddTitle = '';
   }
 
-  public submitQuickAdd(column: 'todo' | 'defined' | 'in-progress' | 'review'  | 'done'): void {
+  public submitQuickAdd(column: 'todo' | 'defined' | 'in-progress' | 'review'  |'testing' | 'done'): void {
     if (!this.quickAddTitle || !this.quickAddTitle.trim()) {
       this.closeQuickAdd();
       return;
@@ -102,7 +106,7 @@ export class TaskBoardComponent {
   }
 
   public changeStatus(task: Task, direction: 'forward' | 'backward'): void {
-    const statusWorkflow: ('todo' | 'defined' | 'in-progress' | 'review' |'done')[] = ['todo','defined', 'in-progress', 'review', 'done'];
+    const statusWorkflow: ('todo' | 'defined' | 'in-progress' | 'review' |'testing' | 'done')[] = ['todo','defined', 'in-progress', 'review', 'testing', 'done'];
     const currentIndex = statusWorkflow.indexOf(task.status);
     let targetIndex = currentIndex;
 
