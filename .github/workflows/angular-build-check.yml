@@ -1,0 +1,37 @@
+name: Angular Frontend Build Verification
+
+on:
+  push:
+    branches: [ main, master, dev ]
+    paths:
+      - 'FE/ang21/**'
+  pull_request:
+    branches: [ main, master, dev ]
+    paths:
+      - 'FE/ang21/**'
+  workflow_dispatch:
+
+
+jobs:
+  build-frontend:
+    name: Build Frontend (ang21)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js Environment
+        uses: actions/setup-node@v4
+        with:
+          node-version: '21.7.3'
+          cache: 'npm'
+          cache-dependency-path: 'FE/ang21/package-lock.json'
+
+      - name: Install Frontend Dependencies
+        working-directory: FE/ang21
+        run: npm ci
+
+      - name: Compile & Build Angular Application
+        working-directory: FE/ang21
+        run: npm run build

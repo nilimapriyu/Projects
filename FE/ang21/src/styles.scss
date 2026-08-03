@@ -1,0 +1,157 @@
+/* Global Styling for SolarFlow */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+:root {
+  // Theme Color System (Solar Orange & Amber Slate - Dark Mode Default)
+  --primary-color: #f97316;       // Vibrant Orange 500
+  --primary-light: #fb923c;       // Light Orange 400
+  --primary-glow: rgba(249, 115, 22, 0.25);
+  --secondary-color: #ea580c;     // Ember Orange 600
+  
+  // Backgrounds & Surfaces (Glassmorphic Solar Dark Theme)
+  --bg-app: #0c0a09;              // Stone 950 (Warm dark obsidian)
+  --bg-sidebar: rgba(28, 25, 23, 0.5); // Stone 900 glass
+  --bg-column: rgba(41, 37, 36, 0.4);   // Stone 800 glass
+  --bg-card: rgba(68, 64, 60, 0.35);    // Stone 700 glass
+  --bg-card-inner: rgba(255, 255, 255, 0.015);
+  --bg-modal: rgba(28, 25, 23, 0.96);
+  --bg-active-nav: rgba(249, 115, 22, 0.08); // Orange selection bubble
+  
+  // Borders
+  --border-color: rgba(255, 255, 255, 0.05);
+  --border-focus: rgba(249, 115, 22, 0.4);
+  
+  // Typography
+  --text-bright: #fafaf9;         // Stone 50
+  --text-main: #e7e5e4;           // Stone 200
+  --text-muted: #878584;          // Stone 500
+  
+  // Functional Colors
+  --success-color: #10b981;
+  --warning-color: #f59e0b;
+  --danger-color: #ef4444;
+}
+
+body.light-theme {
+  // Light Mode Overrides (Solar Orange & Cream Slate Theme)
+  --bg-app: #fcfbfa;               // Warm light sand background
+  --bg-sidebar: rgba(244, 241, 238, 0.85); // Cream glass sidebar
+  --bg-column: rgba(239, 235, 230, 0.65);  // Warm grey column containers
+  --bg-card: #ffffff;             // Structured pure white task cards
+  --bg-card-inner: rgba(0, 0, 0, 0.005);
+  --bg-modal: #ffffff;
+  --bg-active-nav: rgba(249, 115, 22, 0.07); // Light orange bubble
+  
+  // Borders
+  --border-color: rgba(0, 0, 0, 0.07);
+  --border-focus: rgba(249, 115, 22, 0.45);
+  
+  // Typography (Dark Slate / Warm charcoal text)
+  --text-bright: #1c1917;         // Stone 900
+  --text-main: #44403c;           // Stone 700
+  --text-muted: #78716c;          // Stone 500
+
+  // Modified light background gradients
+  background-image: 
+    radial-gradient(at 0% 0%, rgba(249, 115, 22, 0.04) 0px, transparent 50%),
+    radial-gradient(at 100% 100%, rgba(245, 158, 11, 0.02) 0px, transparent 50%);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--bg-app);
+  color: var(--text-main);
+  font-family: 'Inter', sans-serif;
+  overflow: hidden;
+  height: 100vh;
+  width: 100vw;
+  // Sunset solar aura gradients
+  background-image: 
+    radial-gradient(at 0% 0%, rgba(249, 115, 22, 0.05) 0px, transparent 50%),
+    radial-gradient(at 100% 100%, rgba(245, 158, 11, 0.03) 0px, transparent 50%);
+}
+
+// Global Custom Buttons
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 1.25rem;
+  border-radius: 12px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  user-select: none;
+
+  &:active {
+    transform: scale(0.98);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+  color: #ffffff;
+  box-shadow: 0 4px 14px var(--primary-glow);
+  
+  &:hover {
+    box-shadow: 0 6px 20px rgba(249, 115, 22, 0.5);
+    transform: translateY(-1px);
+  }
+}
+
+.btn-secondary {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--border-color);
+  color: var(--text-bright);
+  backdrop-filter: blur(5px);
+  
+  &:hover {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.15);
+  }
+}
+
+.btn-danger {
+  background: linear-gradient(135deg, var(--danger-color), #b91c1c);
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(239, 68, 68, 0.25);
+  
+  &:hover {
+    box-shadow: 0 6px 20px rgba(239, 68, 68, 0.4);
+    transform: translateY(-1px);
+  }
+}
+
+.btn-icon {
+  width: 44px;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
