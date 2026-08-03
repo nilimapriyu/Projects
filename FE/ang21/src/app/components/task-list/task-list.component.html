@@ -1,0 +1,107 @@
+<div class="list-container">
+  <div class="table-card">
+    <table class="zenith-table">
+      <thead>
+        <tr>
+          <th (click)="toggleSort('title')" class="sortable">
+            <div class="th-content">
+              <span>Task Name</span>
+              <span class="sort-icon" *ngIf="(sortBy$ | async) === 'title'">
+                {{ (sortDirection$ | async) === 'asc' ? '▲' : '▼' }}
+              </span>
+            </div>
+          </th>
+          <th>Category</th>
+          <th (click)="toggleSort('priority')" class="sortable">
+            <div class="th-content">
+              <span>Priority</span>
+              <span class="sort-icon" *ngIf="(sortBy$ | async) === 'priority'">
+                {{ (sortDirection$ | async) === 'asc' ? '▲' : '▼' }}
+              </span>
+            </div>
+          </th>
+          <th (click)="toggleSort('dueDate')" class="sortable">
+            <div class="th-content">
+              <span>Due Date</span>
+              <span class="sort-icon" *ngIf="(sortBy$ | async) === 'dueDate'">
+                {{ (sortDirection$ | async) === 'asc' ? '▲' : '▼' }}
+              </span>
+            </div>
+          </th>
+          <th (click)="toggleSort('status')" class="sortable">
+            <div class="th-content">
+              <span>Status</span>
+              <span class="sort-icon" *ngIf="(sortBy$ | async) === 'status'">
+                {{ (sortDirection$ | async) === 'asc' ? '▲' : '▼' }}
+              </span>
+            </div>
+          </th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngIf="(sortedTasks$ | async)?.length === 0">
+          <td colspan="6" class="empty-table-row">
+            <div class="empty-table-state">
+              <span class="empty-icon">📁</span>
+              <p>No matching tasks found. Try adjusting your search or filters.</p>
+            </div>
+          </td>
+        </tr>
+        <tr *ngFor="let task of sortedTasks$ | async" class="task-row">
+          <td class="task-cell-info">
+            <div class="task-title-group">
+              <span class="task-title">{{ task.title }}</span>
+              <span class="task-desc" *ngIf="task.description">{{ task.description }}</span>
+            </div>
+          </td>
+          <td>
+            <span class="category-tag">{{ getCategoryIcon(task.category) }} {{ task.category }}</span>
+          </td>
+          <td>
+            <span class="priority-badge" [ngClass]="task.priority">
+              {{ getPriorityLabel(task.priority) }}
+            </span>
+          </td>
+          <td class="date-cell">
+            <span>{{ task.dueDate }}</span>
+          </td>
+          <td>
+            <div class="status-select-inline">
+              <select [value]="task.status" (change)="updateStatus(task, $any($event.target).value)" class="inline-select" [ngClass]="task.status">
+                <option value="todo">📋 Refining</option>
+                <option value="in-progress">⚙️ In Progress</option>
+                <option value="review">🔍 Review</option>
+                <option value="done">✅ Done</option>
+              </select>
+            </div>
+          </td>
+          <td>
+            <div class="actions-cell">
+              <button class="action-btn edit" (click)="onEdit(task)" title="Edit Details">
+                ✏️
+              </button>
+              <button class="action-btn delete" (click)="confirmDelete(task)" title="Delete Task">
+                🗑️
+              </button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Deletion Confirmation Overlay -->
+<div class="local-confirm-modal" [class.open]="taskToDelete">
+  <div class="modal-backdrop-faded" (click)="cancelDelete()"></div>
+  <div class="confirm-card">
+    <div class="warn-badge">⚠️</div>
+    <h3>Delete Task?</h3>
+    <p>Are you sure you want to delete <strong>"{{ taskToDelete?.title }}"</strong>? This action is permanent and cannot be undone.</p>
+    <div class="confirm-actions">
+      <button class="btn btn-secondary" (click)="cancelDelete()">Keep Task</button>
+      <button class="btn btn-danger" (click)="onDeleteConfirmed()">Delete</button>
+    </div>
+  </div>
+</div>

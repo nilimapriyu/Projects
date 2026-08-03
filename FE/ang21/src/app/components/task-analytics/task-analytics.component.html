@@ -1,0 +1,95 @@
+<div class="analytics-container">
+  <!-- Top Metrics Row -->
+  <div class="analytics-grid-top">
+    
+    <!-- Completion Card -->
+    <div class="analytics-card progress-card">
+      <div class="card-header-simple">
+        <h3>Task Completion Rate</h3>
+      </div>
+      <div class="progress-radial-wrapper">
+        <div class="radial-progress-bar" [style.--value]="completionRate">
+          <div class="radial-inner">
+            <span class="pct-num">{{ completionRate }}%</span>
+            <span class="pct-label">Finished</span>
+          </div>
+        </div>
+        <div class="completion-details">
+          <p>You have completed <strong>{{ completedCount }}</strong> out of <strong>{{ totalCount }}</strong> tasks.</p>
+          <span class="efficiency-badge" *ngIf="completionRate >= 75">🚀 High Velocity</span>
+          <span class="efficiency-badge warning" *ngIf="completionRate > 0 && completionRate < 75">⚙️ Steady Progress</span>
+          <span class="efficiency-badge danger" *ngIf="totalCount > 0 && completionRate === 0">⚠️ Action Needed</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Urgent Actions Panel -->
+    <div class="analytics-card critical-card">
+      <div class="card-header-simple">
+        <h3>Critical Action Items</h3>
+        <span class="critical-indicator-badge" [class.danger]="criticalTasks.length > 0">
+          {{ criticalTasks.length }} Urgent
+        </span>
+      </div>
+      <div class="critical-list">
+        <div *ngIf="criticalTasks.length === 0" class="no-critical-state">
+          <div class="success-globe">✨</div>
+          <p>All clear! No pending high-priority or overdue tasks.</p>
+        </div>
+
+        <div *ngFor="let task of criticalTasks" class="critical-item" [ngClass]="task.priority">
+          <div class="item-left">
+            <span class="status-emoji">{{ getStatusEmoji(task.status) }}</span>
+            <div class="item-meta">
+              <span class="item-title">{{ task.title }}</span>
+              <span class="item-due">Due: {{ task.dueDate }}</span>
+            </div>
+          </div>
+          <span class="crit-badge" [ngClass]="task.priority">{{ getPriorityLabel(task.priority) }}</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Bottom Breakdown Row -->
+  <div class="analytics-grid-bottom">
+    
+    <!-- Category Metrics Card -->
+    <div class="analytics-card">
+      <div class="card-header-simple">
+        <h3>Workload by Category</h3>
+      </div>
+      <div class="bar-chart-list">
+        <div *ngFor="let metric of categoryMetrics" class="chart-item">
+          <div class="chart-label-group">
+            <span class="chart-label">{{ metric.label }}</span>
+            <span class="chart-value">{{ metric.count }} tasks ({{ metric.percentage }}%)</span>
+          </div>
+          <div class="chart-track">
+            <div class="chart-fill" [ngClass]="metric.colorClass" [style.width.%]="metric.percentage"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Priority Metrics Card -->
+    <div class="analytics-card">
+      <div class="card-header-simple">
+        <h3>Workload by Priority</h3>
+      </div>
+      <div class="bar-chart-list">
+        <div *ngFor="let metric of priorityMetrics" class="chart-item">
+          <div class="chart-label-group">
+            <span class="chart-label">{{ metric.label }}</span>
+            <span class="chart-value">{{ metric.count }} tasks ({{ metric.percentage }}%)</span>
+          </div>
+          <div class="chart-track">
+            <div class="chart-fill" [ngClass]="metric.colorClass" [style.width.%]="metric.percentage"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
