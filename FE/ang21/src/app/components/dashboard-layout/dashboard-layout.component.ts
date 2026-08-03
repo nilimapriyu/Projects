@@ -2,7 +2,7 @@ import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
-import { Subscription } from 'rxjs';
+import { Subscription, combineLatest } from 'rxjs';
 import { TaskService } from '../../services/task.service';
 import { Task } from '../../models/task.model';
 
@@ -38,6 +38,10 @@ export class DashboardLayoutComponent implements OnInit, OnDestroy {
   // Notification Banner
   public alert: { message: string; type: 'success' | 'danger' | 'info' } | null = null;
 
+  // User info loaded from API
+  public userName = '';
+  public userRole = '';
+
   private subs = new Subscription();
 
   constructor(
@@ -46,8 +50,25 @@ export class DashboardLayoutComponent implements OnInit, OnDestroy {
   ) {
     this.initForm();
   }
-
   ngOnInit(): void {
+    // Load initial data concurrently using combineLatest
+    this.subs.add(
+      combineLatest([
+        this.taskService.getTasks(),
+        this.taskService.getUserProfile()
+      ]).subscribe({
+        next: ([tasks, profile]) => {
+          console.log('Successfully loaded all initial API data using combineLatest');
+          this.userName = profile.name;
+          this.userRole = profile.role;
+        },
+        error: (err) => {
+          console.error('Error fetching initial API data', err);
+          this.showAlert('Failed to load initial workspace data', 'danger');
+        }
+      })
+    );
+
     // Read saved theme from LocalStorage on load
     const savedTheme = localStorage.getItem('solar_flow_theme');
     if (savedTheme === 'light') {

@@ -1,7 +1,9 @@
 import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable, Subject, combineLatest, of } from 'rxjs';
 import { delay, map, tap } from 'rxjs/operators';
 import { Task } from '../models/task.model';
+import { API_CONFIG } from '../config/api-endpoints.config';
 
 @Injectable({
   providedIn: 'root'
@@ -99,7 +101,7 @@ export class TaskService {
     }
   ];
 
-  constructor() {
+  constructor(private http: HttpClient) {
     this.loadInitialTasks();
   }
 
@@ -154,80 +156,171 @@ export class TaskService {
     this.createModalTrigger.next();
   }
 
+  private refreshTasks(): void {
+    if (!API_CONFIG.USE_MOCK_DATA) {
+      const url = `${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.tasks}`;
+      this.http.get<Task[]>(url).subscribe({
+        next: (tasks) => this.tasksSubject.next(tasks),
+        error: (err) => console.error('Failed to auto-refresh tasks', err)
+      });
+    }
+  }
+
   /**
    * GET all tasks
    */
   public getTasks(): Observable<Task[]> {
-    return of(this.tasksSubject.value).pipe(delay(250));
+    if (API_CONFIG.USE_MOCK_DATA) {
+      console.group('%c[Mock API Request] GET ' + API_CONFIG.ENDPOINTS.tasks, 'color: #3b82f6; font-weight: bold;');
+      console.log('Parameters: none');
+      console.groupEnd();
+      return of(this.tasksSubject.value).pipe(
+        delay(250),
+        tap(res => {
+          console.group('%c[Mock API Response] GET ' + API_CONFIG.ENDPOINTS.tasks + ' - 200 OK', 'color: #10b981; font-weight: bold;');
+          console.log('Response Body:', res);
+          console.groupEnd();
+        })
+      );
+    } else {
+      const url = `${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.tasks}`;
+      return this.http.get<Task[]>(url).pipe(
+        tap(tasks => this.tasksSubject.next(tasks))
+      );
+    }
   }
 
   /**
-   * CREATE a new task (Autoincrements numerical sequence ID)
+   * CREATE a new task
    */
   public createTask(taskInput: Omit<Task, 'id' | 'createdAt'>): Observable<Task> {
-    const currentTasks = this.tasksSubject.value;
-    
-    let maxIdNum = 0;
-    currentTasks.forEach(t => {
-      const match = t.id.match(/\d+/);
-      if (match) {
-        const num = parseInt(match[0], 10);
-        if (num > maxIdNum) {
-          maxIdNum = num;
+    if (API_CONFIG.USE_MOCK_DATA) {
+      console.group('%c[Mock API Request] POST ' + API_CONFIG.ENDPOINTS.tasks, 'color: #3b82f6; font-weight: bold;');
+      console.log('Payload:', taskInput);
+      console.groupEnd();
+
+      const currentTasks = this.tasksSubject.value;
+      let maxIdNum = 0;
+      currentTasks.forEach(t => {
+        const match = t.id.match(/\d+/);
+        if (match) {
+          const num = parseInt(match[0], 10);
+          if (num > maxIdNum) {
+            maxIdNum = num;
+          }
         }
-      }
-    });
-
-    const nextId = (maxIdNum + 1).toString();
-
-    const newTask: Task = {
-      ...taskInput,
-      id: nextId,
-      createdAt: new Date().toISOString().split('T')[0]
-    };
-
-    const updatedTasks = [...currentTasks, newTask];
-    
-    return of(newTask).pipe(
-      delay(200),
-      tap(() => this.saveToStorage(updatedTasks))
-    );
+      });
+      const nextId = (maxIdNum + 1).toString();
+      const newTask: Task = {
+        ...taskInput,
+        id: nextId,
+        createdAt: new Date().toISOString().split('T')[0]
+      };
+      const updatedTasks = [...currentTasks, newTask];
+      
+      return of(newTask).pipe(
+        delay(200),
+        tap((res) => {
+          console.group('%c[Mock API Response] POST ' + API_CONFIG.ENDPOINTS.tasks + ' - 201 Created', 'color: #10b981; font-weight: bold;');
+          console.log('Response Body:', res);
+          console.groupEnd();
+          this.saveToStorage(updatedTasks);
+        })
+      );
+    } else {
+      const url = `${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.tasks}`;
+      return this.http.post<Task>(url, taskInput).pipe(
+        tap(() => this.refreshTasks())
+      );
+    }
   }
 
   /**
    * UPDATE an existing task
    */
   public updateTask(id: string, updates: Partial<Task>): Observable<Task> {
-    const currentTasks = this.tasksSubject.value;
-    const taskIndex = currentTasks.findIndex(t => t.id === id);
-    
-    if (taskIndex === -1) {
-      throw new Error(`Task with id ${id} not found.`);
+    if (API_CONFIG.USE_MOCK_DATA) {
+      console.group('%c[Mock API Request] PUT ' + API_CONFIG.ENDPOINTS.tasks + '/' + id, 'color: #3b82f6; font-weight: bold;');
+      console.log('Payload Updates:', updates);
+      console.groupEnd();
+
+      const currentTasks = this.tasksSubject.value;
+      const taskIndex = currentTasks.findIndex(t => t.id === id);
+      if (taskIndex === -1) {
+        throw new Error(`Task with id ${id} not found.`);
+      }
+      const updatedTask = {
+        ...currentTasks[taskIndex],
+        ...updates
+      };
+      const updatedTasks = [...currentTasks];
+      updatedTasks[taskIndex] = updatedTask;
+
+      return of(updatedTask).pipe(
+        delay(200),
+        tap((res) => {
+          console.group('%c[Mock API Response] PUT ' + API_CONFIG.ENDPOINTS.tasks + '/' + id + ' - 200 OK', 'color: #10b981; font-weight: bold;');
+          console.log('Response Body:', res);
+          console.groupEnd();
+          this.saveToStorage(updatedTasks);
+        })
+      );
+    } else {
+      const url = `${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.tasks}/${id}`;
+      return this.http.put<Task>(url, updates).pipe(
+        tap(() => this.refreshTasks())
+      );
     }
-
-    const updatedTask = {
-      ...currentTasks[taskIndex],
-      ...updates
-    };
-
-    const updatedTasks = [...currentTasks];
-    updatedTasks[taskIndex] = updatedTask;
-
-    return of(updatedTask).pipe(
-      delay(200),
-      tap(() => this.saveToStorage(updatedTasks))
-    );
   }
 
   /**
    * DELETE a task
    */
   public deleteTask(id: string): Observable<boolean> {
-    const updatedTasks = this.tasksSubject.value.filter(t => t.id !== id);
-    
-    return of(true).pipe(
-      delay(200),
-      tap(() => this.saveToStorage(updatedTasks))
-    );
+    if (API_CONFIG.USE_MOCK_DATA) {
+      console.group('%c[Mock API Request] DELETE ' + API_CONFIG.ENDPOINTS.tasks + '/' + id, 'color: #3b82f6; font-weight: bold;');
+      console.log('Parameters: id =', id);
+      console.groupEnd();
+
+      const updatedTasks = this.tasksSubject.value.filter(t => t.id !== id);
+      return of(true).pipe(
+        delay(200),
+        tap((res) => {
+          console.group('%c[Mock API Response] DELETE ' + API_CONFIG.ENDPOINTS.tasks + '/' + id + ' - 200 OK', 'color: #10b981; font-weight: bold;');
+          console.log('Response Body:', res);
+          console.groupEnd();
+          this.saveToStorage(updatedTasks);
+        })
+      );
+    } else {
+      const url = `${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.tasks}/${id}`;
+      return this.http.delete<void>(url).pipe(
+        map(() => true),
+        tap(() => this.refreshTasks())
+      );
+    }
+  }
+
+  /**
+   * GET mock or real user profile (used to demonstrate combineLatest in ngOnInit)
+   */
+  public getUserProfile(): Observable<{ name: string; role: string }> {
+    if (API_CONFIG.USE_MOCK_DATA) {
+      console.group('%c[Mock API Request] GET ' + API_CONFIG.ENDPOINTS.userProfile, 'color: #3b82f6; font-weight: bold;');
+      console.log('Parameters: none');
+      console.groupEnd();
+
+      return of({ name: 'Meet Makavana', role: 'Admin' }).pipe(
+        delay(200),
+        tap(res => {
+          console.group('%c[Mock API Response] GET ' + API_CONFIG.ENDPOINTS.userProfile + ' - 200 OK', 'color: #10b981; font-weight: bold;');
+          console.log('Response Body:', res);
+          console.groupEnd();
+        })
+      );
+    } else {
+      const url = `${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.userProfile}`;
+      return this.http.get<{ name: string; role: string }>(url);
+    }
   }
 }
