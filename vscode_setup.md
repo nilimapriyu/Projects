@@ -11,10 +11,8 @@ By setting up these configurations, you can debug C# code (with breakpoints in c
 These files are located in the **`.vscode/`** folder at the root of your workspace:
 
 ### A. Launch Configuration: `.vscode/launch.json`
-This file defines the debugging profiles. It includes:
+This file defines the debugging profiles. It only configures the backend debugging:
 1.  **`.NET Core Launch (web)`**: Compiles and launches the C# backend.
-2.  **`Angular Debug (Chrome)`**: Launches a Google Chrome instance attached to your Angular dev server for UI debugging.
-3.  **`Debug Both (FE + BE)`**: A compound task that starts both debuggers simultaneously.
 
 ```json
 {
@@ -36,22 +34,6 @@ This file defines the debugging profiles. It includes:
             "env": {
                 "ASPNETCORE_ENVIRONMENT": "Development"
             }
-        },
-        {
-            "name": "Angular Debug (Chrome)",
-            "type": "chrome",
-            "request": "launch",
-            "url": "http://localhost:4200",
-            "webRoot": "${workspaceFolder}/FE/ang21"
-        }
-    ],
-    "compounds": [
-        {
-            "name": "Debug Both (FE + BE)",
-            "configurations": [
-                ".NET Core Launch (web)",
-                "Angular Debug (Chrome)"
-            ]
         }
     ]
 }
@@ -106,10 +88,48 @@ Since the Chrome debugger attaches to the running Angular server, you must start
 
 ### Step 3: Run the Debugger
 1.  Click the **Run and Debug** icon on the left sidebar (or press `Cmd + Shift + D` on macOS).
-2.  In the dropdown menu at the top of the side panel, select **`Debug Both (FE + BE)`**.
+2.  In the dropdown menu at the top of the side panel, select **`.NET Core Launch (web)`**.
 3.  Click the **Green Play Button** (or press **`F5`**).
-4.  VS Code will:
-    *   Build the .NET 9 backend and start it on `http://localhost:5198`.
-    *   Open a new Chrome window showing your Angular app (`http://localhost:4200`).
+4.  VS Code will build the .NET 9 backend and start it on `http://localhost:5198`.
 
-Now, you can step through C# controller actions and Angular TypeScript components in the same workspace!
+Now, you can debug your C# controller actions and services while running the Angular application separately!
+
+---
+
+## 4. Troubleshooting
+
+### A. Error: `The terminal process failed to launch: Path to shell executable "dotnet" does not exist`
+This happens when VS Code cannot locate the `dotnet` CLI command in its default environment paths.
+
+**Solutions:**
+1. **Update `tasks.json` with the absolute path:**
+   If `dotnet` is not globally mapped, you can change the `"command": "dotnet"` line in your `.vscode/tasks.json` to the absolute installation path:
+   ```json
+   "command": "/usr/local/share/dotnet/dotnet"
+   ```
+2. **Add .NET to your shell's profile:**
+   Add `/usr/local/share/dotnet` to your system `PATH` in your `~/.zshrc` or `~/.bash_profile`:
+   ```bash
+   export PATH="/usr/local/share/dotnet:$PATH"
+   ```
+
+### B. Error: `System.IO.IOException: Failed to bind to address http://127.0.0.1:5198: address already in use`
+This happens when a previously run backend process didn't terminate correctly and is still listening on port `5198`.
+
+**Solutions:**
+1. **Find and kill the process using the port:**
+   Run the following command in your terminal to find the Process ID (PID) using port `5198`:
+   ```bash
+   lsof -i :5198
+   ```
+   This will output a line similar to:
+   ```text
+   COMMAND   PID USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME
+   BE      26745 meet  314u  IPv4  0xe810137258f7485      0t0  TCP localhost:5198 (LISTEN)
+   ```
+2. **Terminate the process:**
+   Use the `PID` from the output above (e.g., `26745`) and run:
+   ```bash
+   kill -9 <PID>
+   ```
+   After running this, the port will be freed and you can run or debug the backend again.
