@@ -61,6 +61,64 @@
       </div>
     </div>
 
+    <!-- Defined COLUMN -->
+    <div class="kanban-column todo">
+      <div class="column-header">
+        <span class="indicator"></span>
+        <h3>Defined</h3>
+        <span class="badge" *ngIf="definedTasks$ | async as tasks">{{ tasks.length }}</span>
+        <button class="column-add-btn" (click)="openQuickAdd('defined')" title="Quick Add Card">+</button>
+      </div>
+
+      <!-- Inline Quick Add Input -->
+      <div *ngIf="activeQuickAddColumn === 'defined'" class="inline-quick-add">
+        <input 
+          type="text" 
+          placeholder="What needs to be done?" 
+          [(ngModel)]="quickAddTitle"
+          (keydown.enter)="submitQuickAdd('defined')"
+          (keydown.escape)="closeQuickAdd()"
+          autofocus
+          class="quick-input"
+        />
+        <div class="quick-add-actions">
+          <button class="btn-quick add" (click)="submitQuickAdd('defined')">Add</button>
+          <button class="btn-quick cancel" (click)="closeQuickAdd()">✕</button>
+        </div>
+      </div>
+
+      <div class="column-cards">
+        <ng-container *ngIf="definedTasks$ | async as tasks">
+          <div *ngIf="tasks.length === 0 && activeQuickAddColumn !== 'defined'" class="empty-column-placeholder">
+            No backlog items
+          </div>
+          <div *ngFor="let task of tasks" class="devops-card" [ngClass]="getPriorityClass(task.priority)">
+            <div class="card-edge-strip"></div>
+            <div class="card-main-content">
+              <div class="card-header-row">
+                <span class="task-id">ZF-{{ task.id }}</span>
+                <span class="category-pill">{{ getCategoryIcon(task.category) }} {{ task.category }}</span>
+              </div>
+              <h4 class="task-title" (click)="onEdit(task)">{{ task.title }}</h4>
+              <p class="task-summary">{{ task.description }}</p>
+              <div class="card-footer-row">
+                <div class="task-meta">
+                  <span class="due-date">📅 {{ task.dueDate }}</span>
+                </div>
+                <div class="right-group">
+                  <div class="assignee-avatar" title="Assignee: Zenith Team">ZT</div>
+                  <div class="card-actions">
+                    <button class="card-btn" (click)="onEdit(task)" title="Edit Card">✏️</button>
+                    <button class="card-btn" (click)="confirmDelete(task)" title="Delete Card">🗑️</button>
+                    <button class="card-btn shift" (click)="changeStatus(task, 'forward')" title="Move to Progress">➡️</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </ng-container>
+      </div>
+    </div>
     <!-- IN PROGRESS COLUMN -->
     <div class="kanban-column in-progress">
       <div class="column-header">
@@ -121,11 +179,11 @@
       </div>
     </div>
 
-    <!-- UNDER REVIEW COLUMN -->
+    <!-- Code REVIEW COLUMN -->
     <div class="kanban-column review">
       <div class="column-header">
         <span class="indicator"></span>
-        <h3>Under Review</h3>
+        <h3>Code Review</h3>
         <span class="badge" *ngIf="reviewTasks$ | async as list">{{ list.length }}</span>
         <button class="column-add-btn" (click)="openQuickAdd('review')" title="Quick Add Card">+</button>
       </div>
@@ -177,9 +235,131 @@
               </div>
             </div>
           </div>
-        </ng-container>
-      </div>
+    </ng-container>
+  </div>
+</div>
+
+<!-- TESTING COLUMN -->
+<div class="kanban-column testing">
+  <div class="column-header">
+    <span class="indicator"></span>
+    <h3>Testing</h3>
+    <span class="badge" *ngIf="testingTasks$ | async as list">{{ list.length }}</span>
+    <button class="column-add-btn"
+            (click)="openQuickAdd('testing')"
+            title="Quick Add Card">
+      +
+    </button>
+  </div>
+
+  <!-- Inline Quick Add Input -->
+  <div *ngIf="activeQuickAddColumn === 'testing'" class="inline-quick-add">
+    <input
+      type="text"
+      placeholder="What is ready for testing?"
+      [(ngModel)]="quickAddTitle"
+      (keydown.enter)="submitQuickAdd('testing')"
+      (keydown.escape)="closeQuickAdd()"
+      autofocus
+      class="quick-input"
+    />
+
+    <div class="quick-add-actions">
+      <button class="btn-quick add"
+              (click)="submitQuickAdd('testing')">
+        Add
+      </button>
+
+      <button class="btn-quick cancel"
+              (click)="closeQuickAdd()">
+        ✕
+      </button>
     </div>
+  </div>
+
+  <div class="column-cards">
+    <ng-container *ngIf="testingTasks$ | async as tasks">
+
+      <div *ngIf="tasks.length === 0 && activeQuickAddColumn !== 'testing'"
+           class="empty-column-placeholder">
+        No items for testing
+      </div>
+
+      <div *ngFor="let task of tasks"
+           class="devops-card"
+           [ngClass]="getPriorityClass(task.priority)">
+
+        <div class="card-edge-strip"></div>
+
+        <div class="card-main-content">
+
+          <div class="card-header-row">
+            <span class="task-id">ZF-{{ task.id }}</span>
+            <span class="category-pill">
+              {{ getCategoryIcon(task.category) }} {{ task.category }}
+            </span>
+          </div>
+
+          <h4 class="task-title" (click)="onEdit(task)">
+            {{ task.title }}
+          </h4>
+
+          <p class="task-summary">
+            {{ task.description }}
+          </p>
+
+          <div class="card-footer-row">
+
+            <div class="task-meta">
+              <span class="due-date">📅 {{ task.dueDate }}</span>
+            </div>
+
+            <div class="right-group">
+
+              <div class="assignee-avatar"
+                   title="Assignee: Zenith Team">
+                ZT
+              </div>
+
+              <div class="card-actions">
+
+                <button class="card-btn shift"
+                        (click)="changeStatus(task, 'backward')"
+                        title="Move to In Progress">
+                  ⬅️
+                </button>
+
+                <button class="card-btn"
+                        (click)="onEdit(task)"
+                        title="Edit Card">
+                  ✏️
+                </button>
+
+                <button class="card-btn"
+                        (click)="confirmDelete(task)"
+                        title="Delete Card">
+                  🗑️
+                </button>
+
+                <button class="card-btn shift"
+                        (click)="changeStatus(task, 'forward')"
+                        title="Move to Review">
+                  ➡️
+                </button>
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </ng-container>
+  </div>
+</div>
 
     <!-- COMPLETED COLUMN -->
     <div class="kanban-column done">
