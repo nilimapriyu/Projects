@@ -62,7 +62,10 @@ if (app.Environment.IsDevelopment())
 
 app.UseCors("AllowAngularApp");
 
-app.UseHttpsRedirection();
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHttpsRedirection();
+}
 
 app.UseAuthorization();
 
