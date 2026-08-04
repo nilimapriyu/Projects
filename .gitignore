@@ -22,3 +22,4 @@ dist/
 out-tsc/
 bazel-out/
 EOF
+BE/obj/
