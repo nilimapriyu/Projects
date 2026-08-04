@@ -1,0 +1,24 @@
+# OS Metadata
+.DS_Store
+Thumbs.db
+
+# .NET build artifacts and caches
+BE/bin/
+BE/obj/
+bin/
+obj/
+*.user
+*.suo
+.vs/
+.vscode/
+
+# Node.js and Angular folders
+FE/ang21/node_modules/
+FE/ang21/.angular/
+FE/ang21/dist/
+node_modules/
+.angular/
+dist/
+out-tsc/
+bazel-out/
+EOF

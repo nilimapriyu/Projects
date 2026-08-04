@@ -37,7 +37,7 @@
             <div class="card-edge-strip"></div>
             <div class="card-main-content">
               <div class="card-header-row">
-                <span class="task-id">ZF-{{ task.id }}</span>
+                <span class="task-id">ZF-{{ task.id.substring(0, 8) }}</span>
                 <span class="category-pill">{{ getCategoryIcon(task.category) }} {{ task.category }}</span>
               </div>
               <h4 class="task-title" (click)="onEdit(task)">{{ task.title }}</h4>
@@ -294,7 +294,7 @@
         <div class="card-main-content">
 
           <div class="card-header-row">
-            <span class="task-id">ZF-{{ task.id }}</span>
+            <span class="task-id">ZF-{{ task.id.substring(0, 8) }}</span>
             <span class="category-pill">
               {{ getCategoryIcon(task.category) }} {{ task.category }}
             </span>
