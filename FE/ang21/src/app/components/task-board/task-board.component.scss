@@ -8,21 +8,44 @@
 }
 
 .kanban-grid {
-  display: grid;
+  display: flex;
   gap: 1.25rem;
   height: 100%;
-  align-items: start;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  overflow-x: auto;
+  overflow-y: hidden;
+  align-items: flex-start;
+  padding-bottom: 12px;
+  scroll-behavior: smooth;
+
+  &::-webkit-scrollbar {
+    height: 8px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 10px;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.3);
+    }
+  }
 }
 
 .kanban-column {
+  flex: 0 0 320px;
+  min-width: 320px;
+  max-width: 320px;
+
   background: var(--bg-column);
   border: 1px solid var(--border-color);
   border-radius: 12px;
   display: flex;
   flex-direction: column;
   max-height: 100%;
-  min-width: 0;
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   padding-bottom: 1rem;
@@ -419,50 +442,5 @@
     .confirm-card {
       transform: scale(1);
     }
-  }
-}
-/* ===========================
-   Responsive Kanban Layout
-=========================== */
-
-/* Large Desktop */
-@media (max-width: 1800px) {
-  .kanban-grid {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
-}
-
-/* Desktop */
-@media (max-width: 1600px) {
-  .kanban-grid {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
-}
-
-/* Laptop */
-@media (max-width: 1400px) {
-  .kanban-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-
-/* Small Laptop */
-@media (max-width: 1200px) {
-  .kanban-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-/* Tablet */
-@media (max-width: 900px) {
-  .kanban-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-/* Mobile */
-@media (max-width: 600px) {
-  .kanban-grid {
-    grid-template-columns: 1fr;
   }
 }
