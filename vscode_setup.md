@@ -8,9 +8,9 @@ By setting up these configurations, you can debug C# code (with breakpoints in c
 
 ## 1. VS Code Configuration Files
 
-These files are located in the **`.vscode/`** folder at the root of your workspace:
+These files are located in the **`BE/.vscode/`** folder and are used when you open the **`BE`** folder directly in VS Code:
 
-### A. Launch Configuration: `.vscode/launch.json`
+### A. Launch Configuration: `BE/.vscode/launch.json`
 This file defines the debugging profiles. It only configures the backend debugging:
 1.  **`.NET Core Launch (web)`**: Compiles and launches the C# backend.
 
@@ -22,10 +22,10 @@ This file defines the debugging profiles. It only configures the backend debuggi
             "name": ".NET Core Launch (web)",
             "type": "coreclr",
             "request": "launch",
-            "preLaunchTask": "build-backend",
-            "program": "${workspaceFolder}/BE/bin/Debug/net9.0/BE.dll",
+            "preLaunchTask": "build",
+            "program": "${workspaceFolder}/bin/Debug/net9.0/BE.dll",
             "args": [],
-            "cwd": "${workspaceFolder}/BE",
+            "cwd": "${workspaceFolder}",
             "stopAtEntry": false,
             "serverReadyAction": {
                 "action": "openExternally",
@@ -39,20 +39,20 @@ This file defines the debugging profiles. It only configures the backend debuggi
 }
 ```
 
-### B. Tasks Definition: `.vscode/tasks.json`
-This file defines automated build tasks. It includes a `build-backend` task that compiles your C# files before starting the backend debugger.
+### B. Tasks Definition: `BE/.vscode/tasks.json`
+This file defines automated build tasks. It includes a `build` task that compiles your C# project before starting the backend debugger.
 
 ```json
 {
     "version": "2.0.0",
     "tasks": [
         {
-            "label": "build-backend",
-            "command": "dotnet",
-            "type": "process",
+            "label": "build",
+            "command": "/usr/local/share/dotnet/dotnet",
+            "type": "shell",
             "args": [
                 "build",
-                "${workspaceFolder}/BE/BE.csproj",
+                "${workspaceFolder}/BE.csproj",
                 "/property:GenerateFullPaths=true",
                 "/consoleloggerparameters:NoSummary"
             ],
@@ -61,6 +61,7 @@ This file defines automated build tasks. It includes a `build-backend` task that
     ]
 }
 ```
+
 
 ---
 
@@ -87,10 +88,11 @@ Since the Chrome debugger attaches to the running Angular server, you must start
 *   **For the Frontend (TypeScript)**: Open `FE/ang21/src/app/components/task-board/task-board.component.ts` and set a breakpoint inside `onEdit` or `changeStatus`.
 
 ### Step 3: Run the Debugger
-1.  Click the **Run and Debug** icon on the left sidebar (or press `Cmd + Shift + D` on macOS).
-2.  In the dropdown menu at the top of the side panel, select **`.NET Core Launch (web)`**.
-3.  Click the **Green Play Button** (or press **`F5`**).
-4.  VS Code will build the .NET 9 backend and start it on `http://localhost:5198`.
+1.  Open the **`BE`** folder directly in VS Code.
+2.  Click the **Run and Debug** icon on the left sidebar (or press `Cmd + Shift + D` on macOS).
+3.  In the dropdown menu at the top of the side panel, select **`.NET Core Launch (web)`**.
+4.  Click the **Green Play Button** (or press **`F5`**).
+5.  VS Code will build the .NET 9 backend and start it on `http://localhost:5198`.
 
 Now, you can debug your C# controller actions and services while running the Angular application separately!
 
@@ -102,8 +104,8 @@ Now, you can debug your C# controller actions and services while running the Ang
 This happens when VS Code cannot locate the `dotnet` CLI command in its default environment paths.
 
 **Solutions:**
-1. **Update `tasks.json` with the absolute path:**
-   If `dotnet` is not globally mapped, you can change the `"command": "dotnet"` line in your `.vscode/tasks.json` to the absolute installation path:
+1. **Verify `tasks.json` uses the absolute path:**
+   In `BE/.vscode/tasks.json`, verify that the `"command"` field points to the absolute path:
    ```json
    "command": "/usr/local/share/dotnet/dotnet"
    ```
