@@ -103,3 +103,8 @@ If the backend fails to start because port `5198` is locked by an orphaned backg
 ```bash
 kill -9 $(lsof -t -i:5198) 2>/dev/null || echo "No process found on port 5198"
 ```
+
+---
+
+## 7. Unified VS Code Debugging Guide
+To learn how to run both the frontend and backend debuggers simultaneously inside VS Code (allowing you to place breakpoints in both your C# API controllers and Angular TypeScript components), refer to the detailed guide: **[vscode_setup.md](file:///Users/meet/Documents/Nilima/Angular_dotnet_demo/vscode_setup.md)**.
