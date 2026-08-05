@@ -10,6 +10,8 @@ public class UserDto
     public UserRole Role { get; set; }
     public string Token { get; set; } = string.Empty;
     public string RefreshToken { get; set; } = string.Empty;
+    public string? VehicleNumber { get; set; }
+    public bool? IsAvailable { get; set; }
 }
 
 public class TokenRequestDto

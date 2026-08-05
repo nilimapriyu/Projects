@@ -141,6 +141,37 @@ public class AuthService : IAuthService
         return true;
     }
 
+    public async Task<IEnumerable<UserDto>> GetAllUsersAsync()
+    {
+        var users = await _userRepository.GetAllAsync();
+        var dtos = new List<UserDto>();
+
+        foreach (var user in users)
+        {
+            var dto = new UserDto
+            {
+                Id = user.Id,
+                Name = user.Name,
+                Email = user.Email,
+                Role = user.Role
+            };
+
+            if (user.Role == UserRole.DeliveryPartner)
+            {
+                var profile = await _userRepository.GetDeliveryProfileAsync(user.Id);
+                if (profile != null)
+                {
+                    dto.VehicleNumber = profile.VehicleNumber;
+                    dto.IsAvailable = profile.IsAvailable;
+                }
+            }
+
+            dtos.Add(dto);
+        }
+
+        return dtos;
+    }
+
     private string GenerateJwtToken(UserEntity user)
     {
         var jwtSettings = _configuration.GetSection("Jwt");

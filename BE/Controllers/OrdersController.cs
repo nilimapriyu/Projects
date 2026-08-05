@@ -51,6 +51,11 @@ public class OrdersController : ControllerBase
             var result = await _orderService.GetByDeliveryPartnerIdAsync(userId);
             return Ok(result);
         }
+        else if (role == "Admin")
+        {
+            var result = await _orderService.GetAllOrdersAsync();
+            return Ok(result);
+        }
 
         return Forbid();
     }

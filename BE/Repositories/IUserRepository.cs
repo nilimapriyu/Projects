@@ -10,4 +10,5 @@ public interface IUserRepository
     Task UpdateAsync(UserEntity user);
     Task AddDeliveryProfileAsync(DeliveryProfileEntity profile);
     Task<DeliveryProfileEntity?> GetDeliveryProfileAsync(Guid partnerId);
+    Task<IEnumerable<UserEntity>> GetAllAsync();
 }

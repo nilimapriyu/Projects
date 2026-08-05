@@ -20,37 +20,36 @@ public class OrderService : IOrderService
 
     public async Task<OrderDto?> GetByIdAsync(Guid id)
     {
-        var entity = await _orderRepository.GetByIdAsync(id);
-        return entity == null ? null : MapToDto(entity);
+        var order = await _orderRepository.GetByIdAsync(id);
+        return order == null ? null : MapToDto(order);
     }
 
     public async Task<IEnumerable<OrderDto>> GetByCustomerIdAsync(Guid customerId)
     {
-        var entities = await _orderRepository.GetByCustomerIdAsync(customerId);
-        return entities.Select(MapToDto);
+        var orders = await _orderRepository.GetByCustomerIdAsync(customerId);
+        return orders.Select(MapToDto).ToList();
     }
 
     public async Task<IEnumerable<OrderDto>> GetByRestaurantIdAsync(Guid restaurantId)
     {
-        var entities = await _orderRepository.GetByRestaurantIdAsync(restaurantId);
-        return entities.Select(MapToDto);
-    }
-
-    public async Task<IEnumerable<OrderDto>> GetPendingDeliveriesAsync()
-    {
-        var entities = await _orderRepository.GetPendingDeliveriesAsync();
-        return entities.Select(MapToDto);
+        var orders = await _orderRepository.GetByRestaurantIdAsync(restaurantId);
+        return orders.Select(MapToDto).ToList();
     }
 
     public async Task<IEnumerable<OrderDto>> GetByDeliveryPartnerIdAsync(Guid partnerId)
     {
-        var entities = await _orderRepository.GetByDeliveryPartnerIdAsync(partnerId);
-        return entities.Select(MapToDto);
+        var orders = await _orderRepository.GetByDeliveryPartnerIdAsync(partnerId);
+        return orders.Select(MapToDto).ToList();
+    }
+
+    public async Task<IEnumerable<OrderDto>> GetPendingDeliveriesAsync()
+    {
+        var orders = await _orderRepository.GetPendingDeliveriesAsync();
+        return orders.Select(MapToDto).ToList();
     }
 
     public async Task<OrderDto?> CreateAsync(Guid customerId, OrderCreationDto orderCreationDto)
     {
-        var orderId = Guid.NewGuid();
         var items = new List<OrderItemEntity>();
         decimal totalAmount = 0;
 
@@ -62,17 +61,22 @@ public class OrderService : IOrderService
                 return null;
             }
 
-            var price = menuItem.Price;
-            totalAmount += price * itemDto.Quantity;
+            var itemPrice = menuItem.Price;
+            totalAmount += itemPrice * itemDto.Quantity;
 
             items.Add(new OrderItemEntity
             {
                 Id = Guid.NewGuid(),
-                OrderId = orderId,
                 MenuItemId = itemDto.MenuItemId,
                 Quantity = itemDto.Quantity,
-                Price = price
+                Price = itemPrice
             });
+        }
+
+        var orderId = Guid.NewGuid();
+        foreach (var item in items)
+        {
+            item.OrderId = orderId;
         }
 
         var order = new OrderEntity
@@ -126,15 +130,21 @@ public class OrderService : IOrderService
         return await GetByIdAsync(order.Id);
     }
 
+    public async Task<IEnumerable<OrderDto>> GetAllOrdersAsync()
+    {
+        var orders = await _orderRepository.GetAllAsync();
+        return orders.Select(MapToDto).ToList();
+    }
+
     private static OrderDto MapToDto(OrderEntity entity)
     {
         return new OrderDto
         {
             Id = entity.Id,
             CustomerId = entity.CustomerId,
-            CustomerName = entity.Customer?.Name ?? "Unknown Customer",
+            CustomerName = entity.Customer?.Name ?? "N/A",
             RestaurantId = entity.RestaurantId,
-            RestaurantName = entity.Restaurant?.Name ?? "Unknown Restaurant",
+            RestaurantName = entity.Restaurant?.Name ?? "N/A",
             DeliveryPartnerId = entity.DeliveryPartnerId,
             DeliveryPartnerName = entity.DeliveryPartner?.Name,
             Status = entity.Status,
@@ -145,7 +155,7 @@ public class OrderService : IOrderService
             {
                 Id = i.Id,
                 MenuItemId = i.MenuItemId,
-                MenuItemName = i.MenuItem?.Name ?? "Unknown Item",
+                MenuItemName = i.MenuItem?.Name ?? "N/A",
                 Quantity = i.Quantity,
                 Price = i.Price
             }).ToList()

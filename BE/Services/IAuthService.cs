@@ -8,4 +8,5 @@ public interface IAuthService
     Task<UserDto?> LoginAsync(LoginDto loginDto);
     Task<UserDto?> RefreshTokenAsync(TokenRequestDto tokenRequestDto);
     Task<bool> RevokeTokenAsync(Guid userId);
+    Task<IEnumerable<UserDto>> GetAllUsersAsync();
 }

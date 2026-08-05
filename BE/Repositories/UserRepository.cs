@@ -46,4 +46,9 @@ public class UserRepository : IUserRepository
     {
         return await _context.DeliveryProfiles.FirstOrDefaultAsync(dp => dp.DeliveryPartnerId == partnerId);
     }
+
+    public async Task<IEnumerable<UserEntity>> GetAllAsync()
+    {
+        return await _context.Users.ToListAsync();
+    }
 }

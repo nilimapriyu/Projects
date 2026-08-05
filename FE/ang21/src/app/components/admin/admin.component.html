@@ -1,39 +1,55 @@
-<div class="admin-wrapper">
-  <header class="zwigy-navbar">
-    <div class="nav-brand">Zwigy <span class="badge">Admin Portal</span></div>
-    <div class="nav-user">
-      <span>Welcome, <strong>{{ currentUserName }}</strong></span>
-      <button class="logout-btn" (click)="onLogout()">Logout ➔</button>
+<div class="admin-dashboard-layout">
+  <!-- Left Sidebar Navigation -->
+  <aside class="left-sidebar">
+    <div class="sidebar-brand">
+      <span class="brand-logo">🍷</span> Zwigy
+      <span class="brand-sub">Admin Portal</span>
     </div>
-  </header>
 
-  <main class="dashboard-body">
+    <div class="partner-meta">
+      <span class="meta-label">Logged In As</span>
+      <strong class="meta-value">{{ currentUserName }}</strong>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a 
+        routerLink="restaurants" 
+        routerLinkActive="active" 
+        class="nav-link">
+        <span class="link-icon">🏢</span> Restaurants
+      </a>
+      <a 
+        routerLink="users" 
+        routerLinkActive="active" 
+        class="nav-link">
+        <span class="link-icon">👥</span> Platform Users
+      </a>
+      <a 
+        routerLink="riders" 
+        routerLinkActive="active" 
+        class="nav-link">
+        <span class="link-icon">🚲</span> Rider Partners
+      </a>
+      <a 
+        routerLink="orders" 
+        routerLinkActive="active" 
+        class="nav-link">
+        <span class="link-icon">📋</span> Global Orders
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="sidebar-logout-btn" (click)="onLogout()">
+        ➔ Logout
+      </button>
+    </div>
+  </aside>
+
+  <!-- Right Side Main Content View -->
+  <main class="main-content-panel">
     <h2 class="page-title">Operational Controls</h2>
-
-    <section class="dashboard-section">
-      <div class="section-header">
-        <h3 class="section-title">Pending Restaurant Approvals</h3>
-        <span class="count-badge pending">{{ pendingRestaurants.length }} pending</span>
-      </div>
-      <app-data-table 
-        [data]="pendingRestaurants" 
-        [columns]="columns" 
-        [actions]="pendingActions" 
-        (actionClicked)="handlePendingAction($event)">
-      </app-data-table>
-    </section>
-
-    <section class="dashboard-section">
-      <div class="section-header">
-        <h3 class="section-title">Approved Restaurants List</h3>
-        <span class="count-badge approved">{{ approvedRestaurants.length }} active</span>
-      </div>
-      <app-data-table 
-        [data]="approvedRestaurants" 
-        [columns]="columns" 
-        [actions]="approvedActions" 
-        (actionClicked)="handleApprovedAction($event)">
-      </app-data-table>
-    </section>
+    <div class="router-view-container">
+      <router-outlet></router-outlet>
+    </div>
   </main>
 </div>

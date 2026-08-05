@@ -1,6 +1,10 @@
 import { Routes } from '@angular/router';
 import { LoginComponent } from './components/login/login.component';
 import { AdminComponent } from './components/admin/admin.component';
+import { AdminRestaurantsComponent } from './components/admin/admin-restaurants/admin-restaurants.component';
+import { AdminUsersComponent } from './components/admin/admin-users/admin-users.component';
+import { AdminRidersComponent } from './components/admin/admin-riders/admin-riders.component';
+import { AdminOrdersComponent } from './components/admin/admin-orders/admin-orders.component';
 import { HotelComponent } from './components/hotel/hotel.component';
 import { HotelMenuComponent } from './components/hotel/hotel-menu/hotel-menu.component';
 import { HotelOrdersComponent } from './components/hotel/hotel-orders/hotel-orders.component';
@@ -15,7 +19,14 @@ export const routes: Routes = [
     path: 'admin', 
     component: AdminComponent, 
     canActivate: [authGuard], 
-    data: { roles: ['Admin'] } 
+    data: { roles: ['Admin'] },
+    children: [
+      { path: '', redirectTo: 'restaurants', pathMatch: 'full' },
+      { path: 'restaurants', component: AdminRestaurantsComponent },
+      { path: 'users', component: AdminUsersComponent },
+      { path: 'riders', component: AdminRidersComponent },
+      { path: 'orders', component: AdminOrdersComponent }
+    ]
   },
   { 
     path: 'hotel', 

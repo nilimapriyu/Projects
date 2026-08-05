@@ -11,4 +11,5 @@ public interface IOrderRepository
     Task<IEnumerable<OrderEntity>> GetByDeliveryPartnerIdAsync(Guid partnerId);
     Task<OrderEntity> CreateAsync(OrderEntity order);
     Task<OrderEntity?> UpdateAsync(OrderEntity order);
+    Task<IEnumerable<OrderEntity>> GetAllAsync();
 }

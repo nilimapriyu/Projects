@@ -84,4 +84,16 @@ public class OrderRepository : IOrderRepository
         await _context.SaveChangesAsync();
         return order;
     }
+
+    public async Task<IEnumerable<OrderEntity>> GetAllAsync()
+    {
+        return await _context.Orders
+            .Include(o => o.Customer)
+            .Include(o => o.Restaurant)
+            .Include(o => o.DeliveryPartner)
+            .Include(o => o.Items)
+                .ThenInclude(i => i.MenuItem)
+            .OrderByDescending(o => o.CreatedAt)
+            .ToListAsync();
+    }
 }

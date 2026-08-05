@@ -59,6 +59,11 @@ export class AuthService {
     this.router.navigate(['/login']);
   }
 
+  public getAllUsers(): Observable<User[]> {
+    const url = `${API_CONFIG.BASE_URL}/auth/users`;
+    return this.http.get<User[]>(url);
+  }
+
   private setCurrentUser(user: User): void {
     localStorage.setItem(UI_CONSTANTS.STORAGE_KEYS.USER, JSON.stringify(user));
     localStorage.setItem(UI_CONSTANTS.STORAGE_KEYS.ACCESS_TOKEN, user.token);
