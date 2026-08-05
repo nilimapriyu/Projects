@@ -1,0 +1,132 @@
+import { Component, inject, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { RestaurantService } from '../../services/restaurant.service';
+import { MenuService } from '../../services/menu.service';
+import { OrderService } from '../../services/order.service';
+import { AuthService } from '../../services/auth.service';
+import { DataTableComponent } from '../shared/data-table/data-table.component';
+import { ColumnConfig } from '../../models/table-config.model';
+import { Restaurant } from '../../models/restaurant.model';
+import { MenuItem } from '../../models/menu-item.model';
+import { Order } from '../../models/order.model';
+
+@Component({
+  selector: 'app-customer',
+  standalone: true,
+  imports: [CommonModule, FormsModule, DataTableComponent],
+  templateUrl: './customer.component.html',
+  styleUrls: ['./customer.component.scss']
+})
+export class CustomerComponent implements OnInit {
+  private restaurantService = inject(RestaurantService);
+  private menuService = inject(MenuService);
+  private orderService = inject(OrderService);
+  private authService = inject(AuthService);
+
+  public restaurants: Restaurant[] = [];
+  public selectedRestaurant: Restaurant | null = null;
+  public menuItems: MenuItem[] = [];
+  public myOrders: Order[] = [];
+  public currentUserName = '';
+
+  public cart: Array<{ item: MenuItem; quantity: number }> = [];
+  public deliveryAddress = '';
+  public showCart = false;
+
+  public orderColumns: ColumnConfig[] = [
+    { header: 'Order ID', field: 'id' },
+    { header: 'Restaurant', field: 'restaurantName' },
+    { header: 'Delivery Address', field: 'deliveryAddress' },
+    { header: 'Total Price', field: 'totalAmount', type: 'currency' },
+    { 
+      header: 'Status', 
+      field: 'status', 
+      type: 'badge',
+      badgeMapping: {
+        'Placed': 'status-placed',
+        'Preparing': 'status-preparing',
+        'OutForDelivery': 'status-out',
+        'Delivered': 'status-delivered',
+        'Cancelled': 'status-cancelled'
+      }
+    }
+  ];
+
+  ngOnInit(): void {
+    this.currentUserName = this.authService.currentUserValue?.name || 'Gourmet';
+    this.loadRestaurants();
+    this.loadMyOrders();
+  }
+
+  private loadRestaurants(): void {
+    this.restaurantService.getAllRestaurants(false).subscribe({
+      next: (list) => this.restaurants = list
+    });
+  }
+
+  public loadMyOrders(): void {
+    this.orderService.getMyOrders().subscribe({
+      next: (list) => this.myOrders = list
+    });
+  }
+
+  public selectRestaurant(restaurant: Restaurant): void {
+    this.selectedRestaurant = restaurant;
+    this.cart = [];
+    this.menuService.getMenuItemsByRestaurant(restaurant.id, true).subscribe({
+      next: (list) => this.menuItems = list
+    });
+  }
+
+  public addToCart(item: MenuItem): void {
+    const existing = this.cart.find(c => c.item.id === item.id);
+    if (existing) {
+      existing.quantity += 1;
+    } else {
+      this.cart.push({ item, quantity: 1 });
+    }
+    this.showCart = true;
+  }
+
+  public removeFromCart(itemId: string): void {
+    const idx = this.cart.findIndex(c => c.item.id === itemId);
+    if (idx !== -1) {
+      if (this.cart[idx].quantity > 1) {
+        this.cart[idx].quantity -= 1;
+      } else {
+        this.cart.splice(idx, 1);
+      }
+    }
+  }
+
+  public getCartTotal(): number {
+    return this.cart.reduce((sum, entry) => sum + (entry.item.price * entry.quantity), 0);
+  }
+
+  public placeOrder(): void {
+    if (!this.selectedRestaurant || this.cart.length === 0 || !this.deliveryAddress.trim()) {
+      return;
+    }
+
+    const payload = {
+      restaurantId: this.selectedRestaurant.id,
+      deliveryAddress: this.deliveryAddress.trim(),
+      items: this.cart.map(c => ({ menuItemId: c.item.id, quantity: c.quantity }))
+    };
+
+    this.orderService.placeOrder(payload).subscribe({
+      next: () => {
+        this.cart = [];
+        this.selectedRestaurant = null;
+        this.showCart = false;
+        this.deliveryAddress = '';
+        this.loadMyOrders();
+      }
+    });
+  }
+
+  public onLogout(): void {
+    this.authService.logout();
+  }
+}

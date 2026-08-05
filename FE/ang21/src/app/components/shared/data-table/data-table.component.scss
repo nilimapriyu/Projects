@@ -1,0 +1,174 @@
+.table-responsive-container {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: 8px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+  border: 1px solid rgba(139, 0, 0, 0.15);
+  background: var(--card-bg, #ffffff);
+}
+
+.zwigy-grid-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.95rem;
+
+  thead {
+    background: linear-gradient(135deg, #800020 0%, #5c0017 100%);
+    color: #ffffff;
+
+    th {
+      padding: 14px 18px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      border-bottom: 2px solid #5c0017;
+      text-transform: uppercase;
+      font-size: 0.8rem;
+    }
+  }
+
+  tbody {
+    tr {
+      border-bottom: 1px solid rgba(139, 0, 0, 0.08);
+      transition: background-color 0.2s ease;
+
+      &:nth-child(even) {
+        background-color: rgba(139, 0, 0, 0.02);
+      }
+
+      &:hover {
+        background-color: rgba(139, 0, 0, 0.05);
+      }
+
+      td {
+        padding: 14px 18px;
+        color: var(--text-color, #2d3748);
+        vertical-align: middle;
+      }
+    }
+  }
+}
+
+.actions-header, .actions-cell {
+  text-align: center;
+}
+
+.actions-cell {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.zwigy-table-btn {
+  padding: 6px 14px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  border-radius: 6px;
+  cursor: pointer;
+  border: none;
+  transition: all 0.2s ease;
+  outline: none;
+
+  &.btn-primary {
+    background: #800020;
+    color: #ffffff;
+
+    &:hover {
+      background: #a30029;
+      transform: translateY(-1px);
+    }
+  }
+
+  &.btn-secondary {
+    background: #e2e8f0;
+    color: #4a5568;
+
+    &:hover {
+      background: #cbd5e0;
+    }
+  }
+
+  &.btn-success {
+    background: #2f855a;
+    color: #ffffff;
+
+    &:hover {
+      background: #276749;
+    }
+  }
+
+  &.btn-danger {
+    background: #9b2c2c;
+    color: #ffffff;
+
+    &:hover {
+      background: #742a2a;
+    }
+  }
+}
+
+.cell-currency {
+  font-weight: 600;
+  color: #800020;
+}
+
+.cell-boolean {
+  padding: 3px 8px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+
+  &.bool-yes {
+    background: #c6f6d5;
+    color: #22543d;
+  }
+
+  &.bool-no {
+    background: #fed7d7;
+    color: #742a2a;
+  }
+}
+
+.cell-badge {
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  display: inline-block;
+  text-transform: capitalize;
+  background: #edf2f7;
+  color: #4a5568;
+
+  &.status-placed {
+    background: #feebc8;
+    color: #c05621;
+  }
+
+  &.status-preparing {
+    background: #ebf8ff;
+    color: #2b6cb0;
+  }
+
+  &.status-out {
+    background: #e2f0fe;
+    color: #2b6cb0;
+  }
+
+  &.status-delivered {
+    background: #c6f6d5;
+    color: #22543d;
+  }
+
+  &.status-cancelled {
+    background: #fed7d7;
+    color: #742a2a;
+  }
+}
+
+.empty-table-placeholder {
+  text-align: center;
+  padding: 35px !important;
+  color: #718096;
+  font-style: italic;
+}

@@ -1,0 +1,9 @@
+<div class="admin-tab-container">
+  <section class="dashboard-section">
+    <div class="section-header">
+      <h3 class="section-title">Platform Users Directory</h3>
+      <span class="count-badge users">{{ usersList.length }} users</span>
+    </div>
+    <app-data-table [data]="usersList" [columns]="columns"></app-data-table>
+  </section>
+</div>

@@ -1,0 +1,47 @@
+<div class="delivery-wrapper">
+  <header class="zwigy-navbar">
+    <div class="nav-brand">Zwigy <span class="badge">Delivery Partner</span></div>
+    <div class="nav-user">
+      <span>Rider Partner: <strong>{{ currentUserName }}</strong></span>
+      <button class="logout-btn" (click)="onLogout()">Logout ➔</button>
+    </div>
+  </header>
+
+  <main class="dashboard-body">
+    <div class="availability-bar" [ngClass]="isOnline ? 'online' : 'offline'">
+      <div class="status-info">
+        <h3>You are currently {{ isOnline ? 'ONLINE' : 'OFFLINE' }}</h3>
+        <p>{{ isOnline ? 'Available to claim pending food orders.' : 'Go online to view available delivery orders.' }}</p>
+      </div>
+      <button class="toggle-status-btn" (click)="toggleOnlineStatus()">
+        {{ isOnline ? 'Go Offline' : 'Go Online' }}
+      </button>
+    </div>
+
+    <section *ngIf="isOnline" class="dashboard-section">
+      <div class="section-header">
+        <h3 class="section-title">Available Deliveries (Claim Queue)</h3>
+        <span class="count-badge pending">{{ pendingClaims.length }} unclaimed</span>
+      </div>
+      <app-data-table 
+        [data]="pendingClaims" 
+        [columns]="claimColumns" 
+        [actions]="claimActions" 
+        (actionClicked)="handleClaimAction($event)">
+      </app-data-table>
+    </section>
+
+    <section class="dashboard-section">
+      <div class="section-header">
+        <h3 class="section-title">My Active Shipments & Deliveries</h3>
+        <span class="count-badge active">{{ activeDeliveries.length }} active</span>
+      </div>
+      <app-data-table 
+        [data]="activeDeliveries" 
+        [columns]="activeColumns" 
+        [actions]="activeActions" 
+        (actionClicked)="handleActiveAction($event)">
+      </app-data-table>
+    </section>
+  </main>
+</div>

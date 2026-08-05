@@ -1,0 +1,73 @@
+import { inject, Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { BehaviorSubject, Observable, tap } from 'rxjs';
+import { Router } from '@angular/router';
+import { API_CONFIG } from '../config/api-endpoints.config';
+import { UI_CONSTANTS } from '../config/ui-constants';
+import { User } from '../models/user.model';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class AuthService {
+  private http = inject(HttpClient);
+  private router = inject(Router);
+
+  private currentUserSubject = new BehaviorSubject<User | null>(null);
+  public currentUser$ = this.currentUserSubject.asObservable();
+
+  constructor() {
+    const cachedUser = localStorage.getItem(UI_CONSTANTS.STORAGE_KEYS.USER);
+    if (cachedUser) {
+      try {
+        this.currentUserSubject.next(JSON.parse(cachedUser));
+      } catch {
+        this.logout();
+      }
+    }
+  }
+
+  public get currentUserValue(): User | null {
+    return this.currentUserSubject.value;
+  }
+
+  public register(payload: any): Observable<User> {
+    const url = `${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.register}`;
+    return this.http.post<User>(url, payload).pipe(
+      tap(user => this.setCurrentUser(user))
+    );
+  }
+
+  public login(credentials: any): Observable<User> {
+    const url = `${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.login}`;
+    return this.http.post<User>(url, credentials).pipe(
+      tap(user => this.setCurrentUser(user))
+    );
+  }
+
+  public logout(): void {
+    const url = `${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.revoke}`;
+    this.http.post(url, {}).subscribe({
+      next: () => {},
+      error: () => {}
+    });
+
+    localStorage.removeItem(UI_CONSTANTS.STORAGE_KEYS.USER);
+    localStorage.removeItem(UI_CONSTANTS.STORAGE_KEYS.ACCESS_TOKEN);
+    localStorage.removeItem(UI_CONSTANTS.STORAGE_KEYS.REFRESH_TOKEN);
+    this.currentUserSubject.next(null);
+    this.router.navigate(['/login']);
+  }
+
+  public getAllUsers(): Observable<User[]> {
+    const url = `${API_CONFIG.BASE_URL}/auth/users`;
+    return this.http.get<User[]>(url);
+  }
+
+  private setCurrentUser(user: User): void {
+    localStorage.setItem(UI_CONSTANTS.STORAGE_KEYS.USER, JSON.stringify(user));
+    localStorage.setItem(UI_CONSTANTS.STORAGE_KEYS.ACCESS_TOKEN, user.token);
+    localStorage.setItem(UI_CONSTANTS.STORAGE_KEYS.REFRESH_TOKEN, user.refreshToken);
+    this.currentUserSubject.next(user);
+  }
+}

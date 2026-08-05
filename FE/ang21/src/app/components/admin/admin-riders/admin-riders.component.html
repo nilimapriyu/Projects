@@ -1,0 +1,9 @@
+<div class="admin-tab-container">
+  <section class="dashboard-section">
+    <div class="section-header">
+      <h3 class="section-title">Delivery Partners & Fleet Directory</h3>
+      <span class="count-badge riders">{{ ridersList.length }} active riders</span>
+    </div>
+    <app-data-table [data]="ridersList" [columns]="columns"></app-data-table>
+  </section>
+</div>
