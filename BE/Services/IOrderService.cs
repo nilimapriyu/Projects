@@ -1,0 +1,15 @@
+using BE.Models;
+
+namespace BE.Services;
+
+public interface IOrderService
+{
+    Task<OrderDto?> GetByIdAsync(Guid id);
+    Task<IEnumerable<OrderDto>> GetByCustomerIdAsync(Guid customerId);
+    Task<IEnumerable<OrderDto>> GetByRestaurantIdAsync(Guid restaurantId);
+    Task<IEnumerable<OrderDto>> GetPendingDeliveriesAsync();
+    Task<IEnumerable<OrderDto>> GetByDeliveryPartnerIdAsync(Guid partnerId);
+    Task<OrderDto?> CreateAsync(Guid customerId, OrderCreationDto orderCreationDto);
+    Task<OrderDto?> ClaimOrderAsync(Guid orderId, Guid partnerId);
+    Task<OrderDto?> UpdateStatusAsync(Guid orderId, string status);
+}

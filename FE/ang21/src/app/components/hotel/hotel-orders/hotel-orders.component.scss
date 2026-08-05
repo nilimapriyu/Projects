@@ -1,0 +1,21 @@
+.orders-tab-container {
+  animation: fadeIn 0.25s ease-out;
+}
+
+.tab-title {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: #2d0c15;
+}
+
+.tab-desc {
+  font-size: 0.9rem;
+  color: #718096;
+  margin-top: 4px;
+  margin-bottom: 25px;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

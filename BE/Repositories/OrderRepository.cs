@@ -1,0 +1,87 @@
+using BE.Common;
+using BE.Database;
+using BE.Entities;
+using Microsoft.EntityFrameworkCore;
+
+namespace BE.Repositories;
+
+public class OrderRepository : IOrderRepository
+{
+    private readonly ZwigyDbContext _context;
+
+    public OrderRepository(ZwigyDbContext context)
+    {
+        _context = context;
+    }
+
+    public async Task<OrderEntity?> GetByIdAsync(Guid id)
+    {
+        return await _context.Orders
+            .Include(o => o.Customer)
+            .Include(o => o.Restaurant)
+            .Include(o => o.DeliveryPartner)
+            .Include(o => o.Items)
+                .ThenInclude(i => i.MenuItem)
+            .FirstOrDefaultAsync(o => o.Id == id);
+    }
+
+    public async Task<IEnumerable<OrderEntity>> GetByCustomerIdAsync(Guid customerId)
+    {
+        return await _context.Orders
+            .Include(o => o.Restaurant)
+            .Include(o => o.DeliveryPartner)
+            .Include(o => o.Items)
+                .ThenInclude(i => i.MenuItem)
+            .Where(o => o.CustomerId == customerId)
+            .OrderByDescending(o => o.CreatedAt)
+            .ToListAsync();
+    }
+
+    public async Task<IEnumerable<OrderEntity>> GetByRestaurantIdAsync(Guid restaurantId)
+    {
+        return await _context.Orders
+            .Include(o => o.Customer)
+            .Include(o => o.DeliveryPartner)
+            .Include(o => o.Items)
+                .ThenInclude(i => i.MenuItem)
+            .Where(o => o.RestaurantId == restaurantId)
+            .OrderByDescending(o => o.CreatedAt)
+            .ToListAsync();
+    }
+
+    public async Task<IEnumerable<OrderEntity>> GetPendingDeliveriesAsync()
+    {
+        return await _context.Orders
+            .Include(o => o.Restaurant)
+            .Include(o => o.Customer)
+            .Where(o => (o.Status == OrderStatus.Preparing || o.Status == OrderStatus.Placed) && o.DeliveryPartnerId == null)
+            .OrderByDescending(o => o.CreatedAt)
+            .ToListAsync();
+    }
+
+    public async Task<IEnumerable<OrderEntity>> GetByDeliveryPartnerIdAsync(Guid partnerId)
+    {
+        return await _context.Orders
+            .Include(o => o.Restaurant)
+            .Include(o => o.Customer)
+            .Include(o => o.Items)
+                .ThenInclude(i => i.MenuItem)
+            .Where(o => o.DeliveryPartnerId == partnerId)
+            .OrderByDescending(o => o.CreatedAt)
+            .ToListAsync();
+    }
+
+    public async Task<OrderEntity> CreateAsync(OrderEntity order)
+    {
+        _context.Orders.Add(order);
+        await _context.SaveChangesAsync();
+        return order;
+    }
+
+    public async Task<OrderEntity?> UpdateAsync(OrderEntity order)
+    {
+        _context.Entry(order).State = EntityState.Modified;
+        await _context.SaveChangesAsync();
+        return order;
+    }
+}

@@ -1,0 +1,55 @@
+<div class="hotel-dashboard-layout">
+  <aside class="left-sidebar">
+    <div class="sidebar-brand">
+      <span class="brand-logo">🍷</span> Zwigy
+      <span class="brand-sub">Bistro Partner</span>
+    </div>
+
+    <div class="partner-meta">
+      <span class="meta-label">Chef Partner</span>
+      <strong class="meta-value">{{ currentUserName }}</strong>
+      <div *ngIf="myRestaurant" class="restaurant-name-tag">
+        🏢 {{ myRestaurant.name }}
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <ng-container *ngIf="myRestaurant && myRestaurant.isApproved">
+        <a 
+          routerLink="menu" 
+          routerLinkActive="active" 
+          class="nav-link">
+          <span class="link-icon">🍽️</span> Menu Items
+        </a>
+        <a 
+          routerLink="orders" 
+          routerLinkActive="active" 
+          class="nav-link">
+          <span class="link-icon">📦</span> Orders Queue
+        </a>
+      </ng-container>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="sidebar-logout-btn" (click)="onLogout()">
+        ➔ Logout
+      </button>
+    </div>
+  </aside>
+
+  <main class="main-content-panel">
+    <div *ngIf="!myRestaurant" class="no-restaurant-banner">
+      <h3>Restaurant Profile Missing</h3>
+      <p>Please register your restaurant details to submit your profile for admin verification.</p>
+    </div>
+
+    <div *ngIf="myRestaurant && !myRestaurant.isApproved" class="pending-approval-banner">
+      <h3>⏳ Verification In Progress</h3>
+      <p>Your outlet <strong>"{{ myRestaurant.name }}"</strong> is pending review by Zwigy administrators. Your menu and order lists will become active once approved.</p>
+    </div>
+
+    <div *ngIf="myRestaurant && myRestaurant.isApproved" class="router-view-container">
+      <router-outlet></router-outlet>
+    </div>
+  </main>
+</div>

@@ -1,0 +1,39 @@
+<div class="menu-tab-container">
+  <div *ngIf="myRestaurant && myRestaurant.isApproved">
+    <div class="tab-header-row">
+      <div>
+        <h2 class="tab-title">Menu Management</h2>
+        <p class="tab-desc">Add, edit, or toggle availability of dishes for your bistro outlet.</p>
+      </div>
+      <button class="add-dish-btn" (click)="showAddDishForm = !showAddDishForm">
+        {{ showAddDishForm ? 'Close Form' : '+ Add New Dish' }}
+      </button>
+    </div>
+
+    <div *ngIf="showAddDishForm" class="add-dish-card">
+      <h3>Add Menu Item</h3>
+      <form (ngSubmit)="onSubmitDish()">
+        <div class="form-group">
+          <label for="dish-name">Dish Name</label>
+          <input type="text" id="dish-name" name="name" [(ngModel)]="dishData.name" required placeholder="e.g. Red Burgundy Roast">
+        </div>
+        <div class="form-group">
+          <label for="dish-desc">Description</label>
+          <input type="text" id="dish-desc" name="description" [(ngModel)]="dishData.description" required placeholder="Describe ingredients, portion, etc.">
+        </div>
+        <div class="form-group">
+          <label for="dish-price">Price (INR)</label>
+          <input type="number" id="dish-price" name="price" [(ngModel)]="dishData.price" required min="1">
+        </div>
+        <button type="submit" class="submit-dish-btn">Save Dish</button>
+      </form>
+    </div>
+
+    <app-data-table 
+      [data]="menuItems" 
+      [columns]="menuColumns" 
+      [actions]="menuActions" 
+      (actionClicked)="handleMenuAction($event)">
+    </app-data-table>
+  </div>
+</div>

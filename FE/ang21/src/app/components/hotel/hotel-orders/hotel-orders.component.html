@@ -1,0 +1,11 @@
+<div class="orders-tab-container">
+  <h2 class="tab-title">Active Orders Queue</h2>
+  <p class="tab-desc">Monitor live incoming customer orders and progress their statuses for delivery dispatch.</p>
+
+  <app-data-table 
+    [data]="incomingOrders" 
+    [columns]="orderColumns" 
+    [actions]="orderActions" 
+    (actionClicked)="handleOrderAction($event)">
+  </app-data-table>
+</div>

@@ -1,0 +1,39 @@
+<div class="admin-wrapper">
+  <header class="zwigy-navbar">
+    <div class="nav-brand">Zwigy <span class="badge">Admin Portal</span></div>
+    <div class="nav-user">
+      <span>Welcome, <strong>{{ currentUserName }}</strong></span>
+      <button class="logout-btn" (click)="onLogout()">Logout ➔</button>
+    </div>
+  </header>
+
+  <main class="dashboard-body">
+    <h2 class="page-title">Operational Controls</h2>
+
+    <section class="dashboard-section">
+      <div class="section-header">
+        <h3 class="section-title">Pending Restaurant Approvals</h3>
+        <span class="count-badge pending">{{ pendingRestaurants.length }} pending</span>
+      </div>
+      <app-data-table 
+        [data]="pendingRestaurants" 
+        [columns]="columns" 
+        [actions]="pendingActions" 
+        (actionClicked)="handlePendingAction($event)">
+      </app-data-table>
+    </section>
+
+    <section class="dashboard-section">
+      <div class="section-header">
+        <h3 class="section-title">Approved Restaurants List</h3>
+        <span class="count-badge approved">{{ approvedRestaurants.length }} active</span>
+      </div>
+      <app-data-table 
+        [data]="approvedRestaurants" 
+        [columns]="columns" 
+        [actions]="approvedActions" 
+        (actionClicked)="handleApprovedAction($event)">
+      </app-data-table>
+    </section>
+  </main>
+</div>

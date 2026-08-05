@@ -1,78 +1,117 @@
+using BE.Common;
 using BE.Entities;
 
 namespace BE.Database;
 
 public static class DbSeeder
 {
-    public static void SeedData(SolarFlowDbContext context)
+    public static async Task SeedAsync(ZwigyDbContext context)
     {
-        if (context.Tasks.Any())
+        if (!context.Users.Any())
         {
-            return;
-        }
-
-        var today = DateTime.UtcNow.Date;
-
-        var tasks = new List<TaskEntity>
-        {
-            new TaskEntity
+            var admin = new UserEntity
             {
-                Id = Guid.Parse("d1f3b378-c113-4db8-8422-9218d6a78211"),
-                Title = "Design SolarFlow Dashboard Architecture",
-                Description = "Create interactive wireframes using Figma and layout nested route schema.",
-                Status = "in-progress",
-                Priority = "high",
-                Category = "design",
-                DueDate = today.AddDays(2),
-                CreatedAt = DateTime.UtcNow.AddMinutes(-60)
-            },
-            new TaskEntity
-            {
-                Id = Guid.Parse("e2f4c489-d224-5ec9-9533-0329e7b89322"),
-                Title = "Configure Workspace Dark Mode SCSS Variables",
-                Description = "Redefine theme tokens in global stylesheet, mapping warm solar highlights.",
-                Status = "review",
-                Priority = "medium",
-                Category = "design",
-                DueDate = today.AddDays(1),
-                CreatedAt = DateTime.UtcNow.AddMinutes(-45)
-            },
-            new TaskEntity
-            {
-                Id = Guid.Parse("f3f5d59a-e335-6fd0-a644-143af8c90433"),
-                Title = "Develop Reactive State Caching Service",
-                Description = "Integrate BehaviorSubject streams with combineLatest filter pipes.",
-                Status = "done",
-                Priority = "high",
-                Category = "dev",
-                DueDate = today.AddDays(-1),
-                CreatedAt = DateTime.UtcNow.AddMinutes(-30)
-            },
-            new TaskEntity
-            {
-                Id = Guid.Parse("a4a6e6ab-f446-70e1-b755-254bf9da1544"),
-                Title = "Establish Nested Route Layout Outlets",
-                Description = "Define Angular router structure separating sidebar layouts from list grids.",
-                Status = "todo",
-                Priority = "low",
-                Category = "dev",
-                DueDate = today.AddDays(5),
-                CreatedAt = DateTime.UtcNow.AddMinutes(-15)
-            },
-            new TaskEntity
-            {
-                Id = Guid.Parse("b5b7f7bc-0557-81f2-c866-365cf0eb2655"),
-                Title = "Set up CI Build Verification Pipeline",
-                Description = "Write GitHub Actions workflow yaml with node dependency cache rules.",
-                Status = "todo",
-                Priority = "medium",
-                Category = "work",
-                DueDate = today.AddDays(4),
+                Id = Guid.NewGuid(),
+                Name = "Zwigy Admin",
+                Email = "admin@zwigy.com",
+                PasswordHash = BCrypt.Net.BCrypt.HashPassword("ZwigyAdmin99!"),
+                Role = UserRole.Admin,
                 CreatedAt = DateTime.UtcNow
-            }
-        };
+            };
 
-        context.Tasks.AddRange(tasks);
-        context.SaveChanges();
+            var owner = new UserEntity
+            {
+                Id = Guid.NewGuid(),
+                Name = "Jean Dupont",
+                Email = "owner@bistro.com",
+                PasswordHash = BCrypt.Net.BCrypt.HashPassword("BistroOwner99!"),
+                Role = UserRole.Hotel,
+                CreatedAt = DateTime.UtcNow
+            };
+
+            var customer = new UserEntity
+            {
+                Id = Guid.NewGuid(),
+                Name = "Jane Doe",
+                Email = "customer@gmail.com",
+                PasswordHash = BCrypt.Net.BCrypt.HashPassword("Customer99!"),
+                Role = UserRole.User,
+                CreatedAt = DateTime.UtcNow
+            };
+
+            var rider = new UserEntity
+            {
+                Id = Guid.NewGuid(),
+                Name = "John Speed",
+                Email = "rider@delivery.com",
+                PasswordHash = BCrypt.Net.BCrypt.HashPassword("Rider99!"),
+                Role = UserRole.DeliveryPartner,
+                CreatedAt = DateTime.UtcNow
+            };
+
+            context.Users.AddRange(admin, owner, customer, rider);
+            await context.SaveChangesAsync();
+
+            var restaurant = new RestaurantEntity
+            {
+                Id = Guid.NewGuid(),
+                OwnerId = owner.Id,
+                Name = "Le Bistro Rouge",
+                Address = "45 Wine Cellar Ave, Cabernet District",
+                CuisineType = "French & Fine Dining",
+                IsApproved = true
+            };
+            context.Restaurants.Add(restaurant);
+            await context.SaveChangesAsync();
+
+            var dish1 = new MenuItemEntity
+            {
+                Id = Guid.NewGuid(),
+                RestaurantId = restaurant.Id,
+                Name = "Boeuf Bourguignon",
+                Description = "Slow-cooked beef braised in rich red Burgundy wine, beef broth, carrots, garlic, and onions.",
+                Price = 850.00m,
+                IsAvailable = true
+            };
+            var dish2 = new MenuItemEntity
+            {
+                Id = Guid.NewGuid(),
+                RestaurantId = restaurant.Id,
+                Name = "Coq au Vin",
+                Description = "Chicken quarters braised with red wine, lardons, mushrooms, and a touch of brandy.",
+                Price = 690.00m,
+                IsAvailable = true
+            };
+            var dish3 = new MenuItemEntity
+            {
+                Id = Guid.NewGuid(),
+                RestaurantId = restaurant.Id,
+                Name = "Canard à l'Orange",
+                Description = "Roasted duck breast with a sweet and sour orange sauce, served with roasted root vegetables.",
+                Price = 980.00m,
+                IsAvailable = true
+            };
+            var dish4 = new MenuItemEntity
+            {
+                Id = Guid.NewGuid(),
+                RestaurantId = restaurant.Id,
+                Name = "Châteauneuf-du-Pape Glass",
+                Description = "Premium bold red wine glass featuring deep red fruit aromas and spices.",
+                Price = 450.00m,
+                IsAvailable = true
+            };
+            context.MenuItems.AddRange(dish1, dish2, dish3, dish4);
+            await context.SaveChangesAsync();
+
+            var riderProfile = new DeliveryProfileEntity
+            {
+                Id = Guid.NewGuid(),
+                DeliveryPartnerId = rider.Id,
+                VehicleNumber = "WINE-RIDER-99",
+                IsAvailable = true
+            };
+            context.DeliveryProfiles.Add(riderProfile);
+            await context.SaveChangesAsync();
+        }
     }
 }
