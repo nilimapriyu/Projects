@@ -6,15 +6,15 @@ import { MenuService } from '../../services/menu.service';
 import { OrderService } from '../../services/order.service';
 import { AuthService } from '../../services/auth.service';
 import { DataTableComponent } from '../shared/data-table/data-table.component';
-import { ColumnConfig } from '../../models/table-config.model';
+import { ActionConfig, ColumnConfig } from '../../models/table-config.model';
 import { Restaurant } from '../../models/restaurant.model';
 import { MenuItem } from '../../models/menu-item.model';
 import { Order } from '../../models/order.model';
-
+import { DetailModalComponent, ModalField } from '../shared/detail-modal/detail-modal.component';
 @Component({
   selector: 'app-customer',
   standalone: true,
-  imports: [CommonModule, FormsModule, DataTableComponent],
+  imports: [CommonModule, FormsModule, DataTableComponent, DetailModalComponent],
   templateUrl: './customer.component.html',
   styleUrls: ['./customer.component.scss']
 })
@@ -34,14 +34,51 @@ export class CustomerComponent implements OnInit {
   public deliveryAddress = '';
   public showCart = false;
 
+  public isModalOpen = false;
+  public selectedItem: any = null;
+  public isEditable = false; // or true if you want edit mode
+
+  public modalFields: ModalField[] = [
+    { label: 'Order ID', key: 'id', type: 'text' },
+    { label: 'Restaurant', key: 'restaurantName', type: 'text' },
+    { label: 'Delivery Address', key: 'deliveryAddress', type: 'text' },
+    { label: 'Total Price', key: 'totalAmount', type: 'text' },
+    { label: 'Status', key: 'status', type: 'text' }
+  ];
+
+  public tableActions: ActionConfig[] = [
+    { label: 'View Details', name: 'details', class: 'btn-secondary' }
+  ];
+  public handleAction(event: { action: string; item: any }): void {
+    if (event.action === 'details') {
+      this.selectedItem = event.item;
+      this.isEditable = false;
+      this.isModalOpen = true;
+    }
+  }
+  public openDetails(item: any): void {
+    this.selectedItem = item;
+    this.isModalOpen = true;
+  }
+  public onModalClose(): void {
+    this.isModalOpen = false;
+  }
+
+  public onModalSave(updated: any): void {
+    console.log('Saved data', updated);
+    if (this.selectedItem) {
+      Object.assign(this.selectedItem, updated);
+    }
+    this.isModalOpen = false;
+  }
   public orderColumns: ColumnConfig[] = [
     { header: 'Order ID', field: 'id' },
     { header: 'Restaurant', field: 'restaurantName' },
     { header: 'Delivery Address', field: 'deliveryAddress' },
     { header: 'Total Price', field: 'totalAmount', type: 'currency' },
-    { 
-      header: 'Status', 
-      field: 'status', 
+    {
+      header: 'Status',
+      field: 'status',
       type: 'badge',
       badgeMapping: {
         'Placed': 'status-placed',
