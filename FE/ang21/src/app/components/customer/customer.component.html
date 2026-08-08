@@ -10,7 +10,7 @@
   <main class="dashboard-body">
     <div *ngIf="!selectedRestaurant">
       <h2 class="page-title">Explore Restaurants</h2>
-      
+
       <div class="restaurants-grid">
         <div *ngFor="let rest of restaurants" class="restaurant-card" (click)="selectRestaurant(rest)">
           <div class="card-cover">🍷</div>
@@ -27,7 +27,9 @@
 
       <section class="dashboard-section orders-history">
         <h3 class="section-title">My Orders History</h3>
-        <app-data-table [data]="myOrders" [columns]="orderColumns"></app-data-table>
+        <app-data-table [data]="myOrders" [columns]="orderColumns" [actions]="tableActions"
+          (actionClicked)="handleAction($event)">
+        </app-data-table>
       </section>
     </div>
 
@@ -75,13 +77,8 @@
 
           <div class="delivery-form">
             <label for="address">Delivery Address</label>
-            <input 
-              type="text" 
-              id="address" 
-              name="address" 
-              [(ngModel)]="deliveryAddress" 
-              placeholder="Enter drop address..." 
-              required>
+            <input type="text" id="address" name="address" [(ngModel)]="deliveryAddress"
+              placeholder="Enter drop address..." required>
           </div>
 
           <button class="place-order-btn" [disabled]="!deliveryAddress.trim()" (click)="placeOrder()">
@@ -91,4 +88,7 @@
       </div>
     </div>
   </main>
+  <app-detail-modal [isOpen]="isModalOpen" [title]="'Order Details'" [data]="selectedItem" [fields]="modalFields"
+    [isEditable]="isEditable" (close)="onModalClose()" (save)="onModalSave($event)">
+  </app-detail-modal>
 </div>

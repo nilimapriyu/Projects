@@ -11,7 +11,8 @@
     <div class="availability-bar" [ngClass]="isOnline ? 'online' : 'offline'">
       <div class="status-info">
         <h3>You are currently {{ isOnline ? 'ONLINE' : 'OFFLINE' }}</h3>
-        <p>{{ isOnline ? 'Available to claim pending food orders.' : 'Go online to view available delivery orders.' }}</p>
+        <p>{{ isOnline ? 'Available to claim pending food orders.' : 'Go online to view available delivery orders.' }}
+        </p>
       </div>
       <button class="toggle-status-btn" (click)="toggleOnlineStatus()">
         {{ isOnline ? 'Go Offline' : 'Go Online' }}
@@ -23,10 +24,7 @@
         <h3 class="section-title">Available Deliveries (Claim Queue)</h3>
         <span class="count-badge pending">{{ pendingClaims.length }} unclaimed</span>
       </div>
-      <app-data-table 
-        [data]="pendingClaims" 
-        [columns]="claimColumns" 
-        [actions]="claimActions" 
+      <app-data-table [data]="pendingClaims" [columns]="claimColumns" [actions]="claimActions"
         (actionClicked)="handleClaimAction($event)">
       </app-data-table>
     </section>
@@ -36,12 +34,13 @@
         <h3 class="section-title">My Active Shipments & Deliveries</h3>
         <span class="count-badge active">{{ activeDeliveries.length }} active</span>
       </div>
-      <app-data-table 
-        [data]="activeDeliveries" 
-        [columns]="activeColumns" 
-        [actions]="activeActions" 
+      <app-data-table [data]="activeDeliveries" [columns]="activeColumns" [actions]="activeActions"
         (actionClicked)="handleActiveAction($event)">
       </app-data-table>
     </section>
   </main>
+  <app-detail-modal [isOpen]="isModalOpen" [title]="'Delivery Details'" [data]="selectedDelivery" [fields]="modalFields"
+    [isEditable]="isEditable" (close)="onModalClose()" (save)="onModalSave($event)">
+  </app-detail-modal>
+
 </div>
