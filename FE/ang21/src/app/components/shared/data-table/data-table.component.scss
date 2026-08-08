@@ -49,15 +49,18 @@
   }
 }
 
-.actions-header, .actions-cell {
+.actions-header,
+.actions-cell {
   text-align: center;
 }
 
 .actions-cell {
   display: flex;
   justify-content: center;
+  align-items: center;
   gap: 8px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  min-width: 220px;
 }
 
 .zwigy-table-btn {
@@ -69,6 +72,8 @@
   border: none;
   transition: all 0.2s ease;
   outline: none;
+  white-space: nowrap;
+  min-width: 120px;
 
   &.btn-primary {
     background: #800020;
