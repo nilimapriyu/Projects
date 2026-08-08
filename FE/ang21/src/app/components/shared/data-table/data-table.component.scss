@@ -51,18 +51,20 @@
 
 .actions-header,
 .actions-cell {
-  text-align: center;
+  text-align: left;
+  min-width: 240px;
 }
 
 .actions-cell {
   display: flex;
-  justify-content: center;
   align-items: center;
   gap: 8px;
-  flex-wrap: nowrap;
-  min-width: 220px;
+  justify-content: flex-start;
 }
 
+.actions-cell > .zwigy-table-btn:last-child:not(:first-child) {
+  margin-left: auto;
+}
 .zwigy-table-btn {
   padding: 6px 14px;
   font-size: 0.8rem;
