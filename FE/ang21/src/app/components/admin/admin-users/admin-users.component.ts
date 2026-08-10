@@ -33,7 +33,7 @@ export class AdminUsersComponent implements OnInit {
   // Modal properties
   public isModalOpen = false;
   public selectedUser: User | null = null;
-  public isEditable = false; // default false, can be set to true for editing
+  public isEditable = true;
 
   public modalFields: ModalField[] = [
     { label: 'User ID', key: 'id', type: 'text' },
@@ -62,10 +62,9 @@ export class AdminUsersComponent implements OnInit {
   }
 
   public handleSave(updatedData: any): void {
-    console.log('Saved user data:', updatedData);
-    if (this.selectedUser) {
-      Object.assign(this.selectedUser, updatedData);
-    }
-    this.isModalOpen = false;
+  if (this.selectedUser) {
+    Object.assign(this.selectedUser, updatedData);
   }
+  this.isModalOpen = false;
+}
 }

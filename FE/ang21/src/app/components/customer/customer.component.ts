@@ -52,7 +52,7 @@ export class CustomerComponent implements OnInit {
   public handleAction(event: { action: string; item: any }): void {
     if (event.action === 'details') {
       this.selectedItem = event.item;
-      this.isEditable = false;
+      this.isEditable = true;
       this.isModalOpen = true;
     }
   }

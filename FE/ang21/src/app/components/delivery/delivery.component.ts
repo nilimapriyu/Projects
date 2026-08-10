@@ -25,7 +25,7 @@ export class DeliveryComponent implements OnInit {
 
   public isModalOpen = false;
   public selectedDelivery: any = null;
-  public isEditable = false; // read-only view
+  public isEditable = true;
   public modalFields: ModalField[] = [
     { label: 'Order ID', key: 'id', type: 'text' },
     { label: 'Restaurant', key: 'restaurantName', type: 'text' },
@@ -111,7 +111,7 @@ export class DeliveryComponent implements OnInit {
   public handleClaimAction(event: { action: string; item: any }): void {
     if (event.action === 'details') {
       this.selectedDelivery = event.item;
-      this.isEditable = false;
+      this.isEditable = true;
       this.isModalOpen = true;
       return;
     }
@@ -129,7 +129,7 @@ export class DeliveryComponent implements OnInit {
   public handleActiveAction(event: { action: string; item: any }): void {
     if (event.action === 'details') {
       this.selectedDelivery = event.item;
-      this.isEditable = false;
+      this.isEditable = true;
       this.isModalOpen = true;
       return;
     }
@@ -150,10 +150,11 @@ export class DeliveryComponent implements OnInit {
   }
 
   public onModalSave(updatedData: any): void {
-    console.log('Saved delivery data', updatedData);
-    this.isModalOpen = false;
+  if (this.selectedDelivery) {
+    Object.assign(this.selectedDelivery, updatedData);
   }
-
+  this.isModalOpen = false;
+}
   public onLogout(): void {
     this.authService.logout();
   }
