@@ -39,7 +39,7 @@ export class HotelOrdersComponent implements OnInit {
 
   public isModalOpen = false;
 public selectedItem: any = null;
-public isEditable = false;
+public isEditable = true;
 public modalFields: ModalField[] = [
   { label: 'Order ID', key: 'id', type: 'text' },
   { label: 'Customer', key: 'customerName', type: 'text' },
@@ -75,7 +75,7 @@ public modalFields: ModalField[] = [
   public handleOrderAction(event: { action: string; item: any }): void {
   if (event.action === 'details') {
     this.selectedItem = event.item;
-    this.isEditable = false;
+    this.isEditable = true;
     this.isModalOpen = true;
     return;
   }
@@ -92,7 +92,9 @@ public onModalClose(): void {
 }
 
 public onModalSave(updatedData: any): void {
-  console.log('Saved order data', updatedData);
+  if (this.selectedItem) {
+    Object.assign(this.selectedItem, updatedData);
+  }
   this.isModalOpen = false;
 }
 }
