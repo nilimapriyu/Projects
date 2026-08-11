@@ -39,4 +39,12 @@ export class OrderService {
     const url = `${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.orders}/${id}/status?status=${status}`;
     return this.http.put<Order>(url, {});
   }
+
+ public updateOrder(
+  id: string,
+  payload: { restaurantId?: string | null; deliveryAddress?: string; totalAmount?: number; status?: string }
+): Observable<Order> {
+  const url = `${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.orders}/${id}`;
+  return this.http.put<Order>(url, payload);
+}
 }

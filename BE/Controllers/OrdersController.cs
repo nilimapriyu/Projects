@@ -197,4 +197,52 @@ public class OrdersController : ControllerBase
         var result = await _orderService.UpdateStatusAsync(id, status);
         return Ok(result);
     }
+
+    [HttpPut("{id}")]
+    [Authorize(Roles = "User")]
+    public async Task<ActionResult<OrderDto>> UpdateOrder(
+     Guid id,
+     [FromBody] OrderUpdateDto updateDto)
+    {
+        if (!ModelState.IsValid)
+        {
+            return BadRequest(ModelState);
+        }
+
+        var userIdStr = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+        if (!Guid.TryParse(userIdStr, out var userId))
+        {
+            return Unauthorized();
+        }
+
+        var existingOrder = await _orderService.GetByIdAsync(id);
+
+        if (existingOrder == null)
+        {
+            return NotFound(new { message = "Order not found" });
+        }
+
+        // Customer can update only their own order
+        if (existingOrder.CustomerId != userId)
+        {
+            return Forbid();
+        }
+
+        try
+        {
+            var result = await _orderService.UpdateOrderAsync(id, updateDto);
+
+            if (result == null)
+            {
+                return NotFound(new { message = "Order not found" });
+            }
+
+            return Ok(result);
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
 }

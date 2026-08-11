@@ -62,9 +62,31 @@ export class AdminUsersComponent implements OnInit {
   }
 
   public handleSave(updatedData: any): void {
-  if (this.selectedUser) {
-    Object.assign(this.selectedUser, updatedData);
+  if (!this.selectedUser) {
+    this.isModalOpen = false;
+    return;
   }
-  this.isModalOpen = false;
+
+  const payload = {
+    name: updatedData.name,
+    email: updatedData.email,
+    role: updatedData.role,
+    
+  };
+
+  this.authService.updateUser(this.selectedUser.id, payload).subscribe({
+    next: (updatedUser) => {
+      const index = this.usersList.findIndex(u => u.id === updatedUser.id);
+      if (index !== -1) {
+        this.usersList[index] = updatedUser;
+      }
+      this.selectedUser = updatedUser;
+      this.isModalOpen = false;
+    },
+    error: (err) => {
+      console.error('User update failed', err);
+      this.isModalOpen = false;
+    }
+  });
 }
 }

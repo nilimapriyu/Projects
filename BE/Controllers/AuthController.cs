@@ -120,4 +120,36 @@ public class AuthController : ControllerBase
         var users = await _authService.GetAllUsersAsync();
         return Ok(users);
     }
+    
+    [HttpPut("users/{id:guid}")]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> UpdateUser(
+      Guid id,
+      [FromBody] UserUpdateDto updateDto)
+    {
+        if (!ModelState.IsValid)
+        {
+            return BadRequest(ModelState);
+        }
+
+        try
+        {
+            var result = await _authService.UpdateUserAsync(id, updateDto);
+
+            if (result == null)
+            {
+                return NotFound(new { message = "User not found" });
+            }
+
+            return Ok(result);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return Conflict(new { message = ex.Message });
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
 }
