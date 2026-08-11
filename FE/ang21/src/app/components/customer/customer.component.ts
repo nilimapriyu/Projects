@@ -39,11 +39,11 @@ export class CustomerComponent implements OnInit {
   public isEditable = false; // or true if you want edit mode
 
   public modalFields: ModalField[] = [
-    { label: 'Order ID', key: 'id', type: 'text' },
-    { label: 'Restaurant', key: 'restaurantName', type: 'text' },
-    { label: 'Delivery Address', key: 'deliveryAddress', type: 'text' },
-    { label: 'Total Price', key: 'totalAmount', type: 'text' },
-    { label: 'Status', key: 'status', type: 'text' }
+    { label: 'Order ID', key: 'id', type: 'text' ,editable: false},
+    { label: 'Restaurant', key: 'restaurantName', type: 'text' ,editable: false},
+    { label: 'Delivery Address', key: 'deliveryAddress', type: 'text' ,editable: true},
+    { label: 'Total Price', key: 'totalAmount', type: 'text' ,editable: false},
+    { label: 'Status', key: 'status', type: 'text' ,editable: false}
   ];
 
   public tableActions: ActionConfig[] = [
@@ -64,13 +64,34 @@ export class CustomerComponent implements OnInit {
     this.isModalOpen = false;
   }
 
-  public onModalSave(updated: any): void {
-    console.log('Saved data', updated);
-    if (this.selectedItem) {
-      Object.assign(this.selectedItem, updated);
-    }
+ public onModalSave(updated: any): void {
+  if (!this.selectedItem) {
     this.isModalOpen = false;
+    return;
   }
+
+  const payload = {
+    restaurantId: updated.restaurantId ?? this.selectedItem.restaurantId,
+    deliveryAddress: updated.deliveryAddress ?? this.selectedItem.deliveryAddress,
+    totalAmount: updated.totalAmount ?? this.selectedItem.totalAmount,
+    status: updated.status ?? this.selectedItem.status
+  };
+
+  this.orderService.updateOrder(this.selectedItem.id, payload).subscribe({
+    next: (updatedOrder) => {
+      const index = this.myOrders.findIndex(order => order.id === updatedOrder.id);
+      if (index !== -1) {
+        this.myOrders[index] = updatedOrder;
+      }
+      this.selectedItem = updatedOrder;
+      this.isModalOpen = false;
+    },
+    error: (err) => {
+      console.error('Order update failed', err);
+    }
+  });
+
+}
   public orderColumns: ColumnConfig[] = [
     { header: 'Order ID', field: 'id' },
     { header: 'Restaurant', field: 'restaurantName' },

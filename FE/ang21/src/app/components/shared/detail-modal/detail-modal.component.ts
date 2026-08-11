@@ -8,6 +8,7 @@ export interface ModalField {
   type?: 'text' | 'number' | 'email' | 'select' | 'textarea' | 'checkbox';
   options?: string[];
   required?: boolean;
+  editable?: boolean; // New property to indicate if the field is editable
 }
 
 @Component({

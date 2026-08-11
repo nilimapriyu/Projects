@@ -13,4 +13,5 @@ public interface IOrderService
     Task<OrderDto?> ClaimOrderAsync(Guid orderId, Guid partnerId);
     Task<OrderDto?> UpdateStatusAsync(Guid orderId, string status);
     Task<IEnumerable<OrderDto>> GetAllOrdersAsync();
+    Task<OrderDto?> UpdateOrderAsync(Guid orderId,OrderUpdateDto updateDto);
 }

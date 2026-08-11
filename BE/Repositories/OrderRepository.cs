@@ -78,12 +78,16 @@ public class OrderRepository : IOrderRepository
         return order;
     }
 
-    public async Task<OrderEntity?> UpdateAsync(OrderEntity order)
-    {
-        _context.Entry(order).State = EntityState.Modified;
-        await _context.SaveChangesAsync();
-        return order;
-    }
+   public async Task<OrderEntity?> UpdateAsync(OrderEntity order)
+{
+    var existing = await _context.Orders.FindAsync(order.Id);
+    if (existing == null) return null;
+
+    existing.DeliveryAddress = order.DeliveryAddress;
+    existing.RestaurantId = order.RestaurantId;
+    await _context.SaveChangesAsync();
+    return existing;
+}
 
     public async Task<IEnumerable<OrderEntity>> GetAllAsync()
     {
@@ -96,4 +100,5 @@ public class OrderRepository : IOrderRepository
             .OrderByDescending(o => o.CreatedAt)
             .ToListAsync();
     }
+    
 }
