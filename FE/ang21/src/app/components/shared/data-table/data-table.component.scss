@@ -49,17 +49,22 @@
   }
 }
 
-.actions-header, .actions-cell {
-  text-align: center;
+.actions-header,
+.actions-cell {
+  text-align: left;
+  min-width: 240px;
 }
 
 .actions-cell {
   display: flex;
-  justify-content: center;
+  align-items: center;
   gap: 8px;
-  flex-wrap: wrap;
+  justify-content: flex-start;
 }
 
+.actions-cell > .zwigy-table-btn:last-child:not(:first-child) {
+  margin-left: auto;
+}
 .zwigy-table-btn {
   padding: 6px 14px;
   font-size: 0.8rem;
@@ -69,6 +74,8 @@
   border: none;
   transition: all 0.2s ease;
   outline: none;
+  white-space: nowrap;
+  min-width: 120px;
 
   &.btn-primary {
     background: #800020;

@@ -4,6 +4,23 @@
       <h3 class="section-title">Platform Users Directory</h3>
       <span class="count-badge users">{{ usersList.length }} users</span>
     </div>
-    <app-data-table [data]="usersList" [columns]="columns"></app-data-table>
+    
+    <app-data-table 
+      [data]="usersList" 
+      [columns]="columns"
+      [actions]="tableActions"
+      (actionClicked)="handleAction($event)">
+    </app-data-table>
   </section>
 </div>
+
+<!-- Reusable Detail / Edit Modal -->
+<app-detail-modal
+  [isOpen]="isModalOpen"
+  [title]="'User Account Profile'"
+  [data]="selectedUser"
+  [fields]="modalFields"
+  [isEditable]="isEditable"
+  (close)="isModalOpen = false"
+  (save)="handleSave($event)">
+</app-detail-modal>

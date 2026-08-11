@@ -51,3 +51,10 @@ public class OrderCreationDto
     [MinLength(1, ErrorMessage = "Orders must have at least one item")]
     public List<OrderItemCreationDto> Items { get; set; } = new();
 }
+
+public class OrderUpdateDto
+{
+    public Guid? RestaurantId { get; set; }
+
+    public string? DeliveryAddress { get; set; } = string.Empty;
+}

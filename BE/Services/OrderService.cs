@@ -161,4 +161,23 @@ public class OrderService : IOrderService
             }).ToList()
         };
     }
+
+  public async Task<OrderDto?> UpdateOrderAsync(Guid orderId, OrderUpdateDto updateDto)
+{
+    var order = await _orderRepository.GetByIdAsync(orderId);
+    if (order == null) return null;
+
+    if (updateDto.RestaurantId.HasValue && updateDto.RestaurantId.Value != Guid.Empty)
+    {
+        order.RestaurantId = updateDto.RestaurantId.Value;
+    }
+
+    if (!string.IsNullOrWhiteSpace(updateDto.DeliveryAddress))
+    {
+        order.DeliveryAddress = updateDto.DeliveryAddress.Trim();
+    }
+
+    await _orderRepository.UpdateAsync(order);
+    return MapToDto(order);
+}
 }

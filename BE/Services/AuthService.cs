@@ -236,4 +236,51 @@ public class AuthService : IAuthService
         rng.GetBytes(randomNumber);
         return Convert.ToBase64String(randomNumber);
     }
+
+// for update user
+    public async Task<UserDto?> UpdateUserAsync(
+    Guid id,
+    UserUpdateDto updateDto)
+{
+    var user = await _userRepository.GetByIdAsync(id);
+
+    if (user == null)
+    {
+        return null;
+    }
+
+    var normalizedEmail = updateDto.Email.Trim().ToLower();
+
+    var existingUser =
+        await _userRepository.GetByEmailAsync(normalizedEmail);
+
+    if (existingUser != null && existingUser.Id != id)
+    {
+        throw new InvalidOperationException(
+            "Email is already registered");
+    }
+
+    if (!Enum.TryParse<UserRole>(
+        updateDto.Role,
+        true,
+        out var role))
+    {
+        throw new ArgumentException(
+            "Invalid user role");
+    }
+
+    user.Name = updateDto.Name.Trim();
+    user.Email = normalizedEmail;
+    user.Role = role;
+
+    await _userRepository.UpdateAsync(user);
+
+    return new UserDto
+    {
+        Id = user.Id,
+        Name = user.Name,
+        Email = user.Email,
+        Role = user.Role
+    };
+}
 }
