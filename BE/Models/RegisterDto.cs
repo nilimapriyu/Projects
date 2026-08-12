@@ -22,4 +22,8 @@ public class RegisterDto
     public UserRole Role { get; set; }
 
     public string? VehicleNumber { get; set; }
+
+    [Required]
+[StringLength(10, MinimumLength = 10, ErrorMessage = "Phone number must be 10 digits")]
+public string PhoneNumber { get; set; } = string.Empty;
 }

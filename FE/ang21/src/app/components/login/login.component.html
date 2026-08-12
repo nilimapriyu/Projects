@@ -90,6 +90,18 @@
           required>
       </div>
 
+       <div class="form-group">
+        <label for="reg-phone">Phone Number (min. 10 chars)</label>
+        <input 
+          type="tel" 
+          id="reg-phone" 
+          name="phoneNumber" 
+          [(ngModel)]="registerData.phoneNumber" 
+          placeholder="e.g. 1234567890" 
+          required>
+      </div>
+
+
       <div class="form-group">
         <label for="reg-role">Register As</label>
         <select id="reg-role" name="role" [(ngModel)]="registerData.role">

@@ -36,6 +36,7 @@ public class AuthService : IAuthService
             Email = registerDto.Email.ToLower().Trim(),
             PasswordHash = passwordHash,
             Role = registerDto.Role,
+            PhoneNumber = registerDto.PhoneNumber,
             RefreshToken = GenerateRefreshToken(),
             RefreshTokenExpiryTime = DateTime.UtcNow.AddDays(Constants.TokenSettings.RefreshTokenExpiryDays),
             CreatedAt = DateTime.UtcNow
@@ -62,6 +63,7 @@ public class AuthService : IAuthService
             Name = createdUser.Name,
             Email = createdUser.Email,
             Role = createdUser.Role,
+            PhoneNumber = createdUser.PhoneNumber,
             Token = token,
             RefreshToken = createdUser.RefreshToken ?? string.Empty
         };
