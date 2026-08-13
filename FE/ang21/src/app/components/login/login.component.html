@@ -6,102 +6,65 @@
       </div>
       <p class="logo-sub">Crimson Wine Dining & Swift Delivery</p>
     </div>
-
     <!-- Error Alert -->
     <div *ngIf="errorMessage" class="error-alert">
       ⚠️ {{ errorMessage }}
     </div>
-
     <!-- Tabs -->
     <div class="login-tabs">
-      <button 
-        class="tab-btn" 
-        [class.active]="activeTab === 'login'" 
-        (click)="activeTab = 'login'">
+      <button class="tab-btn" [class.active]="activeTab === 'login'" (click)="activeTab = 'login'">
         Log In
       </button>
-      <button 
-        class="tab-btn" 
-        [class.active]="activeTab === 'register'" 
-        (click)="activeTab = 'register'">
+      <button class="tab-btn" [class.active]="activeTab === 'register'" (click)="activeTab = 'register'">
         Register
       </button>
     </div>
-
     <!-- Login Form -->
     <form *ngIf="activeTab === 'login'" (ngSubmit)="onSubmitLogin()">
       <div class="form-group">
         <label for="login-email">Email Address</label>
-        <input 
-          type="email" 
-          id="login-email" 
-          name="email" 
-          [(ngModel)]="loginData.email" 
-          placeholder="e.g. customer@gmail.com" 
-          required>
+        <input type="email" id="login-email" name="email" [(ngModel)]="loginData.email"
+          placeholder="e.g. customer@gmail.com" required>
       </div>
-
       <div class="form-group">
         <label for="login-password">Password</label>
-        <input 
-          type="password" 
-          id="login-password" 
-          name="password" 
-          [(ngModel)]="loginData.password" 
-          placeholder="••••••••" 
-          required>
+        <input type="password" id="login-password" name="password" [(ngModel)]="loginData.password"
+          placeholder="••••••••" required>
       </div>
-
       <button type="submit" class="submit-btn">Login to Zwigy</button>
     </form>
-
     <!-- Register Form -->
     <form *ngIf="activeTab === 'register'" (ngSubmit)="onSubmitRegister()">
       <div class="form-group">
         <label for="reg-name">Full Name</label>
-        <input 
-          type="text" 
-          id="reg-name" 
-          name="name" 
-          [(ngModel)]="registerData.name" 
-          placeholder="Your Name" 
-          required>
+        <input type="text" id="reg-name" name="name" [(ngModel)]="registerData.name" placeholder="Your Name" required>
+        <div class="validation-error" *ngIf="validationErrors['name']">
+          {{ validationErrors['name'] }}
+        </div>
       </div>
-
       <div class="form-group">
         <label for="reg-email">Email Address</label>
-        <input 
-          type="email" 
-          id="reg-email" 
-          name="email" 
-          [(ngModel)]="registerData.email" 
-          placeholder="e.g. user@zwigy.com" 
-          required>
+        <input type="email" id="reg-email" name="email" [(ngModel)]="registerData.email"
+          placeholder="e.g. user@zwigy.com" required>
+        <div class="validation-error" *ngIf="validationErrors['email']">
+          {{ validationErrors['email'] }}
+        </div>
       </div>
-
       <div class="form-group">
         <label for="reg-password">Password (min. 6 chars)</label>
-        <input 
-          type="password" 
-          id="reg-password" 
-          name="password" 
-          [(ngModel)]="registerData.password" 
-          placeholder="••••••••" 
-          required>
+        <input type="password" id="reg-password" name="password" [(ngModel)]="registerData.password"          placeholder="••••••••" required>
+        <div class="validation-error" *ngIf="validationErrors['password']">
+          {{ validationErrors['password'] }}
+        </div>
       </div>
-
-       <div class="form-group">
+      <div class="form-group">
         <label for="reg-phone">Phone Number (min. 10 chars)</label>
-        <input 
-          type="tel" 
-          id="reg-phone" 
-          name="phoneNumber" 
-          [(ngModel)]="registerData.phoneNumber" 
-          placeholder="e.g. 1234567890" 
-          required>
+        <input type="tel" id="reg-phone" name="phoneNumber" [(ngModel)]="registerData.phoneNumber"
+          placeholder="e.g. 1234567890" required>
+        <div class="validation-error" *ngIf="validationErrors['phonenumber']">
+          {{ validationErrors['phonenumber'] }}
+        </div>
       </div>
-
-
       <div class="form-group">
         <label for="reg-role">Register As</label>
         <select id="reg-role" name="role" [(ngModel)]="registerData.role">
@@ -110,55 +73,39 @@
           <option value="DeliveryPartner">Delivery Partner</option>
         </select>
       </div>
-
       <!-- Delivery Partner Vehicle Input -->
       <div *ngIf="registerData.role === 'DeliveryPartner'" class="form-group role-extra-fields">
         <label for="reg-vehicle">Vehicle Registration Number</label>
-        <input 
-          type="text" 
-          id="reg-vehicle" 
-          name="vehicleNumber" 
-          [(ngModel)]="registerData.vehicleNumber" 
-          placeholder="e.g. WINE-RIDER-99" 
-          required>
+        <input type="text" id="reg-vehicle" name="vehicleNumber" [(ngModel)]="registerData.vehicleNumber"
+          placeholder="e.g. WINE-RIDER-99" required>
       </div>
-
       <!-- Hotel Owner Restaurant Info -->
       <div *ngIf="registerData.role === 'Hotel'" class="role-extra-fields">
         <div class="form-group">
           <label for="reg-restaurant">Restaurant Name</label>
-          <input 
-            type="text" 
-            id="reg-restaurant" 
-            name="restaurantName" 
-            [(ngModel)]="registerData.restaurantName" 
-            placeholder="e.g. Bistro Royale" 
-            required>
+          <input type="text" id="reg-restaurant" name="restaurantName" [(ngModel)]="registerData.restaurantName"
+            placeholder="e.g. Bistro Royale" required>
+          <div class="validation-error" *ngIf="validationErrors['restaurantName']">
+            {{ validationErrors['restaurantName'] }}
+          </div>
         </div>
-
         <div class="form-group">
           <label for="reg-cuisine">Cuisine Type</label>
-          <input 
-            type="text" 
-            id="reg-cuisine" 
-            name="cuisineType" 
-            [(ngModel)]="registerData.cuisineType" 
-            placeholder="e.g. Italian, Indian, Fast Food" 
-            required>
+          <input type="text" id="reg-cuisine" name="cuisineType" [(ngModel)]="registerData.cuisineType"
+            placeholder="e.g. Italian, Indian, Fast Food" required>
+          <div class="validation-error" *ngIf="validationErrors['cuisineType']">
+            {{ validationErrors['cuisineType'] }}
+          </div>
         </div>
-
         <div class="form-group">
           <label for="reg-address">Restaurant Address</label>
-          <input 
-            type="text" 
-            id="reg-address" 
-            name="restaurantAddress" 
-            [(ngModel)]="registerData.restaurantAddress" 
-            placeholder="e.g. 12 Main St, Gourmet Block" 
-            required>
+          <input type="text" id="reg-address" name="restaurantAddress" [(ngModel)]="registerData.restaurantAddress"
+            placeholder="e.g. 12 Main St, Gourmet Block" required>
+          <div class="validation-error" *ngIf="validationErrors['restaurantAddress']">
+            {{ validationErrors['restaurantAddress'] }}
+          </div>
         </div>
       </div>
-
       <button type="submit" class="submit-btn">Create Zwigy Account</button>
     </form>
   </div>
