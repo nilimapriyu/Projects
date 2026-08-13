@@ -31,4 +31,7 @@ public class UserEntity
 
     [Required]
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+    [StringLength(10)]
+    public string? PhoneNumber { get; set; }
 }

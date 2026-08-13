@@ -34,7 +34,8 @@ export class LoginComponent {
     vehicleNumber: '',
     restaurantName: '',
     cuisineType: '',
-    restaurantAddress: ''
+    restaurantAddress: '',
+    phoneNumber: ''
   };
 
   public onSubmitLogin(): void {
@@ -55,7 +56,8 @@ export class LoginComponent {
       name: this.registerData.name,
       email: this.registerData.email,
       password: this.registerData.password,
-      role: this.registerData.role
+      role: this.registerData.role,
+      phoneNumber: this.registerData.phoneNumber
     };
 
     if (this.registerData.role === 'DeliveryPartner') {
