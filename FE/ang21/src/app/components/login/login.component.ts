@@ -20,6 +20,7 @@ export class LoginComponent {
 
   public activeTab: 'login' | 'register' = 'login';
   public errorMessage = '';
+  public validationErrors: { [key: string]: string } = {};
 
   public loginData = {
     email: '',
@@ -52,6 +53,8 @@ export class LoginComponent {
 
   public onSubmitRegister(): void {
     this.errorMessage = '';
+    this.validationErrors = {};
+
     const payload: any = {
       name: this.registerData.name,
       email: this.registerData.email,
@@ -73,7 +76,18 @@ export class LoginComponent {
         }
       },
       error: (err) => {
-        this.errorMessage = err.error?.message || 'Registration failed';
+        if (err.status === 400 && err.error?.errors) {
+          this.validationErrors = {};
+
+          Object.keys(err.error.errors).forEach(key => {
+            this.validationErrors[key.toLowerCase()] =
+              err.error.errors[key][0];
+          });
+        } else {
+          this.errorMessage = err.error?.message || 'Registration failed';
+        }
+
+
       }
     });
   }
