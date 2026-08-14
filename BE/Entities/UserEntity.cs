@@ -34,4 +34,7 @@ public class UserEntity
 
     [StringLength(10)]
     public string? PhoneNumber { get; set; }
+
+    [StringLength(500)]
+public string? ProfileImageUrl { get; set; }
 }

@@ -70,6 +70,9 @@ export class AuthService {
     localStorage.setItem(UI_CONSTANTS.STORAGE_KEYS.REFRESH_TOKEN, user.refreshToken);
     this.currentUserSubject.next(user);
   }
+  public updateCurrentUser(user: User): void {
+  this.setCurrentUser(user);
+}
 
  public updateUser(
   id: string,
@@ -77,11 +80,11 @@ export class AuthService {
     name: string;
     email: string;
     role: string;
+    profileImageUrl?: string | null;
     vehicleNumber?: string | null;
     isAvailable?: boolean | null;
   }
 ): Observable<User> {
-
   const url = `${API_CONFIG.BASE_URL}/auth/users/${id}`;
 
   return this.http.put<User>(url, payload);

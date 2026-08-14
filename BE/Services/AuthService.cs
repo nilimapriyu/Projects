@@ -64,6 +64,7 @@ public class AuthService : IAuthService
             Email = createdUser.Email,
             Role = createdUser.Role,
             PhoneNumber = createdUser.PhoneNumber,
+            ProfileImageUrl = createdUser.ProfileImageUrl,
             Token = token,
             RefreshToken = createdUser.RefreshToken ?? string.Empty
         };
@@ -89,7 +90,9 @@ public class AuthService : IAuthService
             Email = user.Email,
             Role = user.Role,
             Token = token,
-            RefreshToken = user.RefreshToken ?? string.Empty
+            RefreshToken = user.RefreshToken ?? string.Empty,
+            PhoneNumber = user.PhoneNumber,
+ProfileImageUrl = user.ProfileImageUrl
         };
     }
 
@@ -125,7 +128,9 @@ public class AuthService : IAuthService
             Email = user.Email,
             Role = user.Role,
             Token = newAccessToken,
-            RefreshToken = user.RefreshToken ?? string.Empty
+            RefreshToken = user.RefreshToken ?? string.Empty,
+            PhoneNumber = user.PhoneNumber,
+            ProfileImageUrl = user.ProfileImageUrl
         };
     }
 
@@ -155,7 +160,8 @@ public class AuthService : IAuthService
                 Id = user.Id,
                 Name = user.Name,
                 Email = user.Email,
-                Role = user.Role
+                Role = user.Role,
+                ProfileImageUrl = user.ProfileImageUrl
             };
 
             if (user.Role == UserRole.DeliveryPartner)
@@ -274,6 +280,7 @@ public class AuthService : IAuthService
     user.Name = updateDto.Name.Trim();
     user.Email = normalizedEmail;
     user.Role = role;
+    user.ProfileImageUrl = updateDto.ProfileImageUrl;
 
     await _userRepository.UpdateAsync(user);
 
@@ -282,7 +289,8 @@ public class AuthService : IAuthService
         Id = user.Id,
         Name = user.Name,
         Email = user.Email,
-        Role = user.Role
+        Role = user.Role,
+        ProfileImageUrl = user.ProfileImageUrl
     };
 }
 }
