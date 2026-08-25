@@ -1,4 +1,37 @@
 <div class="admin-tab-container">
+  <!-- Profile Photo Upload - Top Right -->
+  <div class="profile-photo-upload">
+
+    <div class="profile-image-wrapper">
+
+      <img
+        *ngIf="photoPreview || selectedUser?.profileImageUrl"
+        [src]="photoPreview || selectedUser?.profileImageUrl"
+        alt="Profile Photo"
+        class="profile-image"
+      />
+
+      <div
+        *ngIf="!photoPreview && !selectedUser?.profileImageUrl"
+        class="profile-placeholder">
+        No Photo
+      </div>
+
+    </div>
+
+    <label class="upload-btn">
+      Upload Photo
+
+      <input
+        type="file"
+        accept="image/png,image/jpeg,image/jpg"
+        (click)="resetFileInput($event)"
+        (change)="onPhotoSelected($event)"
+        hidden
+      />
+    </label>
+
+  </div>
   <section class="dashboard-section">
     <div class="section-header">
       <h3 class="section-title">Platform Users Directory</h3>

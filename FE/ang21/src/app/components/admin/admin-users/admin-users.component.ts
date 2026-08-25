@@ -5,6 +5,7 @@ import { DataTableComponent } from '../../shared/data-table/data-table.component
 import { DetailModalComponent, ModalField } from '../../shared/detail-modal/detail-modal.component';
 import { ColumnConfig, ActionConfig } from '../../../models/table-config.model';
 import { User } from '../../../models/user.model';
+import { UploadService } from '../../../services/upload.service';
 
 @Component({
   selector: 'app-admin-users',
@@ -14,7 +15,8 @@ import { User } from '../../../models/user.model';
   styleUrls: ['./admin-users.component.scss']
 })
 export class AdminUsersComponent implements OnInit {
-  private authService = inject(AuthService);
+  public authService = inject(AuthService);
+  private uploadService = inject(UploadService);
 
   public usersList: User[] = [];
 
@@ -34,6 +36,8 @@ export class AdminUsersComponent implements OnInit {
   public isModalOpen = false;
   public selectedUser: User | null = null;
   public isEditable = true;
+  public selectedPhoto: File | null = null;
+public photoPreview: string | null = null;
 
   public modalFields: ModalField[] = [
     { label: 'User ID', key: 'id', type: 'text' },
@@ -55,38 +59,154 @@ export class AdminUsersComponent implements OnInit {
   }
 
   public handleAction(event: { action: string; item: any }): void {
-    if (event.action === 'details') {
-      this.selectedUser = event.item;
-      this.isModalOpen = true;
-    }
-  }
+  if (event.action === 'details') {
+    this.selectedUser = event.item;
 
-  public handleSave(updatedData: any): void {
+    // Reset previous photo selection/preview
+    this.selectedPhoto = null;
+    this.photoPreview = null;
+
+    this.isModalOpen = true;
+  }
+}
+
+ public handleSave(updatedData: any): void {
   if (!this.selectedUser) {
     this.isModalOpen = false;
     return;
   }
 
+  const userId = this.selectedUser.id;
+
   const payload = {
     name: updatedData.name,
     email: updatedData.email,
     role: updatedData.role,
-    
+    profileImageUrl: this.selectedUser.profileImageUrl ?? null
   };
 
-  this.authService.updateUser(this.selectedUser.id, payload).subscribe({
+  this.updateUser(userId, payload);
+}
+private updateUser(
+  userId: string,
+  payload: {
+    name: string;
+    email: string;
+    role: string;
+    profileImageUrl?: string | null;
+  }
+): void {
+  this.authService.updateUser(userId, payload).subscribe({
     next: (updatedUser) => {
-      const index = this.usersList.findIndex(u => u.id === updatedUser.id);
+
+      const index = this.usersList.findIndex(
+        u => u.id === updatedUser.id
+      );
+
       if (index !== -1) {
         this.usersList[index] = updatedUser;
       }
+
       this.selectedUser = updatedUser;
+
       this.isModalOpen = false;
+      this.selectedPhoto = null;
+      this.photoPreview = null;
     },
+
     error: (err) => {
       console.error('User update failed', err);
-      this.isModalOpen = false;
     }
   });
 }
+
+public resetFileInput(event: Event): void {
+  const input = event.target as HTMLInputElement;
+  if (input) {
+    input.value = '';
+  }
 }
+
+public onPhotoSelected(event: Event): void {
+  console.log('onPhotoSelected called', { selectedUser: this.selectedUser });
+  const input = event.target as HTMLInputElement;
+
+  if (!input.files || input.files.length === 0) {
+    return;
+  }
+
+  const file = input.files[0];
+
+  if (!file.type.startsWith('image/')) {
+    alert('Please select an image file.');
+    return;
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    alert('Image size should not exceed 5 MB.');
+    return;
+  }
+
+  // target the currently logged-in user (admin) if no user is selected
+  const targetUser = this.selectedUser ?? this.authService.currentUserValue;
+  if (!targetUser) {
+    console.error('No target user (selected or current) found; upload aborted.');
+    return;
+  }
+
+  this.selectedPhoto = file;
+
+  const reader = new FileReader();
+  reader.onload = () => {
+    this.photoPreview = reader.result as string;
+  };
+  reader.readAsDataURL(file);
+
+  // Upload image immediately for the target user
+  console.log('Uploading image for user', targetUser.id);
+  this.uploadService.uploadImage(file).subscribe({
+    next: (response) => {
+      console.log('Image uploaded:', response);
+
+      const payload = {
+        name: targetUser.name,
+        email: targetUser.email,
+        role: targetUser.role,
+        profileImageUrl: response.url
+      };
+
+      // Save image URL in database
+      this.authService.updateUser(targetUser.id, payload).subscribe({
+        next: (updatedUser) => {
+          console.log('Profile image saved in database for user', updatedUser.id);
+
+          // show preview immediately
+          this.photoPreview = response.url;
+          this.selectedPhoto = null;
+
+          // update current user state (if the updated user is the logged-in user)
+          if (this.authService.currentUserValue && this.authService.currentUserValue.id === updatedUser.id) {
+            this.authService.updateCurrentUser(updatedUser);
+          }
+
+          // update usersList if present
+          const index = this.usersList.findIndex(u => u.id === updatedUser.id);
+          if (index !== -1) {
+            this.usersList[index] = updatedUser;
+          }
+
+          // if the modal is open for this user, update it too
+          if (this.selectedUser && this.selectedUser.id === updatedUser.id) {
+            this.selectedUser = updatedUser;
+          }
+        },
+        error: (err) => {
+          console.error('Failed to save profile image URL:', err);
+        }
+      });
+    },
+    error: (err) => {
+      console.error('Image upload failed:', err);
+    }
+  });
+}}

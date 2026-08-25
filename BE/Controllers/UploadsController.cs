@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using BE.Common;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 
 namespace BE.Controllers;
 
@@ -19,6 +20,31 @@ public class UploadsController : ControllerBase
     public UploadsController(IWebHostEnvironment environment)
     {
         _environment = environment;
+    }
+
+    [HttpGet("/uploads/{fileName}")]
+    [AllowAnonymous]
+    public IActionResult GetUploadedFile(string fileName)
+    {
+        var rootPath = _environment.WebRootPath ?? Path.Combine(Directory.GetCurrentDirectory(), "wwwroot");
+        var filePath = Path.Combine(rootPath, "uploads", fileName);
+
+        if (!System.IO.File.Exists(filePath))
+        {
+            return NotFound();
+        }
+
+        var ext = Path.GetExtension(filePath).ToLowerInvariant();
+        var contentType = ext switch
+        {
+            ".png" => "image/png",
+            ".jpg" => "image/jpeg",
+            ".jpeg" => "image/jpeg",
+            ".gif" => "image/gif",
+            _ => "application/octet-stream"
+        };
+
+        return PhysicalFile(filePath, contentType);
     }
 
     [HttpPost("image")]

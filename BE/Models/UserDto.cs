@@ -14,6 +14,7 @@ public class UserDto
     public string RefreshToken { get; set; } = string.Empty;
     public string? VehicleNumber { get; set; }
     public bool? IsAvailable { get; set; }
+    public string? ProfileImageUrl { get; set; }
 }
 
 public class TokenRequestDto
@@ -35,4 +36,7 @@ public class UserUpdateDto
 
     [Required]
     public string Role { get; set; } = string.Empty;
+
+     [StringLength(500)]
+    public string? ProfileImageUrl { get; set; }
 }

@@ -122,7 +122,7 @@ public class AuthController : ControllerBase
     }
     
     [HttpPut("users/{id:guid}")]
-    [Authorize(Roles = "Admin")]
+    [Authorize]
     public async Task<IActionResult> UpdateUser(
       Guid id,
       [FromBody] UserUpdateDto updateDto)
@@ -130,6 +130,20 @@ public class AuthController : ControllerBase
         if (!ModelState.IsValid)
         {
             return BadRequest(ModelState);
+        }
+
+        // Allow admins to update any user, or allow a user to update their own profile
+        var userIdStr = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        if (!Guid.TryParse(userIdStr, out var currentUserId))
+        {
+            return Unauthorized();
+        }
+
+        var role = User.FindFirst(ClaimTypes.Role)?.Value;
+
+        if (role != "Admin" && currentUserId != id)
+        {
+            return Forbid();
         }
 
         try

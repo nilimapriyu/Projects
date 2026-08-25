@@ -4,6 +4,7 @@ export interface User {
   email: string;
   role: 'Admin' | 'Hotel' | 'User' | 'DeliveryPartner';
    phoneNumber?: string;
+   profileImageUrl?: string | null;
   token: string;
   refreshToken: string;
 }

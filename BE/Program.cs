@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using Microsoft.Extensions.FileProviders;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -132,10 +133,26 @@ if (app.Environment.IsDevelopment())
 
 app.UseCors("AllowAngularApp");
 
+
+// Serve static files from wwwroot (so uploaded files under wwwroot/uploads are accessible)
+app.UseStaticFiles();
+
+// Ensure uploads folder is served explicitly (avoids edge cases where WebRootPath differs)
+var uploadsPath = Path.Combine(app.Environment.ContentRootPath, "wwwroot", "uploads");
+if (Directory.Exists(uploadsPath))
+{
+    app.UseStaticFiles(new StaticFileOptions
+    {
+        FileProvider = new PhysicalFileProvider(uploadsPath),
+        RequestPath = "/uploads"
+    });
+}
+
 if (!app.Environment.IsDevelopment())
 {
     app.UseHttpsRedirection();
 }
+// Note: additional UseStaticFiles for other static content is already configured above.
 
 app.UseAuthentication();
 app.UseAuthorization();
