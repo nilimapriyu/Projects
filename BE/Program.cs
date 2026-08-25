@@ -8,6 +8,12 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Microsoft.Extensions.FileProviders;
 
+// Ensure required directories exist before the host initializes static file providers
+var wwwrootPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot");
+var uploadsPath2 = Path.Combine(wwwrootPath, "uploads");
+Directory.CreateDirectory(wwwrootPath);
+Directory.CreateDirectory(uploadsPath2);
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -139,6 +145,7 @@ app.UseStaticFiles();
 
 // Ensure uploads folder is served explicitly (avoids edge cases where WebRootPath differs)
 var uploadsPath = Path.Combine(app.Environment.ContentRootPath, "wwwroot", "uploads");
+Directory.CreateDirectory(uploadsPath); // ensure folder exists at runtime too
 if (Directory.Exists(uploadsPath))
 {
     app.UseStaticFiles(new StaticFileOptions
