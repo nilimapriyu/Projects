@@ -2,6 +2,8 @@ using System.Text;
 using BE.Database;
 using BE.Repositories;
 using BE.Services;
+using BE.Messaging;
+using BE.Hubs;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -31,6 +33,18 @@ builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IRestaurantService, RestaurantService>();
 builder.Services.AddScoped<IMenuService, MenuService>();
 builder.Services.AddScoped<IOrderService, OrderService>();
+
+// Register Kafka Configuration & Services
+builder.Services.Configure<KafkaSettings>(builder.Configuration.GetSection("Kafka"));
+builder.Services.AddSingleton<IKafkaProducerService, KafkaProducerService>();
+builder.Services.AddSingleton<IMessageEncryptionService>(sp =>
+{
+    var settings = sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<KafkaSettings>>().Value;
+    return new AesMessageEncryptionService(settings.EncryptionKeyBase64);
+});
+// Singleton: SqlBulkCopy creates its own short-lived SqlConnection per call (connection pooling handles reuse)
+builder.Services.AddSingleton<IOrderEventBulkInsertService, OrderEventBulkInsertService>();
+builder.Services.AddHostedService<KafkaConsumerBackgroundService>();
 
 // Configure JWT Authentication
 var jwtSettings = builder.Configuration.GetSection("Jwt");
@@ -89,7 +103,10 @@ builder.Services.AddSwaggerGen(c =>
     });
 });
 
-// Configure CORS
+// Register SignalR for real-time Kafka event broadcasting to browser clients
+builder.Services.AddSignalR();
+
+// Configure CORS — AllowCredentials() is required for SignalR WebSocket handshake
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowAngularApp", policy =>
@@ -97,7 +114,7 @@ builder.Services.AddCors(options =>
         policy.WithOrigins("http://localhost:4200")
               .AllowAnyHeader()
               .AllowAnyMethod()
-              .AllowCredentials();
+              .AllowCredentials(); // Required for SignalR
     });
 });
 
@@ -141,5 +158,8 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+
+// Map SignalR hub endpoint — Angular connects to this URL for real-time events
+app.MapHub<OrderEventsHub>("/hubs/order-events");
 
 app.Run();

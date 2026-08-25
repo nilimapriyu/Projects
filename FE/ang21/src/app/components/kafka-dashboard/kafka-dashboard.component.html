@@ -1,0 +1,57 @@
+<section class="dashboard">
+  <header class="dashboard-header">
+    <div class="title-row">
+      <span class="kafka-icon">⚡</span>
+      <h1>Live Kafka Order Events</h1>
+      <span class="badge" [class]="connectionClass">
+        <span class="dot"></span>{{ connectionState | async }}
+      </span>
+    </div>
+    <p class="subtitle">Real-time stream from <strong>zwigy-order-events</strong> topic via SignalR</p>
+  </header>
+
+  <div class="stats-bar">
+    <div class="stat">
+      <span class="stat-value">{{ totalEvents }}</span>
+      <span class="stat-label">Total Events</span>
+    </div>
+    <div class="stat" *ngFor="let entry of eventTypeCounts | keyvalue">
+      <span class="stat-value">{{ entry.value }}</span>
+      <span class="stat-label">{{ entry.key }}</span>
+    </div>
+    <button class="clear-btn" (click)="clearEvents()">Clear</button>
+  </div>
+
+  <div class="events-list" #scrollContainer>
+    <div *ngIf="events.length === 0" class="empty-state">
+      <span>🔍</span>
+      <p>Waiting for Kafka events...</p>
+      <small>Place an order via the app or Swagger to see events appear here</small>
+    </div>
+
+    <div class="event-card" *ngFor="let e of events" [class]="getEventClass(e.eventType)">
+      <div class="event-header">
+        <span class="event-type-badge">{{ e.eventType }}</span>
+        <span class="event-time">{{ e.timestamp | date:'HH:mm:ss.SSS' }}</span>
+      </div>
+      <div class="event-body">
+        <div class="event-field">
+          <label>Order ID</label>
+          <span class="mono">{{ e.orderId }}</span>
+        </div>
+        <div class="event-field">
+          <label>Status</label>
+          <span class="status-chip" [class]="'status-' + e.status.toLowerCase()">{{ e.status }}</span>
+        </div>
+        <div class="event-field" *ngIf="e.orderDetails?.totalAmount">
+          <label>Amount</label>
+          <span>₹{{ e.orderDetails.totalAmount }}</span>
+        </div>
+      </div>
+      <details class="raw-payload">
+        <summary>View full payload</summary>
+        <pre>{{ e | json }}</pre>
+      </details>
+    </div>
+  </div>
+</section>

@@ -15,6 +15,8 @@ public class ZwigyDbContext : DbContext
     public DbSet<OrderEntity> Orders { get; set; } = null!;
     public DbSet<OrderItemEntity> OrderItems { get; set; } = null!;
     public DbSet<DeliveryProfileEntity> DeliveryProfiles { get; set; } = null!;
+    // High-throughput event log — written via SqlBulkCopy from Kafka consumer, not EF SaveChanges()
+    public DbSet<OrderEventLogEntity> OrderEventLogs { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

@@ -2,6 +2,7 @@ using BE.Common;
 using BE.Entities;
 using BE.Models;
 using BE.Repositories;
+using BE.Messaging;
 
 namespace BE.Services;
 
@@ -10,12 +11,14 @@ public class OrderService : IOrderService
     private readonly IOrderRepository _orderRepository;
     private readonly IMenuRepository _menuRepository;
     private readonly IUserRepository _userRepository;
+    private readonly IKafkaProducerService _kafkaProducerService;
 
-    public OrderService(IOrderRepository orderRepository, IMenuRepository menuRepository, IUserRepository userRepository)
+    public OrderService(IOrderRepository orderRepository, IMenuRepository menuRepository, IUserRepository userRepository, IKafkaProducerService kafkaProducerService)
     {
         _orderRepository = orderRepository;
         _menuRepository = menuRepository;
         _userRepository = userRepository;
+        _kafkaProducerService = kafkaProducerService;
     }
 
     public async Task<OrderDto?> GetByIdAsync(Guid id)
@@ -92,7 +95,12 @@ public class OrderService : IOrderService
         };
 
         var created = await _orderRepository.CreateAsync(order);
-        return await GetByIdAsync(created.Id);
+        var orderDto = await GetByIdAsync(created.Id);
+        if (orderDto != null)
+        {
+            await _kafkaProducerService.PublishOrderEventAsync("OrderPlaced", orderDto);
+        }
+        return orderDto;
     }
 
     public async Task<OrderDto?> ClaimOrderAsync(Guid orderId, Guid partnerId)
@@ -106,7 +114,12 @@ public class OrderService : IOrderService
         order.DeliveryPartnerId = partnerId;
         order.Status = OrderStatus.OutForDelivery;
         await _orderRepository.UpdateAsync(order);
-        return await GetByIdAsync(order.Id);
+        var orderDto = await GetByIdAsync(order.Id);
+        if (orderDto != null)
+        {
+            await _kafkaProducerService.PublishOrderEventAsync("OrderClaimed", orderDto);
+        }
+        return orderDto;
     }
 
     public async Task<OrderDto?> UpdateStatusAsync(Guid orderId, string status)
@@ -127,7 +140,12 @@ public class OrderService : IOrderService
         }
 
         await _orderRepository.UpdateAsync(order);
-        return await GetByIdAsync(order.Id);
+        var orderDto = await GetByIdAsync(order.Id);
+        if (orderDto != null)
+        {
+            await _kafkaProducerService.PublishOrderEventAsync("OrderStatusUpdated", orderDto);
+        }
+        return orderDto;
     }
 
     public async Task<IEnumerable<OrderDto>> GetAllOrdersAsync()
@@ -178,6 +196,11 @@ public class OrderService : IOrderService
     }
 
     await _orderRepository.UpdateAsync(order);
-    return MapToDto(order);
+    var orderDto = await GetByIdAsync(order.Id);
+    if (orderDto != null)
+    {
+        await _kafkaProducerService.PublishOrderEventAsync("OrderUpdated", orderDto);
+    }
+    return orderDto;
 }
 }

@@ -5,6 +5,14 @@ import { authGuard } from './services/auth.guard';
 export const routes: Routes = [
   { path: '', redirectTo: 'login', pathMatch: 'full' },
   { path: 'login', component: LoginComponent },
+
+  // Live Kafka Events Debug Dashboard (no auth required for debugging)
+  {
+    path: 'kafka',
+    loadComponent: () => import('./components/kafka-dashboard/kafka-dashboard.component')
+      .then(m => m.KafkaDashboardComponent)
+  },
+
   { 
     path: 'admin', 
     loadChildren: () => import('./routes/admin.routes').then(m => m.ADMIN_ROUTES),
@@ -31,3 +39,4 @@ export const routes: Routes = [
   },
   { path: '**', redirectTo: 'login' }
 ];
+
