@@ -6,11 +6,12 @@ import { DataTableComponent } from '../shared/data-table/data-table.component';
 import { ColumnConfig, ActionConfig } from '../../models/table-config.model';
 import { Order } from '../../models/order.model';
 import { DetailModalComponent, ModalField } from '../shared/detail-modal/detail-modal.component';
+import { UserProfileBarComponent } from '../shared/user-profile-bar/user-profile-bar.component'; // (Apne path ke according adjust karein)
 
 @Component({
   selector: 'app-delivery',
   standalone: true,
-  imports: [CommonModule, DataTableComponent, DetailModalComponent],
+  imports: [CommonModule, DataTableComponent, DetailModalComponent, UserProfileBarComponent],
   templateUrl: './delivery.component.html',
   styleUrls: ['./delivery.component.scss']
 })

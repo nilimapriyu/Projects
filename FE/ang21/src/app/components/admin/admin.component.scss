@@ -49,29 +49,43 @@
 }
 
 .partner-meta {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background-color: rgba(255, 255, 255, 0.05);
   border-radius: 8px;
-  padding: 14px;
-  margin-bottom: 35px;
-  font-size: 0.85rem;
+  margin: 15px 0;
+  gap: 12px;
 
-  .meta-label {
-    display: block;
-    color: #a0aec0;
-    font-size: 0.75rem;
-    text-transform: uppercase;
-    font-weight: 700;
-    letter-spacing: 0.5px;
-    margin-bottom: 2px;
+  .user-info-text {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+
+    .meta-label {
+      font-size: 0.75rem;
+      color: #8a8d93;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .meta-value {
+      font-size: 0.95rem;
+      color: #ffffff;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
   }
 
-  .meta-value {
-    color: #ffffff;
-    font-size: 0.95rem;
+  .user-profile-wrapper {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
   }
 }
-
 .sidebar-nav {
   display: flex;
   flex-direction: column;

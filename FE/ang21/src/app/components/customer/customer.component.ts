@@ -11,10 +11,11 @@ import { Restaurant } from '../../models/restaurant.model';
 import { MenuItem } from '../../models/menu-item.model';
 import { Order } from '../../models/order.model';
 import { DetailModalComponent, ModalField } from '../shared/detail-modal/detail-modal.component';
+import { UserProfileBarComponent } from '../shared/user-profile-bar/user-profile-bar.component'; // (Apne path ke according adjust karein)
 @Component({
   selector: 'app-customer',
   standalone: true,
-  imports: [CommonModule, FormsModule, DataTableComponent, DetailModalComponent],
+  imports: [CommonModule, FormsModule, DataTableComponent, DetailModalComponent, UserProfileBarComponent],
   templateUrl: './customer.component.html',
   styleUrls: ['./customer.component.scss']
 })

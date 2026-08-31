@@ -7,9 +7,15 @@
     </div>
 
     <div class="partner-meta">
-      <span class="meta-label">Logged In As</span>
-      <strong class="meta-value">{{ currentUserName }}</strong>
-    </div>
+  <div class="user-info-text">
+    <span class="meta-label">Logged In As</span>
+    <strong class="meta-value">{{ currentUserName }}</strong>
+  </div>
+
+  <div class="user-profile-wrapper">
+    <app-user-profile-bar></app-user-profile-bar>
+  </div>
+</div>
 
     <nav class="sidebar-nav">
       <a 
