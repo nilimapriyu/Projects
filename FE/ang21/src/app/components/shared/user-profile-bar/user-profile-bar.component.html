@@ -1,7 +1,7 @@
 <div class="common-user-profile" *ngIf="currentUser">
   
-  <!-- Left Side Avatar & Upload Overlay -->
-  <div class="avatar-container">
+  <!-- Left Side Avatar Container (Click to Open Upload/Edit Modal) -->
+  <div class="avatar-container" (click)="openPhotoModal()">
     <img
       *ngIf="currentUser.profileImageUrl; else defaultIcon"
       [src]="currentUser.profileImageUrl"
@@ -17,16 +17,7 @@
       </div>
     </ng-template>
 
-    <label class="upload-badge" title="Upload Photo">
-      📷
-      <input
-        type="file"
-        accept="image/png,image/jpeg,image/jpg"
-        (click)="resetFileInput($event)"
-        (change)="onPhotoSelected($event)"
-        hidden
-      />
-    </label>
+    <div class="upload-badge" title="Edit Photo">📷</div>
   </div>
 
   <!-- Right Side User Name -->
@@ -34,4 +25,50 @@
     Welcome, <strong>{{ currentUser.name || currentUser.fullName }}</strong>
   </span>
 
+</div>
+
+<!-- NAUKRI STYLE PHOTO UPLOAD / REPLACE / DELETE MODAL -->
+<div class="modal-backdrop" *ngIf="isModalOpen">
+  <div class="modal-card">
+    <!-- Close Button -->
+    <button type="button" class="close-btn" (click)="closePhotoModal()">✕</button>
+
+    <h3 class="modal-title">Profile photo upload</h3>
+
+    <!-- Circle Preview Image -->
+    <div class="profile-photo-wrapper">
+      <img
+        [src]="currentUser?.profileImageUrl || 'assets/default-avatar.png'"
+        alt="Profile Photo"
+        class="profile-photo"
+      />
+    </div>
+
+    <!-- Actions: Replace & Delete -->
+    <div class="modal-actions">
+      <!-- Replace Photo Button -->
+      <label class="btn-replace">
+        Replace photo
+        <input
+          type="file"
+          accept="image/png,image/jpeg,image/jpg,image/gif"
+          (click)="resetFileInput($event)"
+          (change)="onPhotoSelected($event)"
+          hidden
+        />
+      </label>
+
+      <!-- Delete Link -->
+      <div class="delete-wrapper" *ngIf="currentUser?.profileImageUrl">
+        <span class="or-text">or</span>
+        <button type="button" class="btn-delete" (click)="onDeletePhoto()">
+          Delete
+        </button>
+      </div>
+
+      <p class="file-guidelines">
+        Supported file format: png, jpg, jpeg, gif - upto 2MB
+      </p>
+    </div>
+  </div>
 </div>

@@ -20,7 +20,7 @@ export const authInterceptor: HttpInterceptorFn = (req: HttpRequest<unknown>, ne
   const token = localStorage.getItem(UI_CONSTANTS.STORAGE_KEYS.ACCESS_TOKEN);
   let authReq = req;
 
-  if (token) {
+  if (token && token !== 'undefined' && token !== 'null' && token.trim() !== '') {
     authReq = req.clone({
       setHeaders: { Authorization: `Bearer ${token}` }
     });
