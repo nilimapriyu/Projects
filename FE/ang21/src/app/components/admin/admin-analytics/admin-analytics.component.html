@@ -1,0 +1,182 @@
+<div class="analytics-container">
+  <!-- Header with Refresh Button -->
+  <div class="analytics-header">
+    <div>
+      <h1 class="heading">Executive Analytics & Overview</h1>
+      <p class="subheading">Live multi-table platform performance metrics across all operations</p>
+    </div>
+    <button class="refresh-btn" (click)="fetchDashboardData()" [disabled]="isLoading">
+      🔄 Refresh Data
+    </button>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="loading-state">
+    <div class="spinner"></div>
+    <p>Loading platform intelligence from database...</p>
+  </div>
+
+  <!-- Error Alert -->
+  <div *ngIf="errorMessage && !isLoading" class="error-banner">
+    ⚠️ {{ errorMessage }}
+  </div>
+
+  <!-- Main Dashboard Content -->
+  <div *ngIf="stats && !isLoading" class="dashboard-content">
+    
+    <!-- 1. KPI Summary Cards Grid -->
+    <div class="kpi-grid">
+      <div class="kpi-card revenue-card">
+        <div class="kpi-icon">💰</div>
+        <div class="kpi-info">
+          <span class="kpi-label">Gross Platform Revenue</span>
+          <h2 class="kpi-value">₹{{ stats.totalRevenue | number:'1.2-2' }}</h2>
+        </div>
+      </div>
+
+      <div class="kpi-card orders-card">
+        <div class="kpi-icon">📦</div>
+        <div class="kpi-info">
+          <span class="kpi-label">Total Orders Placed</span>
+          <h2 class="kpi-value">{{ stats.totalOrders }}</h2>
+        </div>
+      </div>
+
+      <div class="kpi-card restaurants-card">
+        <div class="kpi-icon">🏢</div>
+        <div class="kpi-info">
+          <span class="kpi-label">Registered Restaurants</span>
+          <h2 class="kpi-value">{{ stats.totalRestaurants }}</h2>
+        </div>
+      </div>
+
+      <div class="kpi-card users-card">
+        <div class="kpi-icon">👥</div>
+        <div class="kpi-info">
+          <span class="kpi-label">Active Customers</span>
+          <h2 class="kpi-value">{{ stats.totalCustomers }}</h2>
+        </div>
+      </div>
+
+      <div class="kpi-card riders-card">
+        <div class="kpi-icon">🚲</div>
+        <div class="kpi-info">
+          <span class="kpi-label">Delivery Fleet</span>
+          <h2 class="kpi-value">{{ stats.totalRiders }}</h2>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Two-Column Analytics Grid -->
+    <div class="tables-row-grid">
+      
+      <!-- Top 5 Best Selling Dishes (OrderItems + MenuItems + Restaurants) -->
+      <div class="analytics-card">
+        <div class="card-title-bar">
+          <h3>🔥 Top 5 Best-Selling Dishes</h3>
+          <span class="tag">By Units Sold</span>
+        </div>
+        <div class="table-wrapper">
+          <table class="styled-table">
+            <thead>
+              <tr>
+                <th>Dish Name</th>
+                <th>Restaurant</th>
+                <th>Units Sold</th>
+                <th>Revenue</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of stats.topSellingItems">
+                <td><strong>{{ item.itemName }}</strong></td>
+                <td>{{ item.restaurantName }}</td>
+                <td><span class="count-pill">{{ item.totalQuantitySold }}</span></td>
+                <td><strong>₹{{ item.totalRevenueGenerated | number:'1.2-2' }}</strong></td>
+              </tr>
+              <tr *ngIf="stats.topSellingItems.length === 0">
+                <td colspan="4" class="empty-cell">No order items recorded yet</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Top Performing Restaurants (Orders + Restaurants + Users) -->
+      <div class="analytics-card">
+        <div class="card-title-bar">
+          <h3>🏆 Top Performing Restaurants</h3>
+          <span class="tag">By Total Sales</span>
+        </div>
+        <div class="table-wrapper">
+          <table class="styled-table">
+            <thead>
+              <tr>
+                <th>Restaurant</th>
+                <th>Owner</th>
+                <th>Orders</th>
+                <th>Earnings</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let rest of stats.topRestaurants">
+                <td><strong>{{ rest.restaurantName }}</strong></td>
+                <td>{{ rest.ownerName }}</td>
+                <td><span class="count-pill">{{ rest.totalOrdersReceived }}</span></td>
+                <td><strong class="highlight-green">₹{{ rest.totalEarnings | number:'1.2-2' }}</strong></td>
+              </tr>
+              <tr *ngIf="stats.topRestaurants.length === 0">
+                <td colspan="4" class="empty-cell">No restaurant orders recorded yet</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Recent Orders Summary (Orders + Customer + Restaurant + Rider) -->
+    <div class="analytics-card full-width-card">
+      <div class="card-title-bar">
+        <h3>⚡ Recent High-Value Orders</h3>
+        <span class="tag">Multi-Entity Join</span>
+      </div>
+      <div class="table-wrapper">
+        <table class="styled-table">
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Customer</th>
+              <th>Restaurant</th>
+              <th>Assigned Rider</th>
+              <th>Amount</th>
+              <th>Status</th>
+              <th>Placed Time</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let order of stats.recentOrders">
+              <td><code>#{{ order.orderId.substring(0, 8) }}</code></td>
+              <td><strong>{{ order.customerName }}</strong></td>
+              <td>{{ order.restaurantName }}</td>
+              <td>
+                <span class="rider-tag">
+                  🚲 {{ order.deliveryPartnerName || 'Unassigned' }}
+                </span>
+              </td>
+              <td><strong>₹{{ order.totalAmount | number:'1.2-2' }}</strong></td>
+              <td>
+                <span class="status-badge" [ngClass]="'status-' + order.status.toLowerCase()">
+                  {{ order.status }}
+                </span>
+              </td>
+              <td class="time-cell">{{ order.createdAt | date:'short' }}</td>
+            </tr>
+            <tr *ngIf="stats.recentOrders.length === 0">
+              <td colspan="7" class="empty-cell">No recent orders available</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
