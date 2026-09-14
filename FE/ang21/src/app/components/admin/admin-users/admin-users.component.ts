@@ -21,7 +21,7 @@ export class AdminUsersComponent implements OnInit {
   public usersList: User[] = [];
 
   public columns: ColumnConfig[] = [
-    { header: 'User ID', field: 'id' },
+    { header: 'User ID', field: 'userCode' },
     { header: 'Full Name', field: 'name' },
     { header: 'Email Address', field: 'email' },
     { header: 'System Role', field: 'role' }

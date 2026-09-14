@@ -100,5 +100,27 @@ public class OrderRepository : IOrderRepository
             .OrderByDescending(o => o.CreatedAt)
             .ToListAsync();
     }
+
+    public async Task<(IEnumerable<OrderEntity> Items, int TotalCount)> GetPagedOrdersAsync(int pageNumber, int pageSize)
+{
+    var query = _context.Orders
+        .AsNoTracking()
+        .Include(o => o.Customer)
+        .Include(o => o.Restaurant)
+        .Include(o => o.DeliveryPartner)
+        .Include(o => o.Items)
+            .ThenInclude(i => i.MenuItem)
+        .OrderByDescending(o => o.CreatedAt);
+
+    var totalCount = await query.CountAsync();
+
+    var items = await query
+        .Skip((pageNumber - 1) * pageSize)
+        .Take(pageSize)
+        .ToListAsync();
+
+    return (items, totalCount);
+}
+
     
 }

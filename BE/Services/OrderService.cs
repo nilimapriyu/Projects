@@ -180,4 +180,21 @@ public class OrderService : IOrderService
     await _orderRepository.UpdateAsync(order);
     return MapToDto(order);
 }
+public async Task<PagedResult<OrderDto>> GetPagedOrdersAsync(int pageNumber, int pageSize)
+{
+    // सुरक्षा के लिए डिफ़ॉल्ट वैल्यूज
+    if (pageNumber < 1) pageNumber = 1;
+    if (pageSize < 1) pageSize = 10;
+
+    var (items, totalCount) = await _orderRepository.GetPagedOrdersAsync(pageNumber, pageSize);
+
+    return new PagedResult<OrderDto>
+    {
+        Items = items.Select(MapToDto).ToList(),
+        TotalCount = totalCount,
+        PageNumber = pageNumber,
+        PageSize = pageSize
+    };
+}
+
 }

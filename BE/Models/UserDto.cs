@@ -6,6 +6,7 @@ namespace BE.Models;
 public class UserDto
 {
     public Guid Id { get; set; }
+    public string UserCode => $"USR-{Id.ToString().Substring(0, 6).ToUpper()}";
     public string Name { get; set; } = string.Empty;
     public string Email { get; set; } = string.Empty;
     public UserRole Role { get; set; }

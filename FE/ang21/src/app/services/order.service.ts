@@ -4,9 +4,21 @@ import { Observable } from 'rxjs';
 import { API_CONFIG } from '../config/api-endpoints.config';
 import { Order } from '../models/order.model';
 
+export interface PagedResult<T> {
+  items: T[];
+  totalCount: number;
+  pageNumber: number;
+  pageSize: number;
+  totalPages: number;
+  hasPreviousPage: boolean;
+  hasNextPage: boolean;
+}
+
 @Injectable({
   providedIn: 'root'
 })
+
+
 export class OrderService {
   private http = inject(HttpClient);
 
@@ -40,11 +52,17 @@ export class OrderService {
     return this.http.put<Order>(url, {});
   }
 
- public updateOrder(
-  id: string,
-  payload: { restaurantId?: string | null; deliveryAddress?: string; totalAmount?: number; status?: string }
-): Observable<Order> {
-  const url = `${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.orders}/${id}`;
-  return this.http.put<Order>(url, payload);
-}
+  public updateOrder(
+    id: string,
+    payload: { restaurantId?: string | null; deliveryAddress?: string; totalAmount?: number; status?: string }
+  ): Observable<Order> {
+    const url = `${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.orders}/${id}`;
+    return this.http.put<Order>(url, payload);
+  }
+  // 📄 Backend Pagination API को कॉल करने का मेथड
+  public getPagedOrders(pageNumber: number = 1, pageSize: number = 10): Observable<PagedResult<Order>> {
+    const url = `${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.orders}/paged?pageNumber=${pageNumber}&pageSize=${pageSize}`;
+    return this.http.get<PagedResult<Order>>(url);
+  }
+
 }

@@ -14,4 +14,5 @@ public interface IOrderService
     Task<OrderDto?> UpdateStatusAsync(Guid orderId, string status);
     Task<IEnumerable<OrderDto>> GetAllOrdersAsync();
     Task<OrderDto?> UpdateOrderAsync(Guid orderId,OrderUpdateDto updateDto);
+    Task<PagedResult<OrderDto>> GetPagedOrdersAsync(int pageNumber, int pageSize);
 }
