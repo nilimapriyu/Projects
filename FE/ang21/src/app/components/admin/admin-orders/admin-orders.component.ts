@@ -18,6 +18,7 @@ export class AdminOrdersComponent implements OnInit {
   private orderService = inject(OrderService);
 
   public ordersList: Order[] = [];
+
   public isLoading: boolean = false;
 
   // 📄 Pagination State
@@ -27,6 +28,7 @@ export class AdminOrdersComponent implements OnInit {
   public totalPages: number = 0;
   public hasPreviousPage: boolean = false;
   public hasNextPage: boolean = false;
+
 
   public columns: ColumnConfig[] = [
     { header: 'Order ID', field: 'orderNumber' },
@@ -47,7 +49,6 @@ export class AdminOrdersComponent implements OnInit {
       }
     }
   ];
-
   ngOnInit(): void {
     this.loadOrders(this.currentPage, this.pageSize);
   }
@@ -70,7 +71,6 @@ export class AdminOrdersComponent implements OnInit {
       }
     });
   }
-
   public onPreviousPage(): void {
     if (this.hasPreviousPage) {
       this.loadOrders(this.currentPage - 1, this.pageSize);
@@ -88,4 +88,5 @@ export class AdminOrdersComponent implements OnInit {
     this.currentPage = 1;
     this.loadOrders(1, this.pageSize);
   }
-}
+  }
+

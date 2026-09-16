@@ -51,7 +51,6 @@ export class OrderService {
     const url = `${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.orders}/${id}/status?status=${status}`;
     return this.http.put<Order>(url, {});
   }
-
   public updateOrder(
     id: string,
     payload: { restaurantId?: string | null; deliveryAddress?: string; totalAmount?: number; status?: string }
@@ -59,10 +58,22 @@ export class OrderService {
     const url = `${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.orders}/${id}`;
     return this.http.put<Order>(url, payload);
   }
+  // 📄 1. Single Order HTML Invoice Download
+  public downloadInvoice(orderId: string): Observable<Blob> {
+    const url = `${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.orders}/${orderId}/invoice`;
+    return this.http.get(url, { responseType: 'blob' });
+  }
+
+  // 📊 2. Bulk All Orders CSV Export
+  public exportAllOrdersCsv(): Observable<Blob> {
+    const url = `${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.orders}/export-csv`;
+    return this.http.get(url, { responseType: 'blob' });
+  }
+
   // 📄 Backend Pagination API को कॉल करने का मेथड
   public getPagedOrders(pageNumber: number = 1, pageSize: number = 10): Observable<PagedResult<Order>> {
     const url = `${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.orders}/paged?pageNumber=${pageNumber}&pageSize=${pageSize}`;
     return this.http.get<PagedResult<Order>>(url);
   }
-
 }
+

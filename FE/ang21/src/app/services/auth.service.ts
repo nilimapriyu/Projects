@@ -66,13 +66,36 @@ export class AuthService {
 
   private setCurrentUser(user: User): void {
     localStorage.setItem(UI_CONSTANTS.STORAGE_KEYS.USER, JSON.stringify(user));
-    localStorage.setItem(UI_CONSTANTS.STORAGE_KEYS.ACCESS_TOKEN, user.token);
-    localStorage.setItem(UI_CONSTANTS.STORAGE_KEYS.REFRESH_TOKEN, user.refreshToken);
+    if (user.token) {
+      localStorage.setItem(UI_CONSTANTS.STORAGE_KEYS.ACCESS_TOKEN, user.token);
+    }
+    if (user.refreshToken) {
+      localStorage.setItem(UI_CONSTANTS.STORAGE_KEYS.REFRESH_TOKEN, user.refreshToken);
+    }
     this.currentUserSubject.next(user);
   }
-  public updateCurrentUser(user: User): void {
-  this.setCurrentUser(user);
-}
+
+  public updateCurrentUser(user: Partial<User>): void {
+    const currentUser = this.currentUserValue;
+    const currentToken = localStorage.getItem(UI_CONSTANTS.STORAGE_KEYS.ACCESS_TOKEN) || currentUser?.token || '';
+    const currentRefreshToken = localStorage.getItem(UI_CONSTANTS.STORAGE_KEYS.REFRESH_TOKEN) || currentUser?.refreshToken || '';
+
+    const mergedUser: User = {
+      ...currentUser,
+      ...user,
+      token: user.token || currentToken,
+      refreshToken: user.refreshToken || currentRefreshToken
+    } as User;
+
+    localStorage.setItem(UI_CONSTANTS.STORAGE_KEYS.USER, JSON.stringify(mergedUser));
+    if (mergedUser.token) {
+      localStorage.setItem(UI_CONSTANTS.STORAGE_KEYS.ACCESS_TOKEN, mergedUser.token);
+    }
+    if (mergedUser.refreshToken) {
+      localStorage.setItem(UI_CONSTANTS.STORAGE_KEYS.REFRESH_TOKEN, mergedUser.refreshToken);
+    }
+    this.currentUserSubject.next(mergedUser);
+  }
 
  public updateUser(
   id: string,
