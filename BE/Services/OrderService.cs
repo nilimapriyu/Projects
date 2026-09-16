@@ -2,6 +2,7 @@ using BE.Common;
 using BE.Entities;
 using BE.Models;
 using BE.Repositories;
+using System.Text;
 
 namespace BE.Services;
 
@@ -180,4 +181,67 @@ public class OrderService : IOrderService
     await _orderRepository.UpdateAsync(order);
     return MapToDto(order);
 }
+       // 📄 HTML Template-based Invoice Generator
+    public async Task<byte[]?> GenerateOrderInvoiceAsync(Guid orderId)
+    {
+        var order = await _orderRepository.GetByIdAsync(orderId);
+        if (order == null) return null;
+
+        var templatePath = Path.Combine(Directory.GetCurrentDirectory(), "Templates", "invoice-template.html");
+        if (!File.Exists(templatePath))
+        {
+            throw new FileNotFoundException("Invoice template file not found at " + templatePath);
+        }
+        var htmlContent = await File.ReadAllTextAsync(templatePath);
+        var itemsRowsBuilder = new StringBuilder();
+        foreach (var item in order.Items)
+        {
+            var itemName = item.MenuItem?.Name ?? "Custom Item";
+            var itemTotal = (item.Quantity * item.Price).ToString("N2");
+            var itemPrice = item.Price.ToString("N2");
+
+            itemsRowsBuilder.AppendLine($@"
+                <tr>
+                    <td><strong>{itemName}</strong></td>
+                    <td class='text-center'>{item.Quantity}</td>
+                    <td class='text-right'>₹{itemPrice}</td>
+                    <td class='text-right'><strong>₹{itemTotal}</strong></td>
+                </tr>");
+        }
+
+        htmlContent = htmlContent
+            .Replace("{{OrderNumber}}", $"#ORD-{order.Id.ToString()[..6].ToUpper()}")
+            .Replace("{{OrderDate}}", order.CreatedAt.ToString("dd MMM yyyy, hh:mm tt"))
+            .Replace("{{Status}}", order.Status.ToString())
+            .Replace("{{CustomerName}}", order.Customer?.Name ?? "N/A")
+            .Replace("{{CustomerEmail}}", order.Customer?.Email ?? "N/A")
+            .Replace("{{DeliveryAddress}}", order.DeliveryAddress)
+            .Replace("{{RestaurantName}}", order.Restaurant?.Name ?? "N/A")
+            .Replace("{{RestaurantAddress}}", order.Restaurant?.Address ?? "N/A")
+            .Replace("{{DeliveryPartnerName}}", order.DeliveryPartner?.Name ?? "Unassigned")
+            .Replace("{{ItemsRows}}", itemsRowsBuilder.ToString())
+            .Replace("{{TotalAmount}}", order.TotalAmount.ToString("N2"));
+
+        return Encoding.UTF8.GetBytes(htmlContent);
+    }
+    public async Task<byte[]> ExportOrdersToCsvAsync()
+    {
+        var orders = await _orderRepository.GetAllAsync();
+        var sb = new StringBuilder();
+        // CSV Headers
+        sb.AppendLine("OrderID,OrderNumber,CustomerName,CustomerEmail,RestaurantName,DeliveryAddress,Status,TotalAmount,CreatedAt");
+        foreach (var o in orders)
+        {
+            var orderNum = $"#ORD-{o.Id.ToString()[..6].ToUpper()}";
+            var custName = $"\"{o.Customer?.Name?.Replace("\"", "\"\"") ?? "N/A"}\"";
+            var custEmail = o.Customer?.Email ?? "N/A";
+            var restName = $"\"{o.Restaurant?.Name?.Replace("\"", "\"\"") ?? "N/A"}\"";
+            var address = $"\"{o.DeliveryAddress.Replace("\"", "\"\"")}\"";
+            var amount = o.TotalAmount.ToString("F2");
+            var date = o.CreatedAt.ToString("yyyy-MM-dd HH:mm:ss");
+            sb.AppendLine($"{o.Id},{orderNum},{custName},{custEmail},{restName},{address},{o.Status},{amount},{date}");
+        }
+        return Encoding.UTF8.GetBytes(sb.ToString());
+    }
+
 }

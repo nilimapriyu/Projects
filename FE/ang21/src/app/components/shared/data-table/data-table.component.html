@@ -40,6 +40,7 @@
               *ngIf="shouldShowAction(act, row)" 
               class="zwigy-table-btn" 
               [ngClass]="act.class || 'btn-secondary'" 
+              [title]="act.title || act.label"
               (click)="onActionClick(act.name, row)">
               {{ act.label }}
             </button>

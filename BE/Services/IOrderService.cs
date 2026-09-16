@@ -14,4 +14,7 @@ public interface IOrderService
     Task<OrderDto?> UpdateStatusAsync(Guid orderId, string status);
     Task<IEnumerable<OrderDto>> GetAllOrdersAsync();
     Task<OrderDto?> UpdateOrderAsync(Guid orderId,OrderUpdateDto updateDto);
+    Task<byte[]?> GenerateOrderInvoiceAsync(Guid orderId);
+    Task<byte[]> ExportOrdersToCsvAsync();
+
 }

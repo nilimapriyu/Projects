@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Invoice - {{OrderNumber}}</title>
+  <style>
+    body {
+      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      margin: 0;
+      padding: 30px;
+      background-color: #f8fafc;
+      color: #334155;
+    }
+    .invoice-card {
+      max-width: 650px;
+      margin: 0 auto;
+      background: #ffffff;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+      border: 1px solid #e2e8f0;
+    }
+    .header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #8B0000;
+      padding-bottom: 15px;
+      margin-bottom: 20px;
+    }
+    .brand-logo {
+      font-size: 24px;
+      font-weight: 800;
+      color: #8B0000;
+    }
+    .invoice-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #1e293b;
+      text-transform: uppercase;
+    }
+    .meta-grid {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      font-size: 14px;
+    }
+    .meta-box h4 {
+      margin: 0 0 5px 0;
+      color: #64748b;
+      font-size: 12px;
+      text-transform: uppercase;
+    }
+    .meta-box p {
+      margin: 0;
+      font-weight: 600;
+      color: #0f172a;
+    }
+    .items-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+      margin-bottom: 20px;
+      font-size: 14px;
+    }
+    .items-table th {
+      background-color: #f1f5f9;
+      color: #475569;
+      text-align: left;
+      padding: 10px;
+      font-weight: 700;
+      border-bottom: 1px solid #cbd5e1;
+    }
+    .items-table td {
+      padding: 10px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .text-right { text-align: right; }
+    .text-center { text-align: center; }
+    .total-section {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 10px;
+    }
+    .total-box {
+      width: 250px;
+      border-top: 2px solid #8B0000;
+      padding-top: 10px;
+    }
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 16px;
+      font-weight: 800;
+      color: #8B0000;
+    }
+    .footer {
+      text-align: center;
+      margin-top: 30px;
+      font-size: 12px;
+      color: #94a3b8;
+      border-top: 1px solid #f1f5f9;
+      padding-top: 15px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #dcfce7;
+      color: #15803d;
+    }
+  </style>
+</head>
+<body>
+  <div class="invoice-card">
+    <div class="header-bar">
+      <div class="brand-logo">🍷 Zwigy</div>
+      <div class="invoice-title">Tax Invoice / Receipt</div>
+    </div>
+
+    <div class="meta-grid">
+      <div class="meta-box">
+        <h4>Order Details</h4>
+        <p>Order ID: <strong>{{OrderNumber}}</strong></p>
+        <p>Date: {{OrderDate}}</p>
+        <p>Status: <span class="badge">{{Status}}</span></p>
+      </div>
+      <div class="meta-box">
+        <h4>Customer Details</h4>
+        <p>{{CustomerName}}</p>
+        <p>{{CustomerEmail}}</p>
+        <p>{{DeliveryAddress}}</p>
+      </div>
+      <div class="meta-box">
+        <h4>Restaurant</h4>
+        <p>{{RestaurantName}}</p>
+        <p>{{RestaurantAddress}}</p>
+        <p>Rider: {{DeliveryPartnerName}}</p>
+      </div>
+    </div>
+
+    <!-- Items Table -->
+    <table class="items-table">
+      <thead>
+        <tr>
+          <th>Dish / Item Name</th>
+          <th class="text-center">Qty</th>
+          <th class="text-right">Price</th>
+          <th class="text-right">Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{ItemsRows}}
+      </tbody>
+    </table>
+
+    <div class="total-section">
+      <div class="total-box">
+        <div class="total-row">
+          <span>Grand Total:</span>
+          <span>₹{{TotalAmount}}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <p>Thank you for choosing Zwigy! For any support, contact support@zwigy.com</p>
+    </div>
+  </div>
+</body>
+</html>

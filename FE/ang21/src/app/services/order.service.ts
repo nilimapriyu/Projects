@@ -47,4 +47,16 @@ export class OrderService {
   const url = `${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.orders}/${id}`;
   return this.http.put<Order>(url, payload);
 }
+  // 📄 1. Single Order HTML Invoice Download
+  public downloadInvoice(orderId: string): Observable<Blob> {
+    const url = `${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.orders}/${orderId}/invoice`;
+    return this.http.get(url, { responseType: 'blob' });
+  }
+
+  // 📊 2. Bulk All Orders CSV Export
+  public exportAllOrdersCsv(): Observable<Blob> {
+    const url = `${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.orders}/export-csv`;
+    return this.http.get(url, { responseType: 'blob' });
+  }
+
 }

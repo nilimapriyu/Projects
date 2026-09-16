@@ -1,9 +1,25 @@
 <div class="admin-tab-container">
   <section class="dashboard-section">
     <div class="section-header">
+    <div>
       <h3 class="section-title">Global Platform Orders</h3>
       <span class="count-badge orders">{{ ordersList.length }} total orders</span>
     </div>
-    <app-data-table [data]="ordersList" [columns]="columns"></app-data-table>
+
+<!-- 📊 Top Header Export Button -->
+      <button 
+        class="export-btn" 
+        (click)="exportAllOrders()" 
+        [disabled]="isExporting || ordersList.length === 0">
+        {{ isExporting ? '⏳ Exporting...' : '📊 Export All (CSV)' }}
+      </button>
+    </div>
+    <app-data-table 
+      [data]="ordersList" 
+      [columns]="columns"
+      [actions]="tableActions"
+      (actionClicked)="handleAction($event)">
+    </app-data-table>
   </section>
 </div>
+
