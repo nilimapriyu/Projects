@@ -1,12 +1,14 @@
 <div class="delivery-wrapper">
   <header class="zwigy-navbar">
     <div class="nav-brand">Zwigy <span class="badge">Delivery Partner</span></div>
+    
     <div class="nav-user">
-      <span>Rider Partner: <strong>{{ currentUserName }}</strong></span>
+      <!-- Dynamic Profile Bar (Photo + Name + Direct Camera Upload) -->
+      <app-user-profile-bar></app-user-profile-bar>
+
       <button class="logout-btn" (click)="onLogout()">Logout ➔</button>
     </div>
   </header>
-
   <main class="dashboard-body">
     <div class="availability-bar" [ngClass]="isOnline ? 'online' : 'offline'">
       <div class="status-info">

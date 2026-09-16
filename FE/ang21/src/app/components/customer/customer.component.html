@@ -2,7 +2,9 @@
   <header class="zwigy-navbar">
     <div class="nav-brand">Zwigy <span class="badge">Customer</span></div>
     <div class="nav-user">
-      <span>Welcome, <strong>{{ currentUserName }}</strong></span>
+      <!-- Dynamic Profile Bar (Photo + Name + Photo Upload/Update) -->
+      <app-user-profile-bar></app-user-profile-bar>
+
       <button class="logout-btn" (click)="onLogout()">Logout ➔</button>
     </div>
   </header>

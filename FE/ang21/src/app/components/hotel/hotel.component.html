@@ -6,10 +6,17 @@
     </div>
 
     <div class="partner-meta">
-      <span class="meta-label">Chef Partner</span>
-      <strong class="meta-value">{{ currentUserName }}</strong>
-      <div *ngIf="myRestaurant" class="restaurant-name-tag">
-        🏢 {{ myRestaurant.name }}
+      <div class="user-info-text">
+        <span class="meta-label">Chef Partner</span>
+        <strong class="meta-value">{{ currentUserName }}</strong>
+        <div *ngIf="myRestaurant" class="restaurant-name-tag">
+          🏢 {{ myRestaurant.name }}
+        </div>
+      </div>
+
+      <!-- Shared Profile Bar Tag (Photo + Direct Camera Upload) -->
+      <div class="user-profile-wrapper">
+        <app-user-profile-bar></app-user-profile-bar>
       </div>
     </div>
 
