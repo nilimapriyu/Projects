@@ -16,5 +16,5 @@ public interface IOrderService
     Task<OrderDto?> UpdateOrderAsync(Guid orderId,OrderUpdateDto updateDto);
     Task<byte[]?> GenerateOrderInvoiceAsync(Guid orderId);
     Task<byte[]> ExportOrdersToCsvAsync();
-
+    Task<PagedResult<OrderDto>> GetPagedOrdersAsync(int pageNumber, int pageSize);
 }

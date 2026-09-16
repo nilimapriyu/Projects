@@ -271,4 +271,14 @@ public class OrdersController : ControllerBase
             return BadRequest(new { message = ex.Message });
         }
     }
+    [HttpGet("paged")]
+    [Authorize(Roles = "Admin")]
+    public async Task<ActionResult<PagedResult<OrderDto>>> GetPagedOrders(
+    [FromQuery] int pageNumber = 1,
+    [FromQuery] int pageSize = 10)
+    {
+        var result = await _orderService.GetPagedOrdersAsync(pageNumber, pageSize);
+        return Ok(result);
+    }
+
 }
