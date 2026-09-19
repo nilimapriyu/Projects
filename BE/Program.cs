@@ -6,6 +6,13 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using Microsoft.Extensions.FileProviders;
+
+// Ensure required directories exist before the host initializes static file providers
+var wwwrootPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot");
+var uploadsPath2 = Path.Combine(wwwrootPath, "uploads");
+Directory.CreateDirectory(wwwrootPath);
+Directory.CreateDirectory(uploadsPath2);
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -25,12 +32,14 @@ builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IRestaurantRepository, RestaurantRepository>();
 builder.Services.AddScoped<IMenuRepository, MenuRepository>();
 builder.Services.AddScoped<IOrderRepository, OrderRepository>();
+builder.Services.AddScoped<IAdminRepository, AdminRepository>(); 
 
 // Register Dependency Injection (Services)
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IRestaurantService, RestaurantService>();
 builder.Services.AddScoped<IMenuService, MenuService>();
 builder.Services.AddScoped<IOrderService, OrderService>();
+builder.Services.AddScoped<IAdminService, AdminService>();
 
 // Configure JWT Authentication
 var jwtSettings = builder.Configuration.GetSection("Jwt");
@@ -132,10 +141,27 @@ if (app.Environment.IsDevelopment())
 
 app.UseCors("AllowAngularApp");
 
+
+// Serve static files from wwwroot (so uploaded files under wwwroot/uploads are accessible)
+app.UseStaticFiles();
+
+// Ensure uploads folder is served explicitly (avoids edge cases where WebRootPath differs)
+var uploadsPath = Path.Combine(app.Environment.ContentRootPath, "wwwroot", "uploads");
+Directory.CreateDirectory(uploadsPath); // ensure folder exists at runtime too
+if (Directory.Exists(uploadsPath))
+{
+    app.UseStaticFiles(new StaticFileOptions
+    {
+        FileProvider = new PhysicalFileProvider(uploadsPath),
+        RequestPath = "/uploads"
+    });
+}
+
 if (!app.Environment.IsDevelopment())
 {
     app.UseHttpsRedirection();
 }
+// Note: additional UseStaticFiles for other static content is already configured above.
 
 app.UseAuthentication();
 app.UseAuthorization();

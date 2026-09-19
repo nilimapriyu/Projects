@@ -9,5 +9,6 @@ export interface ActionConfig {
   label: string;
   name: string;
   class?: string;
+  title?: string;
   showIf?: (item: any) => boolean;
 }

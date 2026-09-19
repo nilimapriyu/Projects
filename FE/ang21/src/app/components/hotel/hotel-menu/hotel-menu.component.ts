@@ -37,7 +37,7 @@ export class HotelMenuComponent implements OnInit {
   ];
 
   public menuActions: ActionConfig[] = [
-    { label: 'Toggle Available', name: 'toggle', class: 'btn-primary' },
+    { label: 'Toggle Available', name: 'toggle', class: 'btn-secondary' },
     { label: 'Delete', name: 'delete', class: 'btn-danger' }
   ];
 

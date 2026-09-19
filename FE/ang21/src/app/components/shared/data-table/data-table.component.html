@@ -19,7 +19,8 @@
 
           <ng-container *ngIf="col.type === 'boolean'">
             <span class="cell-boolean" [ngClass]="getCellValue(row, col.field) ? 'bool-yes' : 'bool-no'">
-              {{ getCellValue(row, col.field) ? '✓ Active' : '✗ Inactive' }}
+              <span class="bool-dot"></span>
+              <span class="bool-text">{{ getCellValue(row, col.field) ? 'Active' : 'Inactive' }}</span>
             </span>
           </ng-container>
 
@@ -38,8 +39,10 @@
           <ng-container *ngFor="let act of actions">
             <button 
               *ngIf="shouldShowAction(act, row)" 
+              type="button"
               class="zwigy-table-btn" 
               [ngClass]="act.class || 'btn-secondary'" 
+              [title]="act.title || act.label"
               (click)="onActionClick(act.name, row)">
               {{ act.label }}
             </button>

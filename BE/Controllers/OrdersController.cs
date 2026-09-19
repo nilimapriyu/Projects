@@ -96,6 +96,32 @@ public class OrdersController : ControllerBase
         return Ok(result);
     }
 
+    [HttpGet("{id}/invoice")]
+    [Authorize(Roles = "Admin,User,Hotel")]
+    public async Task<IActionResult> DownloadInvoice(Guid id)
+    {
+        var fileBytes = await _orderService.GenerateOrderInvoiceAsync(id);
+        if (fileBytes == null)
+        {
+            return NotFound(new { message = "Order not found" });
+        }
+
+        var fileName = $"Invoice_ORD-{id.ToString()[..6].ToUpper()}.html";
+        return File(fileBytes, "text/html", fileName);
+    }
+
+
+    // 📊 2. Bulk Export All Orders CSV
+    [HttpGet("export-csv")]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> ExportAllOrdersCsv()
+    {
+        var fileBytes = await _orderService.ExportOrdersToCsvAsync();
+        var fileName = $"Zwigy_Global_Orders_{DateTime.UtcNow:yyyyMMdd}.csv";
+        return File(fileBytes, "text/csv", fileName);
+    }
+
+
     [HttpPost]
     [Authorize(Roles = "User")]
     public async Task<ActionResult<OrderDto>> Create([FromBody] OrderCreationDto creationDto)
@@ -245,4 +271,14 @@ public class OrdersController : ControllerBase
             return BadRequest(new { message = ex.Message });
         }
     }
+    [HttpGet("paged")]
+    [Authorize(Roles = "Admin")]
+    public async Task<ActionResult<PagedResult<OrderDto>>> GetPagedOrders(
+    [FromQuery] int pageNumber = 1,
+    [FromQuery] int pageSize = 10)
+    {
+        var result = await _orderService.GetPagedOrdersAsync(pageNumber, pageSize);
+        return Ok(result);
+    }
+
 }

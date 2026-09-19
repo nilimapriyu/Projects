@@ -15,6 +15,7 @@ public class OrderItemDto
 public class OrderDto
 {
     public Guid Id { get; set; }
+    public string OrderNumber => $"ORD-{Id.ToString().Substring(0, 6).ToUpper()}";
     public Guid CustomerId { get; set; }
     public string CustomerName { get; set; } = string.Empty;
     public Guid RestaurantId { get; set; }

@@ -1,53 +1,42 @@
-<div class="admin-dashboard-layout">
-  <!-- Left Sidebar Navigation -->
-  <aside class="left-sidebar">
-    <div class="sidebar-brand">
-      <span class="brand-logo">🍷</span> Zwigy
-      <span class="brand-sub">Admin Portal</span>
-    </div>
-
-    <div class="partner-meta">
-      <span class="meta-label">Logged In As</span>
-      <strong class="meta-value">{{ currentUserName }}</strong>
-    </div>
-
-    <nav class="sidebar-nav">
+<div class="admin-wrapper">
+  <!-- Top-Side Navigation Bar with All Admin Controls & Menu Tabs -->
+  <app-navbar roleTitle="Admin Portal">
+    <div navbar-nav class="top-nav-links">
+      <a 
+        routerLink="analytics" 
+        routerLinkActive="active" 
+        class="top-nav-link">
+        <span class="link-icon">📊</span> Analytics
+      </a>
       <a 
         routerLink="restaurants" 
         routerLinkActive="active" 
-        class="nav-link">
+        class="top-nav-link">
         <span class="link-icon">🏢</span> Restaurants
       </a>
       <a 
         routerLink="users" 
         routerLinkActive="active" 
-        class="nav-link">
-        <span class="link-icon">👥</span> Platform Users
+        class="top-nav-link">
+        <span class="link-icon">👥</span> Users
       </a>
       <a 
         routerLink="riders" 
         routerLinkActive="active" 
-        class="nav-link">
-        <span class="link-icon">🚲</span> Rider Partners
+        class="top-nav-link">
+        <span class="link-icon">🚲</span> Riders
       </a>
       <a 
         routerLink="orders" 
         routerLinkActive="active" 
-        class="nav-link">
+        class="top-nav-link">
         <span class="link-icon">📋</span> Global Orders
       </a>
-    </nav>
-
-    <div class="sidebar-footer">
-      <button class="sidebar-logout-btn" (click)="onLogout()">
-        ➔ Logout
-      </button>
     </div>
-  </aside>
+  </app-navbar>
 
-  <!-- Right Side Main Content View -->
-  <main class="main-content-panel">
-    <h2 class="page-title">Operational Controls</h2>
+  <!-- Main Content Panel -->
+  <main class="dashboard-body">
     <div class="router-view-container">
       <router-outlet></router-outlet>
     </div>

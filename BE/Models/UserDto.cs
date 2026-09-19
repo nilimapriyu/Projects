@@ -6,6 +6,7 @@ namespace BE.Models;
 public class UserDto
 {
     public Guid Id { get; set; }
+    public string UserCode => $"USR-{Id.ToString().Substring(0, 6).ToUpper()}";
     public string Name { get; set; } = string.Empty;
     public string Email { get; set; } = string.Empty;
     public UserRole Role { get; set; }
@@ -14,6 +15,7 @@ public class UserDto
     public string RefreshToken { get; set; } = string.Empty;
     public string? VehicleNumber { get; set; }
     public bool? IsAvailable { get; set; }
+    public string? ProfileImageUrl { get; set; }
 }
 
 public class TokenRequestDto
@@ -35,4 +37,7 @@ public class UserUpdateDto
 
     [Required]
     public string Role { get; set; } = string.Empty;
+
+     [StringLength(500)]
+    public string? ProfileImageUrl { get; set; }
 }

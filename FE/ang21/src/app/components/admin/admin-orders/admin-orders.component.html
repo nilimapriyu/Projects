@@ -1,9 +1,44 @@
 <div class="admin-tab-container">
   <section class="dashboard-section">
     <div class="section-header">
+    <div>
       <h3 class="section-title">Global Platform Orders</h3>
-      <span class="count-badge orders">{{ ordersList.length }} total orders</span>
+      <span class="count-badge orders">{{ totalCount }} total orders</span>
     </div>
+    </div>
+    <!-- Data Table -->
     <app-data-table [data]="ordersList" [columns]="columns"></app-data-table>
+
+    <!-- 📄 Pagination Controls Bar -->
+    <div class="pagination-footer" *ngIf="totalCount > 0">
+      <div class="page-size-selector">
+        <label>Rows per page:</label>
+        <select [ngModel]="pageSize" (ngModelChange)="onPageSizeChange($event)">
+          <option [value]="5">5</option>
+          <option [value]="10">10</option>
+          <option [value]="20">20</option>
+        </select>
+      </div>
+
+      <div class="pagination-info">
+        Page <strong>{{ currentPage }}</strong> of <strong>{{ totalPages }}</strong>
+      </div>
+
+      <div class="pagination-buttons">
+        <button 
+          class="page-btn" 
+          [disabled]="!hasPreviousPage || isLoading" 
+          (click)="onPreviousPage()">
+          ◀ Previous
+        </button>
+        <button 
+          class="page-btn" 
+          [disabled]="!hasNextPage || isLoading" 
+          (click)="onNextPage()">
+          Next ▶
+        </button>
+      </div>
+    </div>
   </section>
 </div>
+

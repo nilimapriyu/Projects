@@ -5,6 +5,7 @@
       <span class="count-badge users">{{ usersList.length }} users</span>
     </div>
     
+    <!-- Simple Data Table without row click trigger -->
     <app-data-table 
       [data]="usersList" 
       [columns]="columns"
@@ -14,7 +15,7 @@
   </section>
 </div>
 
-<!-- Reusable Detail / Edit Modal -->
+<!-- Reusable User Detail Modal (only opens on 'View Details' action button if needed) -->
 <app-detail-modal
   [isOpen]="isModalOpen"
   [title]="'User Account Profile'"

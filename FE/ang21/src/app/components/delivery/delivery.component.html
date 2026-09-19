@@ -1,18 +1,12 @@
 <div class="delivery-wrapper">
-  <header class="zwigy-navbar">
-    <div class="nav-brand">Zwigy <span class="badge">Delivery Partner</span></div>
-    <div class="nav-user">
-      <span>Rider Partner: <strong>{{ currentUserName }}</strong></span>
-      <button class="logout-btn" (click)="onLogout()">Logout ➔</button>
-    </div>
-  </header>
+  <!-- Common Unified Navigation Bar with Dark/Light Toggle -->
+  <app-navbar roleTitle="Delivery Partner"></app-navbar>
 
   <main class="dashboard-body">
     <div class="availability-bar" [ngClass]="isOnline ? 'online' : 'offline'">
       <div class="status-info">
         <h3>You are currently {{ isOnline ? 'ONLINE' : 'OFFLINE' }}</h3>
-        <p>{{ isOnline ? 'Available to claim pending food orders.' : 'Go online to view available delivery orders.' }}
-        </p>
+        <p>{{ isOnline ? 'Available to claim pending food orders.' : 'Go online to view available delivery orders.' }}</p>
       </div>
       <button class="toggle-status-btn" (click)="toggleOnlineStatus()">
         {{ isOnline ? 'Go Offline' : 'Go Online' }}
@@ -42,5 +36,4 @@
   <app-detail-modal [isOpen]="isModalOpen" [title]="'Delivery Details'" [data]="selectedDelivery" [fields]="modalFields"
     [isEditable]="isEditable" (close)="onModalClose()" (save)="onModalSave($event)">
   </app-detail-modal>
-
 </div>
