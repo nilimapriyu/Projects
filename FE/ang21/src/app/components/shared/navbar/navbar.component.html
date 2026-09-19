@@ -1,0 +1,30 @@
+<header class="zwigy-common-navbar">
+  <div class="nav-brand" *ngIf="showBrand">
+    <span class="brand-logo">🍷</span>
+    <span class="brand-text">{{ brandTitle }}</span>
+    <span class="role-badge" *ngIf="roleTitle">{{ roleTitle }}</span>
+  </div>
+
+  <div class="nav-custom-content">
+    <ng-content select="[navbar-custom]"></ng-content>
+  </div>
+
+  <div class="nav-actions">
+    <!-- Theme Switch Icon/Toggle -->
+    <div class="nav-action-item" *ngIf="showThemeToggle">
+      <app-theme-toggle></app-theme-toggle>
+    </div>
+
+    <!-- User Profile Bar (Photo + Name + Upload) -->
+    <div class="nav-action-item user-profile-slot" *ngIf="showUserProfile">
+      <app-user-profile-bar></app-user-profile-bar>
+    </div>
+
+    <!-- Logout Button -->
+    <div class="nav-action-item" *ngIf="showLogout">
+      <button class="logout-btn" (click)="onLogout()" title="Log out from application">
+        Logout ➔
+      </button>
+    </div>
+  </div>
+</header>

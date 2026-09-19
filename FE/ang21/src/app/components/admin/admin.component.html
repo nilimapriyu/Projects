@@ -1,33 +1,34 @@
+<div class="admin-dashboard-layout">
+  <!-- Left Sidebar Navigation -->
+  <aside class="left-sidebar">
+    <div class="sidebar-header-row">
+      <div class="sidebar-brand">
+        <span class="brand-logo">🍷</span> Zwigy
+        <span class="brand-sub">Admin Portal</span>
+      </div>
+      <div class="theme-toggle-wrapper">
+        <app-theme-toggle></app-theme-toggle>
+      </div>
+    </div>
+
+    <div class="partner-meta">
+      <div class="user-info-text">
+        <span class="meta-label">Logged In As</span>
+        <strong class="meta-value">{{ currentUserName }}</strong>
+      </div>
+
+      <div class="user-profile-wrapper">
+        <app-user-profile-bar></app-user-profile-bar>
+      </div>
+    </div>
 
     <nav class="sidebar-nav">
-      <!-- 📊 नया Analytics लिंक सबसे ऊपर जोड़ें -->
       <a 
         routerLink="analytics" 
         routerLinkActive="active" 
         class="nav-link">
         <span class="link-icon">📊</span> Overview & Analytics
       </a>
-    </nav>
-<div class="admin-dashboard-layout">
-  <!-- Left Sidebar Navigation -->
-  <aside class="left-sidebar">
-    <div class="sidebar-brand">
-      <span class="brand-logo">🍷</span> Zwigy
-      <span class="brand-sub">Admin Portal</span>
-    </div>
-
-    <div class="partner-meta">
-  <div class="user-info-text">
-    <span class="meta-label">Logged In As</span>
-    <strong class="meta-value">{{ currentUserName }}</strong>
-  </div>
-
-  <div class="user-profile-wrapper">
-    <app-user-profile-bar></app-user-profile-bar>
-  </div>
-</div>
-
-    <nav class="sidebar-nav">
       <a 
         routerLink="restaurants" 
         routerLinkActive="active" 

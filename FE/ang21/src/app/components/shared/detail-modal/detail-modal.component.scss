@@ -4,7 +4,7 @@
   left: 0;
   width: 100vw;
   height: 100vh;
-  background: rgba(18, 2, 6, 0.6);
+  background: var(--modal-backdrop, rgba(18, 2, 6, 0.6));
   backdrop-filter: blur(8px);
   z-index: 1050;
   display: flex;
@@ -14,14 +14,16 @@
 }
 
 .modal-card {
-  background: #ffffff;
+  background: var(--modal-bg, #ffffff);
+  color: var(--modal-text, #2d3748);
   width: 90%;
   max-width: 600px;
   border-radius: 16px;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
-  border: 1px solid rgba(128, 0, 32, 0.1);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+  border: 1px solid var(--modal-card-border, rgba(128, 0, 32, 0.1));
   overflow: hidden;
   animation: cardSlideUp 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  transition: background-color 0.3s ease, border-color 0.3s ease;
 }
 
 .modal-header {
@@ -38,6 +40,7 @@
     font-weight: 700;
     margin: 0;
     letter-spacing: -0.3px;
+    color: #ffffff;
   }
 
   .modal-close-btn {
@@ -85,23 +88,24 @@
 .form-label {
   font-size: 0.85rem;
   font-weight: 700;
-  color: #4a5568;
+  color: var(--text-muted, #4a5568);
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
 
 .form-control {
   padding: 10px 14px;
-  border: 1.5px solid #e2e8f0;
+  border: 1.5px solid var(--input-border, #e2e8f0);
+  background: var(--input-bg, #ffffff);
+  color: var(--input-text, #2d3748);
   border-radius: 8px;
   font-size: 0.95rem;
-  color: #2d3748;
   transition: all 0.2s ease;
 
   &:focus {
     outline: none;
-    border-color: #800020;
-    box-shadow: 0 0 0 3px rgba(128, 0, 32, 0.1);
+    border-color: #ff3366;
+    box-shadow: 0 0 0 3px rgba(255, 51, 102, 0.15);
   }
 
   &.textarea {
@@ -112,7 +116,7 @@
 .detail-label {
   font-size: 0.75rem;
   font-weight: 700;
-  color: #718096;
+  color: var(--text-muted, #718096);
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
@@ -120,11 +124,11 @@
 .detail-value {
   font-size: 1rem;
   font-weight: 600;
-  color: #2d0c15;
-  background: #f7fafc;
+  color: var(--text-main, #2d0c15);
+  background: var(--bg-app, #f7fafc);
   padding: 10px 14px;
   border-radius: 8px;
-  border: 1px solid #edf2f7;
+  border: 1px solid var(--border-color, #edf2f7);
 }
 
 .status-badge {
@@ -149,7 +153,7 @@
   align-items: center;
   gap: 10px;
   font-weight: 600;
-  color: #4a5568;
+  color: var(--text-main, #4a5568);
   cursor: pointer;
   margin-top: 10px;
 }
@@ -157,7 +161,7 @@
 .modal-footer {
   margin-top: 24px;
   padding-top: 18px;
-  border-top: 1px solid #e2e8f0;
+  border-top: 1px solid var(--border-color, #e2e8f0);
   display: flex;
   justify-content: flex-end;
   gap: 12px;
@@ -173,11 +177,11 @@
   border: none;
 
   &.btn-secondary {
-    background: #e2e8f0;
-    color: #4a5568;
+    background: var(--btn-secondary-bg, #e2e8f0);
+    color: var(--btn-secondary-text, #4a5568);
 
     &:hover {
-      background: #cbd5e0;
+      background: var(--btn-secondary-hover, #cbd5e0);
     }
   }
 

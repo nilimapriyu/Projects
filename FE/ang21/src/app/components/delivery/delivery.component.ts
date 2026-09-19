@@ -6,12 +6,12 @@ import { DataTableComponent } from '../shared/data-table/data-table.component';
 import { ColumnConfig, ActionConfig } from '../../models/table-config.model';
 import { Order } from '../../models/order.model';
 import { DetailModalComponent, ModalField } from '../shared/detail-modal/detail-modal.component';
-import { UserProfileBarComponent } from '../shared/user-profile-bar/user-profile-bar.component'; // (Apne path ke according adjust karein)
+import { NavbarComponent } from '../shared/navbar/navbar.component';
 
 @Component({
   selector: 'app-delivery',
   standalone: true,
-  imports: [CommonModule, DataTableComponent, DetailModalComponent, UserProfileBarComponent],
+  imports: [CommonModule, DataTableComponent, DetailModalComponent, NavbarComponent],
   templateUrl: './delivery.component.html',
   styleUrls: ['./delivery.component.scss']
 })
@@ -151,12 +151,9 @@ export class DeliveryComponent implements OnInit {
   }
 
   public onModalSave(updatedData: any): void {
-  if (this.selectedDelivery) {
-    Object.assign(this.selectedDelivery, updatedData);
-  }
-  this.isModalOpen = false;
-}
-  public onLogout(): void {
-    this.authService.logout();
+    if (this.selectedDelivery) {
+      Object.assign(this.selectedDelivery, updatedData);
+    }
+    this.isModalOpen = false;
   }
 }

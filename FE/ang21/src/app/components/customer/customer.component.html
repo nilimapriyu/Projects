@@ -1,13 +1,6 @@
 <div class="customer-wrapper">
-  <header class="zwigy-navbar">
-    <div class="nav-brand">Zwigy <span class="badge">Customer</span></div>
-    <div class="nav-user">
-      <!-- Dynamic Profile Bar (Photo + Name + Photo Upload/Update) -->
-      <app-user-profile-bar></app-user-profile-bar>
-
-      <button class="logout-btn" (click)="onLogout()">Logout ➔</button>
-    </div>
-  </header>
+  <!-- Common Unified Navigation Bar with Dark/Light Toggle -->
+  <app-navbar roleTitle="Customer"></app-navbar>
 
   <main class="dashboard-body">
     <div *ngIf="!selectedRestaurant">

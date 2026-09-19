@@ -4,11 +4,6 @@
   gap: 10px;
 }
 
-// =================================================================
-// FILE: src/app/shared/user-profile-bar/user-profile-bar.component.scss
-// DESCRIPTION: Styling for User profile icon and Naukri-style modal
-// =================================================================
-
 .avatar-container {
   position: relative;
   cursor: pointer;
@@ -19,6 +14,17 @@
     height: 36px;
     border-radius: 50%;
     object-fit: cover;
+    border: 2px solid rgba(255, 255, 255, 0.4);
+  }
+
+  .avatar-fallback-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 
   .upload-badge {
@@ -44,7 +50,8 @@
   left: 0;
   width: 100vw;
   height: 100vh;
-  background: rgba(0, 0, 0, 0.45);
+  background: var(--modal-backdrop, rgba(0, 0, 0, 0.65));
+  backdrop-filter: blur(6px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -53,13 +60,15 @@
 
 /* Central Popup Card */
 .modal-card {
-  background: #ffffff;
+  background: var(--modal-bg, #ffffff);
+  color: var(--modal-text, #2d3748);
+  border: 1px solid var(--modal-card-border, rgba(128, 0, 32, 0.15));
   width: 420px;
   padding: 32px 24px;
   border-radius: 16px;
   position: relative;
   text-align: center;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
 
   .close-btn {
     position: absolute;
@@ -68,14 +77,18 @@
     border: none;
     background: transparent;
     font-size: 18px;
-    color: #666;
+    color: var(--text-muted, #666);
     cursor: pointer;
+
+    &:hover {
+      color: #ff3366;
+    }
   }
 
   .modal-title {
     font-size: 18px;
     font-weight: 700;
-    color: #222;
+    color: var(--text-heading, #222);
     margin-bottom: 24px;
   }
 
@@ -89,6 +102,7 @@
       height: 100%;
       border-radius: 50%;
       object-fit: cover;
+      border: 3px solid var(--primary-light, #ff3366);
     }
   }
 
@@ -100,7 +114,7 @@
 
     /* Primary Replace Button */
     .btn-replace {
-      background-color: #2772ed;
+      background: var(--primary-color, #800020);
       color: #ffffff;
       font-size: 14px;
       font-weight: 600;
@@ -108,17 +122,18 @@
       border-radius: 24px;
       cursor: pointer;
       display: inline-block;
-      transition: background 0.2s;
+      transition: all 0.2s ease;
 
       &:hover {
-        background-color: #1a5ecc;
+        background: #a30029;
+        transform: translateY(-1px);
       }
     }
 
     /* Delete Option Link */
     .delete-wrapper {
       font-size: 13px;
-      color: #666;
+      color: var(--text-muted, #666);
 
       .or-text {
         margin-right: 4px;
@@ -127,7 +142,7 @@
       .btn-delete {
         background: transparent;
         border: none;
-        color: #2772ed;
+        color: #e53e3e;
         font-weight: 600;
         cursor: pointer;
         padding: 0;
@@ -141,7 +156,7 @@
     .file-guidelines {
       margin-top: 14px;
       font-size: 11px;
-      color: #888;
+      color: var(--text-muted, #888);
     }
   }
 }

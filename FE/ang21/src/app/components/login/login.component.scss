@@ -5,6 +5,14 @@
   align-items: center;
   background: radial-gradient(circle at 50% 50%, #2b0c15 0%, #110307 100%);
   padding: 20px;
+  position: relative;
+}
+
+.login-theme-toggle {
+  position: absolute;
+  top: 24px;
+  right: 28px;
+  z-index: 10;
 }
 
 .login-container {

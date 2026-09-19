@@ -3,8 +3,9 @@
   overflow-x: auto;
   border-radius: 8px;
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
-  border: 1px solid rgba(139, 0, 0, 0.15);
-  background: var(--card-bg, #ffffff);
+  border: 1px solid var(--table-border, rgba(139, 0, 0, 0.15));
+  background: var(--table-bg, #ffffff);
+  transition: background-color 0.3s ease, border-color 0.3s ease;
 }
 
 .zwigy-grid-table {
@@ -14,14 +15,14 @@
   font-size: 0.95rem;
 
   thead {
-    background: linear-gradient(135deg, #800020 0%, #5c0017 100%);
-    color: #ffffff;
+    background: var(--table-header-bg, linear-gradient(135deg, #800020 0%, #5c0017 100%));
+    color: var(--table-header-text, #ffffff);
 
     th {
       padding: 14px 18px;
       font-weight: 600;
       letter-spacing: 0.5px;
-      border-bottom: 2px solid #5c0017;
+      border-bottom: 2px solid var(--border-color, #5c0017);
       text-transform: uppercase;
       font-size: 0.8rem;
     }
@@ -29,15 +30,15 @@
 
   tbody {
     tr {
-      border-bottom: 1px solid rgba(139, 0, 0, 0.08);
+      border-bottom: 1px solid var(--table-border, rgba(139, 0, 0, 0.08));
       transition: background-color 0.2s ease;
 
       &:nth-child(even) {
-        background-color: rgba(139, 0, 0, 0.02);
+        background-color: var(--table-row-even, rgba(139, 0, 0, 0.02));
       }
 
       &:hover {
-        background-color: rgba(139, 0, 0, 0.05);
+        background-color: var(--table-row-hover, rgba(139, 0, 0, 0.05));
       }
 
       td {
@@ -78,7 +79,7 @@
   min-width: 120px;
 
   &.btn-primary {
-    background: #800020;
+    background: var(--primary-color, #800020);
     color: #ffffff;
 
     &:hover {
@@ -88,11 +89,11 @@
   }
 
   &.btn-secondary {
-    background: #e2e8f0;
-    color: #4a5568;
+    background: var(--btn-secondary-bg, #e2e8f0);
+    color: var(--btn-secondary-text, #4a5568);
 
     &:hover {
-      background: #cbd5e0;
+      background: var(--btn-secondary-hover, #cbd5e0);
     }
   }
 
@@ -117,7 +118,7 @@
 
 .cell-currency {
   font-weight: 600;
-  color: #800020;
+  color: var(--primary-light, #ff3366);
 }
 
 .cell-boolean {
@@ -144,8 +145,8 @@
   font-weight: 600;
   display: inline-block;
   text-transform: capitalize;
-  background: #edf2f7;
-  color: #4a5568;
+  background: var(--btn-secondary-bg, #edf2f7);
+  color: var(--btn-secondary-text, #4a5568);
 
   &.status-placed {
     background: #feebc8;
@@ -176,6 +177,6 @@
 .empty-table-placeholder {
   text-align: center;
   padding: 35px !important;
-  color: #718096;
+  color: var(--text-muted, #718096);
   font-style: italic;
 }

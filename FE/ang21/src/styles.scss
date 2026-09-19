@@ -1,4 +1,4 @@
-/* Global Zwigy Styling - Crimson & Wine Red Premium Theme */
+/* Global Zwigy Styling - Crimson & Wine Red Premium Theme with Dark/Light Mode */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
 
 :root {
@@ -7,16 +7,93 @@
   --primary-glow: rgba(128, 0, 32, 0.2);
   --secondary-color: #4a0010;
   
+  /* Light Theme Defaults */
   --bg-app: #f7fafc;
+  --bg-color: #f7fafc;
+  --card-bg: #ffffff;
+  --card-border: rgba(139, 0, 0, 0.08);
   --text-main: #2d3748;
+  --text-color: #2d3748;
   --text-muted: #718096;
+  --text-heading: #2d0c15;
+  
+  --navbar-bg: linear-gradient(135deg, #800020 0%, #4a0010 100%);
+  --navbar-text: #ffffff;
+  --navbar-border: rgba(255, 255, 255, 0.1);
+  --sidebar-bg: linear-gradient(180deg, #3a000e 0%, #150005 100%);
+  
+  --input-bg: #ffffff;
+  --input-border: #cbd5e0;
+  --input-text: #2d3748;
+  
+  --table-bg: #ffffff;
+  --table-header-bg: linear-gradient(135deg, #800020 0%, #5c0017 100%);
+  --table-header-text: #ffffff;
+  --table-row-even: rgba(139, 0, 0, 0.02);
+  --table-row-hover: rgba(139, 0, 0, 0.05);
+  --table-border: rgba(139, 0, 0, 0.12);
+  
+  --modal-bg: #ffffff;
+  --modal-text: #2d3748;
+  --modal-card-border: rgba(128, 0, 32, 0.1);
+  --modal-backdrop: rgba(18, 2, 6, 0.6);
   
   --border-color: rgba(139, 0, 0, 0.15);
   --border-focus: #ff3366;
   
+  --btn-secondary-bg: #edf2f7;
+  --btn-secondary-text: #4a5568;
+  --btn-secondary-hover: #e2e8f0;
+  
+  --kpi-bg: #ffffff;
+  --kpi-icon-bg: #f8fafc;
+  
   --success-color: #2f855a;
   --warning-color: #dd6b20;
   --danger-color: #e53e3e;
+}
+
+[data-theme="dark"],
+body.dark-theme {
+  --bg-app: #100408;
+  --bg-color: #100408;
+  --card-bg: #1c0b13;
+  --card-border: rgba(255, 51, 102, 0.18);
+  --text-main: #e2e8f0;
+  --text-color: #e2e8f0;
+  --text-muted: #94a3b8;
+  --text-heading: #ffccd5;
+  
+  --navbar-bg: linear-gradient(135deg, #240209 0%, #0d0104 100%);
+  --navbar-text: #ffffff;
+  --navbar-border: rgba(255, 51, 102, 0.2);
+  --sidebar-bg: linear-gradient(180deg, #190106 0%, #070002 100%);
+  
+  --input-bg: #230e19;
+  --input-border: rgba(255, 51, 102, 0.35);
+  --input-text: #f8fafc;
+  
+  --table-bg: #190810;
+  --table-header-bg: linear-gradient(135deg, #420011 0%, #24000a 100%);
+  --table-header-text: #ffccd5;
+  --table-row-even: rgba(255, 255, 255, 0.02);
+  --table-row-hover: rgba(255, 51, 102, 0.08);
+  --table-border: rgba(255, 51, 102, 0.18);
+  
+  --modal-bg: #1c0b13;
+  --modal-text: #e2e8f0;
+  --modal-card-border: rgba(255, 51, 102, 0.3);
+  --modal-backdrop: rgba(0, 0, 0, 0.75);
+  
+  --border-color: rgba(255, 51, 102, 0.2);
+  --border-focus: #ff3366;
+  
+  --btn-secondary-bg: #2b111d;
+  --btn-secondary-text: #cbd5e0;
+  --btn-secondary-hover: #3a1828;
+  
+  --kpi-bg: #1c0b13;
+  --kpi-icon-bg: #2b111d;
 }
 
 * {
@@ -33,6 +110,7 @@ body {
   overflow-y: auto;
   min-height: 100vh;
   margin: 0;
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 /* Global Helper Classes */
@@ -66,10 +144,10 @@ body {
 }
 
 .btn-secondary {
-  background: #edf2f7;
-  color: #4a5568;
+  background: var(--btn-secondary-bg);
+  color: var(--btn-secondary-text);
   
   &:hover {
-    background: #e2e8f0;
+    background: var(--btn-secondary-hover);
   }
 }

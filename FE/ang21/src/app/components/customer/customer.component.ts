@@ -11,11 +11,12 @@ import { Restaurant } from '../../models/restaurant.model';
 import { MenuItem } from '../../models/menu-item.model';
 import { Order } from '../../models/order.model';
 import { DetailModalComponent, ModalField } from '../shared/detail-modal/detail-modal.component';
-import { UserProfileBarComponent } from '../shared/user-profile-bar/user-profile-bar.component'; // (Apne path ke according adjust karein)
+import { NavbarComponent } from '../shared/navbar/navbar.component';
+
 @Component({
   selector: 'app-customer',
   standalone: true,
-  imports: [CommonModule, FormsModule, DataTableComponent, DetailModalComponent, UserProfileBarComponent],
+  imports: [CommonModule, FormsModule, DataTableComponent, DetailModalComponent, NavbarComponent],
   templateUrl: './customer.component.html',
   styleUrls: ['./customer.component.scss']
 })
@@ -37,62 +38,20 @@ export class CustomerComponent implements OnInit {
 
   public isModalOpen = false;
   public selectedItem: any = null;
-  public isEditable = false; // or true if you want edit mode
+  public isEditable = false;
 
   public modalFields: ModalField[] = [
-    { label: 'Order ID', key: 'id', type: 'text' ,editable: false},
-    { label: 'Restaurant', key: 'restaurantName', type: 'text' ,editable: false},
-    { label: 'Delivery Address', key: 'deliveryAddress', type: 'text' ,editable: true},
-    { label: 'Total Price', key: 'totalAmount', type: 'text' ,editable: false},
-    { label: 'Status', key: 'status', type: 'text' ,editable: false}
+    { label: 'Order ID', key: 'id', type: 'text', editable: false },
+    { label: 'Restaurant', key: 'restaurantName', type: 'text', editable: false },
+    { label: 'Delivery Address', key: 'deliveryAddress', type: 'text', editable: true },
+    { label: 'Total Price', key: 'totalAmount', type: 'text', editable: false },
+    { label: 'Status', key: 'status', type: 'text', editable: false }
   ];
 
   public tableActions: ActionConfig[] = [
     { label: 'View Details', name: 'details', class: 'btn-secondary' }
   ];
-  public handleAction(event: { action: string; item: any }): void {
-    if (event.action === 'details') {
-      this.selectedItem = event.item;
-      this.isEditable = true;
-      this.isModalOpen = true;
-    }
-  }
-  public openDetails(item: any): void {
-    this.selectedItem = item;
-    this.isModalOpen = true;
-  }
-  public onModalClose(): void {
-    this.isModalOpen = false;
-  }
 
- public onModalSave(updated: any): void {
-  if (!this.selectedItem) {
-    this.isModalOpen = false;
-    return;
-  }
-
-  const payload = {
-    restaurantId: updated.restaurantId ?? this.selectedItem.restaurantId,
-    deliveryAddress: updated.deliveryAddress ?? this.selectedItem.deliveryAddress,
-    totalAmount: updated.totalAmount ?? this.selectedItem.totalAmount,
-    status: updated.status ?? this.selectedItem.status
-  };
-
-  this.orderService.updateOrder(this.selectedItem.id, payload).subscribe({
-    next: (updatedOrder) => {
-      const index = this.myOrders.findIndex(order => order.id === updatedOrder.id);
-      if (index !== -1) {
-        this.myOrders[index] = updatedOrder;
-      }
-      this.selectedItem = updatedOrder;
-      this.isModalOpen = false;
-    },
-    error: (err) => {
-      console.error('Order update failed', err);
-    }
-  });
-
-}
   public orderColumns: ColumnConfig[] = [
     { header: 'Order ID', field: 'id' },
     { header: 'Restaurant', field: 'restaurantName' },
@@ -116,6 +75,51 @@ export class CustomerComponent implements OnInit {
     this.currentUserName = this.authService.currentUserValue?.name || 'Gourmet';
     this.loadRestaurants();
     this.loadMyOrders();
+  }
+
+  public handleAction(event: { action: string; item: any }): void {
+    if (event.action === 'details') {
+      this.selectedItem = event.item;
+      this.isEditable = true;
+      this.isModalOpen = true;
+    }
+  }
+
+  public openDetails(item: any): void {
+    this.selectedItem = item;
+    this.isModalOpen = true;
+  }
+
+  public onModalClose(): void {
+    this.isModalOpen = false;
+  }
+
+  public onModalSave(updated: any): void {
+    if (!this.selectedItem) {
+      this.isModalOpen = false;
+      return;
+    }
+
+    const payload = {
+      restaurantId: updated.restaurantId ?? this.selectedItem.restaurantId,
+      deliveryAddress: updated.deliveryAddress ?? this.selectedItem.deliveryAddress,
+      totalAmount: updated.totalAmount ?? this.selectedItem.totalAmount,
+      status: updated.status ?? this.selectedItem.status
+    };
+
+    this.orderService.updateOrder(this.selectedItem.id, payload).subscribe({
+      next: (updatedOrder) => {
+        const index = this.myOrders.findIndex(order => order.id === updatedOrder.id);
+        if (index !== -1) {
+          this.myOrders[index] = updatedOrder;
+        }
+        this.selectedItem = updatedOrder;
+        this.isModalOpen = false;
+      },
+      error: (err) => {
+        console.error('Order update failed', err);
+      }
+    });
   }
 
   private loadRestaurants(): void {
@@ -183,9 +187,5 @@ export class CustomerComponent implements OnInit {
         this.loadMyOrders();
       }
     });
-  }
-
-  public onLogout(): void {
-    this.authService.logout();
   }
 }

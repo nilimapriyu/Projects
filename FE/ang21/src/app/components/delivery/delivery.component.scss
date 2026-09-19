@@ -1,61 +1,8 @@
 .delivery-wrapper {
   min-height: 100vh;
-  background: var(--bg-color, #f7fafc);
-  color: #2d3748;
-}
-
-.zwigy-navbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  background: linear-gradient(135deg, #800020 0%, #4a0010 100%);
-  color: #ffffff;
-  padding: 15px 30px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-
-  .nav-brand {
-    font-size: 1.5rem;
-    font-weight: 800;
-    letter-spacing: -0.5px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-
-    .badge {
-      font-size: 0.75rem;
-      background: rgba(255, 255, 255, 0.15);
-      padding: 4px 10px;
-      border-radius: 20px;
-      font-weight: 600;
-    }
-  }
-
-  .nav-user {
-    display: flex;
-    align-items: center;
-    gap: 20px;
-
-    span {
-      font-size: 0.9rem;
-    }
-
-    .logout-btn {
-      background: rgba(255, 255, 255, 0.1);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      color: #ffffff;
-      padding: 6px 14px;
-      font-weight: 600;
-      font-size: 0.85rem;
-      border-radius: 6px;
-      cursor: pointer;
-      transition: all 0.3s ease;
-
-      &:hover {
-        background: #ffffff;
-        color: #800020;
-      }
-    }
-  }
+  background: var(--bg-app, #f7fafc);
+  color: var(--text-main, #2d3748);
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 .dashboard-body {
@@ -72,7 +19,7 @@
   padding: 22px 30px;
   margin-bottom: 30px;
   color: #ffffff;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
   transition: all 0.3s ease;
 
   &.online {
@@ -117,12 +64,12 @@
 }
 
 .dashboard-section {
-  background: #ffffff;
+  background: var(--card-bg, #ffffff);
   border-radius: 12px;
   padding: 25px;
   margin-bottom: 30px;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
-  border: 1px solid rgba(139, 0, 0, 0.05);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+  border: 1px solid var(--card-border, rgba(139, 0, 0, 0.05));
 }
 
 .section-header {
@@ -134,7 +81,7 @@
   .section-title {
     font-size: 1.2rem;
     font-weight: 700;
-    color: #2d0c15;
+    color: var(--text-heading, #2d0c15);
   }
 
   .count-badge {
