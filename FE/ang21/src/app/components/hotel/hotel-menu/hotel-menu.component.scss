@@ -11,86 +11,97 @@
   .tab-title {
     font-size: 1.6rem;
     font-weight: 800;
-    color: var(--text-heading, #2d0c15);
+    color: var(--text-heading);
+    letter-spacing: -0.5px;
   }
 
   .tab-desc {
     font-size: 0.9rem;
-    color: var(--text-muted, #718096);
+    color: var(--text-muted);
     margin-top: 4px;
   }
 
   .add-dish-btn {
-    background: var(--primary-color, #800020);
+    background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
     color: #ffffff;
     border: none;
-    padding: 10px 20px;
+    padding: 10px 22px;
     font-weight: 700;
+    font-size: 0.9rem;
     border-radius: 8px;
     cursor: pointer;
-    box-shadow: 0 4px 10px rgba(128, 0, 32, 0.2);
+    box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
     transition: all 0.2s ease;
 
     &:hover {
-      background: #a30029;
+      background: linear-gradient(135deg, #818cf8 0%, #6366f1 100%);
       transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(99, 102, 241, 0.45);
     }
   }
 }
 
 .add-dish-card {
-  background: var(--card-bg, #ffffff);
+  background: var(--card-bg);
   border-radius: 12px;
   padding: 25px;
   margin-bottom: 30px;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
-  border: 1px solid var(--card-border, rgba(139, 0, 0, 0.1));
+  box-shadow: var(--card-shadow);
+  border: 1px solid var(--card-border);
   animation: slideDown 0.3s ease-out;
 
   h3 {
     margin-bottom: 18px;
-    font-size: 1.1rem;
-    color: var(--text-heading, #2d0c15);
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--text-heading);
   }
 
   .form-group {
     display: flex;
     flex-direction: column;
-    margin-bottom: 15px;
+    margin-bottom: 16px;
 
     label {
       font-size: 0.8rem;
       font-weight: 600;
-      color: var(--text-muted, #718096);
+      color: var(--text-muted);
       margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
     }
 
     input {
-      border: 1px solid var(--input-border, #cbd5e0);
-      background: var(--input-bg, #ffffff);
-      color: var(--input-text, #2d3748);
-      border-radius: 6px;
-      padding: 10px;
+      border: 1px solid var(--input-border);
+      background: var(--input-bg);
+      color: var(--input-text);
+      border-radius: 8px;
+      padding: 11px 14px;
       outline: none;
+      font-size: 0.95rem;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
 
       &:focus {
-        border-color: var(--border-focus, #ff3366);
+        border-color: var(--border-focus);
+        box-shadow: 0 0 0 3px var(--primary-glow);
       }
     }
   }
 
   .submit-dish-btn {
-    background: var(--primary-color, #800020);
+    background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
     color: #ffffff;
     border: none;
-    padding: 10px 24px;
+    padding: 11px 26px;
     font-weight: 700;
-    border-radius: 6px;
+    border-radius: 8px;
     cursor: pointer;
     transition: all 0.2s ease;
+    box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
 
     &:hover {
-      background: #a30029;
+      background: linear-gradient(135deg, #818cf8 0%, #6366f1 100%);
+      transform: translateY(-1px);
     }
   }
 }
