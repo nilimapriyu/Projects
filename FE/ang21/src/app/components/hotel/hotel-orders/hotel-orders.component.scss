@@ -5,12 +5,12 @@
 .tab-title {
   font-size: 1.6rem;
   font-weight: 800;
-  color: #2d0c15;
+  color: var(--text-heading, #2d0c15);
 }
 
 .tab-desc {
   font-size: 0.9rem;
-  color: #718096;
+  color: var(--text-muted, #718096);
   margin-top: 4px;
   margin-bottom: 25px;
 }

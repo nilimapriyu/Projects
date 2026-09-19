@@ -3,11 +3,11 @@
 }
 
 .dashboard-section {
-  background: #ffffff;
+  background: var(--card-bg, #ffffff);
   border-radius: 12px;
   padding: 25px;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
-  border: 1px solid rgba(139, 0, 0, 0.05);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+  border: 1px solid var(--card-border, rgba(139, 0, 0, 0.05));
 }
 
 .section-header {
@@ -19,7 +19,7 @@
   .section-title {
     font-size: 1.2rem;
     font-weight: 700;
-    color: #2d0c15;
+    color: var(--text-heading, #2d0c15);
   }
 
   .count-badge {
@@ -27,7 +27,7 @@
     font-weight: 700;
     padding: 4px 12px;
     border-radius: 20px;
-    background: #edf2f7;
+    background: var(--btn-secondary-bg, #edf2f7);
     color: #c05621;
   }
 }
@@ -36,15 +36,16 @@
   from { opacity: 0; }
   to { opacity: 1; }
 }
+
 .pagination-footer {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-top: 1.5rem;
   padding-top: 1rem;
-  border-top: 1px solid #f1f5f9;
+  border-top: 1px solid var(--border-color, #f1f5f9);
   font-size: 0.875rem;
-  color: #475569;
+  color: var(--text-muted, #475569);
 
   .page-size-selector {
     display: flex;
@@ -53,15 +54,16 @@
 
     select {
       padding: 0.35rem 0.6rem;
-      border: 1px solid #cbd5e1;
+      border: 1px solid var(--input-border, #cbd5e1);
       border-radius: 6px;
       font-size: 0.875rem;
-      background: #ffffff;
+      background: var(--input-bg, #ffffff);
+      color: var(--input-text, #2d3748);
       cursor: pointer;
       outline: none;
 
       &:focus {
-        border-color: #4f46e5;
+        border-color: var(--border-focus, #ff3366);
       }
     }
   }
@@ -76,17 +78,17 @@
 
     .page-btn {
       padding: 0.4rem 0.85rem;
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
+      background: var(--btn-secondary-bg, #ffffff);
+      border: 1px solid var(--input-border, #cbd5e1);
       border-radius: 6px;
       font-weight: 600;
-      color: #1e293b;
+      color: var(--btn-secondary-text, #1e293b);
       cursor: pointer;
       transition: all 0.2s ease;
 
       &:hover:not(:disabled) {
-        background: #f8fafc;
-        border-color: #94a3b8;
+        background: var(--btn-secondary-hover, #f8fafc);
+        border-color: var(--border-focus, #94a3b8);
       }
 
       &:disabled {
@@ -96,4 +98,3 @@
     }
   }
 }
-
