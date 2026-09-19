@@ -4,13 +4,12 @@ import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
 import { RestaurantService } from '../../services/restaurant.service';
 import { AuthService } from '../../services/auth.service';
 import { Restaurant } from '../../models/restaurant.model';
-import { UserProfileBarComponent } from '../shared/user-profile-bar/user-profile-bar.component';
-import { ThemeToggleComponent } from '../shared/theme-toggle/theme-toggle.component';
+import { NavbarComponent } from '../shared/navbar/navbar.component';
 
 @Component({
   selector: 'app-hotel',
   standalone: true,
-  imports: [CommonModule, RouterOutlet, RouterLink, RouterLinkActive, UserProfileBarComponent, ThemeToggleComponent],
+  imports: [CommonModule, RouterOutlet, RouterLink, RouterLinkActive, NavbarComponent],
   templateUrl: './hotel.component.html',
   styleUrls: ['./hotel.component.scss']
 })

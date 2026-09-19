@@ -1,55 +1,25 @@
-<div class="hotel-dashboard-layout">
-  <aside class="left-sidebar">
-    <div class="sidebar-header-row">
-      <div class="sidebar-brand">
-        <span class="brand-logo">🍷</span> Zwigy
-        <span class="brand-sub">Bistro Partner</span>
-      </div>
-      <div class="theme-toggle-wrapper">
-        <app-theme-toggle></app-theme-toggle>
-      </div>
+<div class="hotel-wrapper">
+  <!-- Top-Side Navigation Bar with All Controls & Tabs -->
+  <app-navbar 
+    roleTitle="Bistro Partner" 
+    [extraTag]="myRestaurant ? '🏢 ' + myRestaurant.name : ''">
+    <div navbar-nav class="top-nav-links" *ngIf="myRestaurant && myRestaurant.isApproved">
+      <a 
+        routerLink="menu" 
+        routerLinkActive="active" 
+        class="top-nav-link">
+        <span class="link-icon">🍽️</span> Menu Items
+      </a>
+      <a 
+        routerLink="orders" 
+        routerLinkActive="active" 
+        class="top-nav-link">
+        <span class="link-icon">📦</span> Orders Queue
+      </a>
     </div>
+  </app-navbar>
 
-    <div class="partner-meta">
-      <div class="user-info-text">
-        <span class="meta-label">Chef Partner</span>
-        <strong class="meta-value">{{ currentUserName }}</strong>
-        <div *ngIf="myRestaurant" class="restaurant-name-tag">
-          🏢 {{ myRestaurant.name }}
-        </div>
-      </div>
-
-      <!-- Shared Profile Bar Tag (Photo + Direct Camera Upload) -->
-      <div class="user-profile-wrapper">
-        <app-user-profile-bar></app-user-profile-bar>
-      </div>
-    </div>
-
-    <nav class="sidebar-nav">
-      <ng-container *ngIf="myRestaurant && myRestaurant.isApproved">
-        <a 
-          routerLink="menu" 
-          routerLinkActive="active" 
-          class="nav-link">
-          <span class="link-icon">🍽️</span> Menu Items
-        </a>
-        <a 
-          routerLink="orders" 
-          routerLinkActive="active" 
-          class="nav-link">
-          <span class="link-icon">📦</span> Orders Queue
-        </a>
-      </ng-container>
-    </nav>
-
-    <div class="sidebar-footer">
-      <button class="sidebar-logout-btn" (click)="onLogout()">
-        ➔ Logout
-      </button>
-    </div>
-  </aside>
-
-  <main class="main-content-panel">
+  <main class="dashboard-body">
     <div *ngIf="!myRestaurant" class="no-restaurant-banner">
       <h3>Restaurant Profile Missing</h3>
       <p>Please register your restaurant details to submit your profile for admin verification.</p>

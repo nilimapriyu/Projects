@@ -1,30 +1,40 @@
-<header class="zwigy-common-navbar">
-  <div class="nav-brand" *ngIf="showBrand">
-    <span class="brand-logo">🍷</span>
-    <span class="brand-text">{{ brandTitle }}</span>
-    <span class="role-badge" *ngIf="roleTitle">{{ roleTitle }}</span>
-  </div>
-
-  <div class="nav-custom-content">
-    <ng-content select="[navbar-custom]"></ng-content>
-  </div>
-
-  <div class="nav-actions">
-    <!-- Theme Switch Icon/Toggle -->
-    <div class="nav-action-item" *ngIf="showThemeToggle">
-      <app-theme-toggle></app-theme-toggle>
+<header class="zwigy-top-navbar">
+  <div class="navbar-inner">
+    <!-- Brand & Role Details -->
+    <div class="nav-left" *ngIf="showBrand">
+      <div class="nav-brand">
+        <span class="brand-logo">🍷</span>
+        <span class="brand-title">{{ brandTitle }}</span>
+      </div>
+      <div class="role-badge" *ngIf="roleTitle">
+        {{ roleTitle }}
+      </div>
+      <div class="extra-tag-badge" *ngIf="extraTag">
+        {{ extraTag }}
+      </div>
     </div>
 
-    <!-- User Profile Bar (Photo + Name + Upload) -->
-    <div class="nav-action-item user-profile-slot" *ngIf="showUserProfile">
-      <app-user-profile-bar></app-user-profile-bar>
+    <!-- Center Navigation Links (Menu items) -->
+    <div class="nav-center">
+      <ng-content select="[navbar-nav]"></ng-content>
     </div>
 
-    <!-- Logout Button -->
-    <div class="nav-action-item" *ngIf="showLogout">
-      <button class="logout-btn" (click)="onLogout()" title="Log out from application">
-        Logout ➔
-      </button>
+    <!-- Right Controls: Theme Switch, User Avatar & Logout -->
+    <div class="nav-right">
+      <div class="nav-control-item theme-slot" *ngIf="showThemeToggle">
+        <app-theme-toggle></app-theme-toggle>
+      </div>
+
+      <div class="nav-control-item user-slot" *ngIf="showUserProfile">
+        <app-user-profile-bar></app-user-profile-bar>
+      </div>
+
+      <div class="nav-control-item logout-slot" *ngIf="showLogout">
+        <button type="button" class="btn-navbar-logout" (click)="onLogout()" title="Log out">
+          <span class="logout-icon">➔</span>
+          <span class="logout-text">Logout</span>
+        </button>
+      </div>
     </div>
   </div>
 </header>
