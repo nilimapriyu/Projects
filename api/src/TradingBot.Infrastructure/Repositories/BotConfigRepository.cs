@@ -16,7 +16,7 @@ public class BotConfigRepository : IBotConfigRepository
 
     public async Task<BotConfiguration> GetActiveConfigAsync(CancellationToken ct = default)
     {
-        var config = await _context.Configurations.FirstOrDefaultAsync(ct);
+        var config = await _context.Configurations.OrderBy(c => c.Id).FirstOrDefaultAsync(ct);
         if (config == null)
         {
             config = new BotConfiguration();
