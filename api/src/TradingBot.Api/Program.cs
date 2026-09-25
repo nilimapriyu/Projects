@@ -65,18 +65,11 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
-// Ensure Database Created and Seeded
+// Automatic Database Migration & Schema Initialization
 using (var scope = app.Services.CreateScope())
 {
-    try
-    {
-        var db = scope.ServiceProvider.GetRequiredService<TradingDbContext>();
-        db.Database.EnsureCreated();
-    }
-    catch (Exception ex)
-    {
-        app.Logger.LogWarning(ex, "Database connection failed on startup. Will retry during execution.");
-    }
+    var db = scope.ServiceProvider.GetRequiredService<TradingDbContext>();
+    await DbInitializer.InitializeAsync(db, app.Logger);
 }
 
 app.UseCors("AllowAll");
