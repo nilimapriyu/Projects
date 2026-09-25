@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("TradingBot.Engine")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+27028f022d1c3bc889ef89c04099ee797415c454")]
 [assembly: System.Reflection.AssemblyProductAttribute("TradingBot.Engine")]
 [assembly: System.Reflection.AssemblyTitleAttribute("TradingBot.Engine")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

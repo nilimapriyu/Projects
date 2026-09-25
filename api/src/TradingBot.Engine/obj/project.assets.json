@@ -2851,19 +2851,19 @@
     ]
   },
   "packageFolders": {
-    "/Users/meet/Documents/Nilima/meet share/.dotnet/.nuget/packages/": {}
+    "/Users/meet/.nuget/packages/": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "/Users/meet/Documents/Nilima/meet share/api/src/TradingBot.Engine/TradingBot.Engine.csproj",
+      "projectUniqueName": "/Users/meet/Documents/meet project/api/src/TradingBot.Engine/TradingBot.Engine.csproj",
       "projectName": "TradingBot.Engine",
-      "projectPath": "/Users/meet/Documents/Nilima/meet share/api/src/TradingBot.Engine/TradingBot.Engine.csproj",
-      "packagesPath": "/Users/meet/Documents/Nilima/meet share/.dotnet/.nuget/packages/",
-      "outputPath": "/Users/meet/Documents/Nilima/meet share/api/src/TradingBot.Engine/obj/",
+      "projectPath": "/Users/meet/Documents/meet project/api/src/TradingBot.Engine/TradingBot.Engine.csproj",
+      "packagesPath": "/Users/meet/.nuget/packages/",
+      "outputPath": "/Users/meet/Documents/meet project/api/src/TradingBot.Engine/obj/",
       "projectStyle": "PackageReference",
       "configFilePaths": [
-        "/Users/meet/Documents/Nilima/meet share/.dotnet/.nuget/NuGet/NuGet.Config"
+        "/Users/meet/.nuget/NuGet/NuGet.Config"
       ],
       "originalTargetFrameworks": [
         "net9.0"
@@ -2876,11 +2876,11 @@
           "framework": "net9.0",
           "targetAlias": "net9.0",
           "projectReferences": {
-            "/Users/meet/Documents/Nilima/meet share/api/src/TradingBot.Core/TradingBot.Core.csproj": {
-              "projectPath": "/Users/meet/Documents/Nilima/meet share/api/src/TradingBot.Core/TradingBot.Core.csproj"
+            "/Users/meet/Documents/meet project/api/src/TradingBot.Core/TradingBot.Core.csproj": {
+              "projectPath": "/Users/meet/Documents/meet project/api/src/TradingBot.Core/TradingBot.Core.csproj"
             },
-            "/Users/meet/Documents/Nilima/meet share/api/src/TradingBot.Infrastructure/TradingBot.Infrastructure.csproj": {
-              "projectPath": "/Users/meet/Documents/Nilima/meet share/api/src/TradingBot.Infrastructure/TradingBot.Infrastructure.csproj"
+            "/Users/meet/Documents/meet project/api/src/TradingBot.Infrastructure/TradingBot.Infrastructure.csproj": {
+              "projectPath": "/Users/meet/Documents/meet project/api/src/TradingBot.Infrastructure/TradingBot.Infrastructure.csproj"
             }
           }
         }

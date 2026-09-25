@@ -30,8 +30,9 @@ public class MarketScannerWorker : BackgroundService
         _logger.LogInformation("MarketScannerWorker started.");
 
         // Initial Seed Historical Data
-        using (var scope = _serviceProvider.CreateScope())
+        try
         {
+            using var scope = _serviceProvider.CreateScope();
             var uow = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
             var factory = scope.ServiceProvider.GetRequiredService<BrokerServiceFactory>();
             var broker = factory.GetBrokerService(Core.Enums.TradingMode.Paper);
@@ -47,6 +48,10 @@ public class MarketScannerWorker : BackgroundService
                 }
             }
             await uow.SaveChangesAsync(stoppingToken);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Initial SQL Server connection or seed failed. Worker will retry in loop.");
         }
 
         while (!stoppingToken.IsCancellationRequested)

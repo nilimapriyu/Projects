@@ -1,20 +1,20 @@
 {
   "format": 1,
   "restore": {
-    "/Users/meet/Documents/Nilima/meet share/api/src/TradingBot.Core/TradingBot.Core.csproj": {}
+    "/Users/meet/Documents/meet project/api/src/TradingBot.Core/TradingBot.Core.csproj": {}
   },
   "projects": {
-    "/Users/meet/Documents/Nilima/meet share/api/src/TradingBot.Core/TradingBot.Core.csproj": {
+    "/Users/meet/Documents/meet project/api/src/TradingBot.Core/TradingBot.Core.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "/Users/meet/Documents/Nilima/meet share/api/src/TradingBot.Core/TradingBot.Core.csproj",
+        "projectUniqueName": "/Users/meet/Documents/meet project/api/src/TradingBot.Core/TradingBot.Core.csproj",
         "projectName": "TradingBot.Core",
-        "projectPath": "/Users/meet/Documents/Nilima/meet share/api/src/TradingBot.Core/TradingBot.Core.csproj",
-        "packagesPath": "/Users/meet/Documents/Nilima/meet share/.dotnet/.nuget/packages/",
-        "outputPath": "/Users/meet/Documents/Nilima/meet share/api/src/TradingBot.Core/obj/",
+        "projectPath": "/Users/meet/Documents/meet project/api/src/TradingBot.Core/TradingBot.Core.csproj",
+        "packagesPath": "/Users/meet/.nuget/packages/",
+        "outputPath": "/Users/meet/Documents/meet project/api/src/TradingBot.Core/obj/",
         "projectStyle": "PackageReference",
         "configFilePaths": [
-          "/Users/meet/Documents/Nilima/meet share/.dotnet/.nuget/NuGet/NuGet.Config"
+          "/Users/meet/.nuget/NuGet/NuGet.Config"
         ],
         "originalTargetFrameworks": [
           "net9.0"
