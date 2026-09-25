@@ -1,0 +1,58 @@
+.cockpit-container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  width: 100vw;
+  background: #020617;
+  color: #f8fafc;
+  overflow: hidden;
+}
+
+.cockpit-grid {
+  display: grid;
+  grid-template-columns: 240px 1fr 340px;
+  gap: 10px;
+  padding: 10px;
+  flex: 1;
+  min-height: 0;
+}
+
+.grid-col {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+}
+
+.main-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.chart-section {
+  flex: 1.5;
+  min-height: 0;
+}
+
+.bottom-split-section {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  min-height: 0;
+}
+
+.bottom-pane {
+  min-height: 0;
+  height: 100%;
+}
+
+@media (max-width: 1200px) {
+  .cockpit-grid {
+    grid-template-columns: 200px 1fr;
+  }
+  .signals-col {
+    display: none;
+  }
+}

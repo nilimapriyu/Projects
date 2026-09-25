@@ -1,0 +1,71 @@
+using TradingBot.Core.Entities;
+using TradingBot.Core.Enums;
+using TradingBot.Core.Interfaces.Services;
+
+namespace TradingBot.Engine.Risk;
+
+public class RiskManagerService : IRiskManagerService
+{
+    public Task<(bool IsAllowed, string Reason)> ValidateOrderRiskAsync(
+        Order order,
+        BotConfiguration config,
+        List<Position> openPositions,
+        decimal todayPnL)
+    {
+        if (!config.IsBotActive)
+        {
+            return Task.FromResult((false, "Bot is currently stopped/inactive in settings."));
+        }
+
+        // Daily Max Loss Limit Circuit Breaker
+        if (todayPnL <= -config.MaxDailyLossLimit)
+        {
+            return Task.FromResult((false, $"Daily Max Loss Circuit Breaker Triggered: Today's loss of ₹{Math.Abs(todayPnL):F2} exceeded limit of ₹{config.MaxDailyLossLimit:F2}."));
+        }
+
+        // Max Open Positions Guard
+        if (openPositions.Count >= config.MaxOpenPositions)
+        {
+            return Task.FromResult((false, $"Max open positions limit ({config.MaxOpenPositions}) reached."));
+        }
+
+        // Prevent Duplicate Order for Same Symbol
+        if (openPositions.Any(p => p.Symbol.Equals(order.Symbol, StringComparison.OrdinalIgnoreCase)))
+        {
+            return Task.FromResult((false, $"Active position already exists for symbol {order.Symbol}."));
+        }
+
+        return Task.FromResult((true, "Risk checks passed successfully."));
+    }
+
+    public (decimal StopLoss, decimal Target) CalculateLevels(
+        decimal entryPrice,
+        OrderSide side,
+        double slPercent,
+        double targetPercent)
+    {
+        decimal slFraction = (decimal)(slPercent / 100.0);
+        decimal targetFraction = (decimal)(targetPercent / 100.0);
+
+        if (side == OrderSide.Buy)
+        {
+            decimal stopLoss = Math.Round(entryPrice * (1.0m - slFraction), 2);
+            decimal target = Math.Round(entryPrice * (1.0m + targetFraction), 2);
+            return (stopLoss, target);
+        }
+        else
+        {
+            decimal stopLoss = Math.Round(entryPrice * (1.0m + slFraction), 2);
+            decimal target = Math.Round(entryPrice * (1.0m - targetFraction), 2);
+            return (stopLoss, target);
+        }
+    }
+
+    public int CalculatePositionSize(decimal availableCapital, decimal maxCapitalPerTrade, decimal price)
+    {
+        if (price <= 0) return 0;
+        decimal capitalToUse = Math.Min(availableCapital, maxCapitalPerTrade);
+        int qty = (int)(capitalToUse / price);
+        return Math.Max(1, qty);
+    }
+}

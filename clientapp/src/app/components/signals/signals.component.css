@@ -1,0 +1,137 @@
+.signals-card {
+  display: flex;
+  flex-direction: column;
+  background: #0f172a;
+  border-radius: 8px;
+  border: 1px solid #1e293b;
+  overflow: hidden;
+  height: 100%;
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 14px;
+  background: #131c31;
+  border-bottom: 1px solid #1e293b;
+}
+
+.card-title {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #94a3b8;
+  letter-spacing: 0.5px;
+}
+
+.count-tag {
+  background: #1e293b;
+  color: #38bdf8;
+  font-size: 0.7rem;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.signals-feed {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.empty-state {
+  color: #64748b;
+  font-size: 0.8rem;
+  text-align: center;
+  padding: 30px 10px;
+}
+
+.signal-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #131c31;
+  border-radius: 6px;
+  padding: 8px 12px;
+  border: 1px solid #1e293b;
+}
+
+.signal-side-badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 4px;
+}
+
+.signal-side-badge.buy {
+  background: rgba(16, 185, 129, 0.2);
+  color: #10b981;
+  border: 1px solid #10b981;
+}
+
+.signal-side-badge.sell {
+  background: rgba(239, 68, 68, 0.2);
+  color: #ef4444;
+  border: 1px solid #ef4444;
+}
+
+.signal-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sig-row1 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sig-symbol {
+  font-weight: 700;
+  color: #f1f5f9;
+  font-size: 0.85rem;
+}
+
+.sig-price {
+  font-size: 0.85rem;
+  color: #38bdf8;
+}
+
+.sig-strat {
+  font-size: 0.75rem;
+  color: #a855f7;
+  background: rgba(168, 85, 247, 0.1);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.sig-time {
+  font-size: 0.7rem;
+  color: #64748b;
+  margin-left: auto;
+}
+
+.sig-reason {
+  margin: 0;
+  font-size: 0.75rem;
+  color: #94a3b8;
+}
+
+.tag {
+  font-size: 0.65rem;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #334155;
+  color: #94a3b8;
+}
+
+.tag.executed {
+  background: rgba(16, 185, 129, 0.2);
+  color: #10b981;
+}
+
+.mono { font-family: 'JetBrains Mono', 'Fira Code', monospace; }

@@ -1,0 +1,55 @@
+<div class="modal-backdrop" (click)="onClose()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>Bot Configuration & Risk Guardrails</h3>
+      <button class="close-btn" (click)="onClose()">✕</button>
+    </div>
+
+    <div class="modal-body">
+      <div class="section-title">RISK MANAGEMENT</div>
+      <div class="field-row">
+        <label>Daily Max Loss Limit (₹):</label>
+        <input type="number" [(ngModel)]="config.maxDailyLossLimit" />
+      </div>
+      <div class="field-row">
+        <label>Max Capital Per Trade (₹):</label>
+        <input type="number" [(ngModel)]="config.maxCapitalPerTrade" />
+      </div>
+      <div class="field-row">
+        <label>Max Open Positions:</label>
+        <input type="number" [(ngModel)]="config.maxOpenPositions" />
+      </div>
+      <div class="field-row">
+        <label>Default Stop-Loss (%):</label>
+        <input type="number" step="0.1" [(ngModel)]="config.defaultStopLossPercent" />
+      </div>
+      <div class="field-row">
+        <label>Default Target Profit (%):</label>
+        <input type="number" step="0.1" [(ngModel)]="config.defaultTargetPercent" />
+      </div>
+
+      <div class="section-title">ANGEL ONE SMARTAPI CREDENTIALS</div>
+      <div class="field-row">
+        <label>API Key:</label>
+        <input type="password" [(ngModel)]="config.angelOneApiKey" placeholder="Angel One API Key" />
+      </div>
+      <div class="field-row">
+        <label>Client Code:</label>
+        <input type="text" [(ngModel)]="config.angelOneClientCode" placeholder="Client Code (e.g. S123456)" />
+      </div>
+      <div class="field-row">
+        <label>PIN / Password:</label>
+        <input type="password" [(ngModel)]="config.angelOnePin" placeholder="Trading PIN" />
+      </div>
+      <div class="field-row">
+        <label>TOTP Secret Key:</label>
+        <input type="password" [(ngModel)]="config.angelOneTotpSecret" placeholder="QR Code Secret Key for automated TOTP" />
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-cancel" (click)="onClose()">Cancel</button>
+      <button class="btn-save" (click)="onSave()">Save Changes</button>
+    </div>
+  </div>
+</div>

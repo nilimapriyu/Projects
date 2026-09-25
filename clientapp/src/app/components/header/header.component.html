@@ -1,0 +1,47 @@
+<header class="cockpit-header">
+  <div class="brand">
+    <div class="pulse-indicator" [class.connected]="isConnected"></div>
+    <span class="brand-title">TradePulse <span class="brand-ai">AI</span></span>
+    <span class="market-tag">NSE / BSE</span>
+  </div>
+
+  <div class="metrics-bar">
+    <div class="metric-item">
+      <span class="m-label">BALANCE</span>
+      <span class="m-val mono">₹{{ status?.totalBalance | number:'1.2-2' }}</span>
+    </div>
+    <div class="metric-item">
+      <span class="m-label">DAY P&L</span>
+      <span class="m-val mono" [class.green]="(status?.dayPnL ?? 0) >= 0" [class.red]="(status?.dayPnL ?? 0) < 0">
+        {{ (status?.dayPnL ?? 0) >= 0 ? '+' : '' }}₹{{ status?.dayPnL | number:'1.2-2' }}
+      </span>
+    </div>
+    <div class="metric-item">
+      <span class="m-label">POSITIONS</span>
+      <span class="m-val mono">{{ status?.activePositionsCount ?? 0 }}</span>
+    </div>
+    <div class="metric-item">
+      <span class="m-label">WIN RATE</span>
+      <span class="m-val mono">{{ status?.winRate ?? 0 }}%</span>
+    </div>
+  </div>
+
+  <div class="controls-bar">
+    <div class="mode-pill">
+      <button [class.active]="status?.mode === TradingMode.Paper" (click)="onToggleMode(TradingMode.Paper)">PAPER</button>
+      <button [class.active]="status?.mode === TradingMode.AngelOne" (click)="onToggleMode(TradingMode.AngelOne)">ANGEL ONE LIVE</button>
+    </div>
+
+    <button class="btn-toggle" [class.running]="status?.isActive" (click)="onToggleBot()">
+      {{ status?.isActive ? '⏹ PAUSE BOT' : '▶ START BOT' }}
+    </button>
+
+    <button class="btn-panic" (click)="onSquareOffAll()">
+      ⚠ SQUARE OFF ALL
+    </button>
+
+    <button class="btn-settings" (click)="onOpenSettings()">
+      ⚙ SETTINGS
+    </button>
+  </div>
+</header>

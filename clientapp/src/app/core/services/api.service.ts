@@ -1,0 +1,57 @@
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { BotConfig, BotStatus, Order, Position, TradingSignal, WatchlistItem } from '../models/trading.models';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class ApiService {
+  private readonly baseUrl = 'http://localhost:5000/api';
+
+  constructor(private http: HttpClient) {}
+
+  getBotStatus(): Observable<BotStatus> {
+    return this.http.get<BotStatus>(`${this.baseUrl}/bot/status`);
+  }
+
+  getBotConfig(): Observable<BotConfig> {
+    return this.http.get<BotConfig>(`${this.baseUrl}/bot/config`);
+  }
+
+  updateBotConfig(config: Partial<BotConfig>): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(`${this.baseUrl}/bot/config`, config);
+  }
+
+  squareOffAll(reason: string = 'User Manual Panic Button'): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(`${this.baseUrl}/bot/square-off-all?reason=${encodeURIComponent(reason)}`, {});
+  }
+
+  getWatchlist(): Observable<WatchlistItem[]> {
+    return this.http.get<WatchlistItem[]>(`${this.baseUrl}/watchlist`);
+  }
+
+  addWatchlistStock(stock: Partial<WatchlistItem>): Observable<WatchlistItem> {
+    return this.http.post<WatchlistItem>(`${this.baseUrl}/watchlist`, stock);
+  }
+
+  getSignals(limit: number = 50): Observable<TradingSignal[]> {
+    return this.http.get<TradingSignal[]>(`${this.baseUrl}/signals?limit=${limit}`);
+  }
+
+  getOrders(limit: number = 50): Observable<Order[]> {
+    return this.http.get<Order[]>(`${this.baseUrl}/orders?limit=${limit}`);
+  }
+
+  placeOrder(order: any): Observable<Order> {
+    return this.http.post<Order>(`${this.baseUrl}/orders`, order);
+  }
+
+  getPositions(): Observable<Position[]> {
+    return this.http.get<Position[]>(`${this.baseUrl}/positions`);
+  }
+
+  closePosition(id: number): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(`${this.baseUrl}/positions/${id}/close`, {});
+  }
+}

@@ -1,0 +1,33 @@
+<div class="watchlist-card">
+  <div class="card-header">
+    <span class="card-title">WATCHLIST</span>
+    <button class="btn-add-mini" (click)="isAddOpen = !isAddOpen">{{ isAddOpen ? '✕' : '+' }}</button>
+  </div>
+
+  <div *ngIf="isAddOpen" class="add-form">
+    <input type="text" [(ngModel)]="newSymbol" placeholder="TICKER (e.g. SBIN)" />
+    <input type="text" [(ngModel)]="newToken" placeholder="TOKEN (e.g. 3045)" />
+    <button (click)="onAddStock()">Add</button>
+  </div>
+
+  <div class="stock-list">
+    <div *ngFor="let item of watchlist" 
+         class="stock-item" 
+         [class.selected]="item.symbol === selectedSymbol"
+         (click)="onSelect(item.symbol)">
+      <div class="stock-meta">
+        <span class="stock-sym">{{ item.symbol }}</span>
+        <span class="stock-ex">{{ item.exchange }}</span>
+      </div>
+
+      <div class="stock-price-block">
+        <span class="stock-ltp mono">₹{{ quotes.get(item.symbol)?.lastPrice | number:'1.2-2' }}</span>
+        <span class="stock-pct mono" 
+              [class.green]="(quotes.get(item.symbol)?.change ?? 0) >= 0"
+              [class.red]="(quotes.get(item.symbol)?.change ?? 0) < 0">
+          {{ (quotes.get(item.symbol)?.change ?? 0) >= 0 ? '+' : '' }}{{ quotes.get(item.symbol)?.changePercent }}%
+        </span>
+      </div>
+    </div>
+  </div>
+</div>

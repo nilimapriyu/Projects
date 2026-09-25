@@ -1,0 +1,125 @@
+.watchlist-card {
+  display: flex;
+  flex-direction: column;
+  background: #0f172a;
+  border-radius: 8px;
+  border: 1px solid #1e293b;
+  overflow: hidden;
+  height: 100%;
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 14px;
+  background: #131c31;
+  border-bottom: 1px solid #1e293b;
+}
+
+.card-title {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #94a3b8;
+  letter-spacing: 0.5px;
+}
+
+.btn-add-mini {
+  background: #1e293b;
+  color: #38bdf8;
+  border: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.add-form {
+  display: flex;
+  gap: 6px;
+  padding: 8px 12px;
+  background: #172033;
+  border-bottom: 1px solid #1e293b;
+}
+
+.add-form input {
+  flex: 1;
+  background: #0f172a;
+  border: 1px solid #334155;
+  color: #f1f5f9;
+  padding: 4px 6px;
+  font-size: 0.75rem;
+  border-radius: 4px;
+}
+
+.add-form button {
+  background: #38bdf8;
+  color: #0f172a;
+  border: none;
+  padding: 4px 10px;
+  font-weight: 600;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.75rem;
+}
+
+.stock-list {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.stock-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 14px;
+  border-bottom: 1px solid #172033;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.stock-item:hover {
+  background: #131c31;
+}
+
+.stock-item.selected {
+  background: #172554;
+  border-left: 3px solid #38bdf8;
+}
+
+.stock-meta {
+  display: flex;
+  flex-direction: column;
+}
+
+.stock-sym {
+  font-weight: 600;
+  color: #f1f5f9;
+  font-size: 0.9rem;
+}
+
+.stock-ex {
+  font-size: 0.65rem;
+  color: #64748b;
+}
+
+.stock-price-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.stock-ltp {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #f8fafc;
+}
+
+.stock-pct {
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.green { color: #10b981 !important; }
+.red { color: #ef4444 !important; }
+.mono { font-family: 'JetBrains Mono', 'Fira Code', monospace; }

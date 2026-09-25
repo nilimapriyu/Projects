@@ -1,0 +1,82 @@
+.chart-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: #090d16;
+  border-radius: 8px;
+  border: 1px solid #1e293b;
+  overflow: hidden;
+}
+
+.chart-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 16px;
+  background: #0d1322;
+  border-bottom: 1px solid #1e293b;
+}
+
+.symbol-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sym-name {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.sym-exchange {
+  background: #1e293b;
+  color: #64748b;
+  font-size: 0.7rem;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.sym-price {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #f1f5f9;
+}
+
+.sym-change {
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.interval-selector {
+  display: flex;
+  background: #1e293b;
+  border-radius: 6px;
+  padding: 2px;
+}
+
+.interval-selector button {
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  padding: 4px 8px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.interval-selector button.active {
+  background: #38bdf8;
+  color: #0f172a;
+}
+
+.chart-canvas-wrapper {
+  flex: 1;
+  width: 100%;
+  min-height: 380px;
+}
+
+.green { color: #10b981 !important; }
+.red { color: #ef4444 !important; }
+.mono { font-family: 'JetBrains Mono', 'Fira Code', monospace; }

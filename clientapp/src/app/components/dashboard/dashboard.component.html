@@ -1,0 +1,59 @@
+<div class="cockpit-container">
+  <app-header 
+    [status]="status"
+    [isConnected]="isConnected"
+    (toggleBot)="onToggleBot()"
+    (toggleMode)="onToggleMode($event)"
+    (squareOffAll)="onSquareOffAll()"
+    (openSettings)="isSettingsOpen = true">
+  </app-header>
+
+  <main class="cockpit-grid">
+    <!-- Left Column: Watchlist -->
+    <aside class="grid-col watchlist-col">
+      <app-watchlist 
+        [watchlist]="watchlist"
+        [quotes]="quotes"
+        [selectedSymbol]="selectedSymbol"
+        (selectSymbol)="onSelectSymbol($event)"
+        (addStock)="onAddStock($event)">
+      </app-watchlist>
+    </aside>
+
+    <!-- Center Column: Candlestick Chart & Bottom Tabs -->
+    <section class="grid-col main-col">
+      <div class="chart-section">
+        <app-chart 
+          [symbol]="selectedSymbol"
+          [quote]="quotes.get(selectedSymbol)"
+          [candles]="chartCandles">
+        </app-chart>
+      </div>
+
+      <div class="bottom-split-section">
+        <div class="bottom-pane">
+          <app-positions 
+            [positions]="positions"
+            (closePosition)="onClosePosition($event)">
+          </app-positions>
+        </div>
+        <div class="bottom-pane">
+          <app-orders [orders]="orders"></app-orders>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: AI Signals Stream -->
+    <aside class="grid-col signals-col">
+      <app-signals [signals]="signals"></app-signals>
+    </aside>
+  </main>
+
+  <!-- Risk & Credentials Settings Modal -->
+  <app-settings-modal 
+    *ngIf="isSettingsOpen"
+    [config]="config"
+    (close)="isSettingsOpen = false"
+    (save)="onSaveConfig($event)">
+  </app-settings-modal>
+</div>
