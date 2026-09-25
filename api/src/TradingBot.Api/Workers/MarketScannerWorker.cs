@@ -62,7 +62,21 @@ public class MarketScannerWorker : BackgroundService
                 var uow = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
                 var engine = scope.ServiceProvider.GetRequiredService<ITradingEngineService>();
 
-                var watchlist = await uow.Watchlist.GetActiveWatchlistAsync(stoppingToken);
+                IReadOnlyList<WatchlistItem> watchlist;
+                try
+                {
+                    watchlist = await uow.Watchlist.GetActiveWatchlistAsync(stoppingToken);
+                    if (watchlist.Count == 0)
+                    {
+                        watchlist = GetFallbackWatchlist();
+                    }
+                }
+                catch (Exception dbEx)
+                {
+                    _logger.LogWarning("Database query failed ({Message}). Using in-memory fallback watchlist for market scan.", dbEx.Message);
+                    watchlist = GetFallbackWatchlist();
+                }
+
                 foreach (var item in watchlist)
                 {
                     decimal basePrice = item.Symbol switch
@@ -106,8 +120,16 @@ public class MarketScannerWorker : BackgroundService
                         Close = quote.LastPrice,
                         Volume = quote.Volume
                     };
-                    await uow.Candles.AddAsync(candle, stoppingToken);
-                    await uow.SaveChangesAsync(stoppingToken);
+
+                    try
+                    {
+                        await uow.Candles.AddAsync(candle, stoppingToken);
+                        await uow.SaveChangesAsync(stoppingToken);
+                    }
+                    catch (Exception dbEx)
+                    {
+                        _logger.LogDebug("Candle tick persistence delayed: {Message}", dbEx.Message);
+                    }
 
                     // Broadcast Candle to TradingView chart
                     await _hubContext.Clients.All.ReceiveCandle(new CandleDto
@@ -125,8 +147,15 @@ public class MarketScannerWorker : BackgroundService
                 }
 
                 // Broadcast Bot Status
-                var status = await engine.GetBotStatusAsync();
-                await _hubContext.Clients.All.ReceiveBotStatus(status);
+                try
+                {
+                    var status = await engine.GetBotStatusAsync();
+                    await _hubContext.Clients.All.ReceiveBotStatus(status);
+                }
+                catch (Exception dbEx)
+                {
+                    _logger.LogDebug("Status broadcast skipped: {Message}", dbEx.Message);
+                }
 
                 await Task.Delay(2000, stoppingToken);
             }
@@ -137,4 +166,12 @@ public class MarketScannerWorker : BackgroundService
             }
         }
     }
+
+    private static List<WatchlistItem> GetFallbackWatchlist() =>
+    [
+        new() { Id = 1, Symbol = "RELIANCE", Exchange = "NSE", InstrumentToken = "2885", IsActive = true },
+        new() { Id = 2, Symbol = "TCS", Exchange = "NSE", InstrumentToken = "11536", IsActive = true },
+        new() { Id = 3, Symbol = "INFY", Exchange = "NSE", InstrumentToken = "1594", IsActive = true },
+        new() { Id = 4, Symbol = "HDFCBANK", Exchange = "NSE", InstrumentToken = "1333", IsActive = true }
+    ];
 }

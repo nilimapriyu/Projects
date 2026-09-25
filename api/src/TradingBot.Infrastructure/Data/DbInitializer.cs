@@ -1,3 +1,4 @@
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using TradingBot.Core.Entities;
@@ -8,13 +9,12 @@ namespace TradingBot.Infrastructure.Data;
 public static class DbInitializer
 {
     /// <summary>
-    /// Automatically applies EF Core migrations if defined, or creates the database schema via EnsureCreated if no migrations exist.
-    /// Also verifies and seeds baseline configuration and watchlist items.
-    /// Includes retry logic for SQL Server startup delays.
+    /// Ensures that the database exists on the SQL Server instance (creating it via master if not present),
+    /// applies EF Core migrations (or schema via EnsureCreated), and seeds default data.
     /// </summary>
     public static async Task InitializeAsync(TradingDbContext context, ILogger logger)
     {
-        const int maxRetries = 3;
+        const int maxRetries = 4;
         int delaySeconds = 2;
 
         for (int attempt = 1; attempt <= maxRetries; attempt++)
@@ -23,52 +23,50 @@ public static class DbInitializer
             {
                 logger.LogInformation("Verifying database state (Attempt {Attempt}/{MaxRetries})...", attempt, maxRetries);
 
-                // Check if any EF Core migrations exist in the compiled assembly
+                var connectionString = context.Database.GetConnectionString();
+                if (string.IsNullOrWhiteSpace(connectionString))
+                {
+                    logger.LogWarning("No connection string configured for TradingDbContext.");
+                    return;
+                }
+
+                // Step 1: Connect to 'master' to ensure target database physically exists on SQL Server
+                await EnsureDatabaseExistsOnServerAsync(connectionString, logger);
+
+                // Step 2: Check if any EF Core migrations exist in the compiled assembly
                 var allMigrations = context.Database.GetMigrations().ToList();
 
                 if (allMigrations.Any())
                 {
-                    logger.LogInformation("EF Core migrations detected ({Count} defined). Checking pending migrations...", allMigrations.Count);
+                    logger.LogInformation("EF Core migrations detected ({Count} defined). Applying pending migrations...", allMigrations.Count);
 
-                    var pendingMigrations = (await context.Database.GetPendingMigrationsAsync()).ToList();
-                    if (pendingMigrations.Any())
+                    try
                     {
-                        logger.LogInformation("Applying {Count} pending migration(s): {Migrations}",
-                            pendingMigrations.Count, string.Join(", ", pendingMigrations));
-
-                        try
-                        {
-                            await context.Database.MigrateAsync();
-                            logger.LogInformation("Successfully applied pending EF Core migrations.");
-                        }
-                        catch (Exception ex) when (ex.Message.Contains("already an object named", StringComparison.OrdinalIgnoreCase)
-                                                || ex.Message.Contains("already exists", StringComparison.OrdinalIgnoreCase))
-                        {
-                            // Handles existing tables created via EnsureCreated before migrations were added
-                            logger.LogWarning("Tables already exist in database without migration history. Continuing with existing schema.");
-                        }
+                        await context.Database.MigrateAsync();
+                        logger.LogInformation("Successfully applied EF Core migrations to database.");
                     }
-                    else
+                    catch (Exception ex) when (ex.Message.Contains("already an object named", StringComparison.OrdinalIgnoreCase)
+                                            || ex.Message.Contains("already exists", StringComparison.OrdinalIgnoreCase))
                     {
-                        logger.LogInformation("Database is up to date. All migrations have already been applied.");
+                        logger.LogWarning("Tables already exist in database without migration history. Continuing with existing schema.");
                     }
                 }
                 else
                 {
-                    // No EF Core migrations exist: automatic fallback for new or initial database
-                    logger.LogInformation("No EF Core migrations found in assembly. Automatically creating/verifying database schema via EnsureCreated...");
+                    // No EF Core migrations exist: fallback to EnsureCreated
+                    logger.LogInformation("No EF Core migrations found in assembly. Applying EnsureCreated...");
                     bool created = await context.Database.EnsureCreatedAsync();
                     if (created)
                     {
-                        logger.LogInformation("New database and tables created successfully via EnsureCreated.");
+                        logger.LogInformation("Database tables created successfully via EnsureCreated.");
                     }
                     else
                     {
-                        logger.LogInformation("Database already exists. Verified schema readiness.");
+                        logger.LogInformation("Database tables already exist. Verified schema readiness.");
                     }
                 }
 
-                // Verify baseline seed data exists
+                // Step 3: Verify baseline seed data exists
                 await SeedInitialDataAsync(context, logger);
                 return; // Successfully completed
             }
@@ -77,7 +75,7 @@ public static class DbInitializer
                 logger.LogWarning(ex, "Database initialization attempt {Attempt}/{MaxRetries} failed: {ErrorMessage}", attempt, maxRetries, ex.Message);
                 if (attempt == maxRetries)
                 {
-                    logger.LogError(ex, "Database initialization could not complete after {MaxRetries} attempts. Application will continue in Paper/Mock mode.", maxRetries);
+                    logger.LogError(ex, "Database initialization could not complete after {MaxRetries} attempts. Application will continue with in-memory fallback mode.", maxRetries);
                 }
                 else
                 {
@@ -85,6 +83,49 @@ public static class DbInitializer
                     delaySeconds *= 2;
                 }
             }
+        }
+    }
+
+    /// <summary>
+    /// Connects to the 'master' database on SQL Server to verify or create the target database if it does not yet exist.
+    /// This prevents Microsoft.Data.SqlClient.SqlException Error 4060 ('Cannot open database requested by login').
+    /// </summary>
+    private static async Task EnsureDatabaseExistsOnServerAsync(string connectionString, ILogger logger)
+    {
+        try
+        {
+            var builder = new SqlConnectionStringBuilder(connectionString);
+            var targetDatabase = builder.InitialCatalog;
+
+            if (string.IsNullOrWhiteSpace(targetDatabase) || string.Equals(targetDatabase, "master", StringComparison.OrdinalIgnoreCase))
+            {
+                return;
+            }
+
+            // Temporarily point connection to 'master' to execute database check/creation
+            builder.InitialCatalog = "master";
+            builder.ConnectTimeout = 15;
+
+            await using var masterConnection = new SqlConnection(builder.ConnectionString);
+            await masterConnection.OpenAsync();
+
+            var safeDbName = targetDatabase.Replace("]", "]]").Replace("'", "''");
+            var sql = $@"
+                IF DB_ID('{safeDbName}') IS NULL
+                BEGIN
+                    CREATE DATABASE [{safeDbName}];
+                END";
+
+            await using var command = masterConnection.CreateCommand();
+            command.CommandText = sql;
+            await command.ExecuteNonQueryAsync();
+
+            logger.LogInformation("Verified database '{Database}' exists on SQL Server.", targetDatabase);
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning("Could not verify/create database via master: {Message}. Proceeding to EF Core connection.", ex.Message);
+            // If user doesn't have master access, let EF Core attempt direct connection
         }
     }
 
