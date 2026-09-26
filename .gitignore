@@ -100,6 +100,8 @@ coverage/
 .Spotlight-V100
 .Trashes
 Icon?
+Library/
+.local/
 
 # Windows
 Thumbs.db
