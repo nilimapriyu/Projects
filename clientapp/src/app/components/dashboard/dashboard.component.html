@@ -108,6 +108,15 @@
         <span *ngIf="isRunningBacktest">⏳ Simulating Strategy...</span>
       </button>
 
+      <!-- Excel Export Buttons -->
+      <button class="btn-export-excel" [disabled]="!chartCandles.length" (click)="exportHistoricalCandlesToExcel()" title="Export Historical OHLCV Candles to Excel CSV">
+        📊 Export Candles (Excel)
+      </button>
+
+      <button *ngIf="isBacktestMode && backtestResult && backtestResult.trades.length" class="btn-export-excel trades-btn" (click)="exportBacktestTradesToExcel()" title="Export Simulated Trades and Performance to Excel CSV">
+        📥 Export Trades (Excel)
+      </button>
+
       <button *ngIf="isBacktestMode" class="btn-reset-live" (click)="resetToLiveMarketFeed()">
         ↺ Reset to Realtime Live Feed
       </button>
@@ -195,6 +204,9 @@
         <div *ngIf="isBacktestMode && backtestResult && backtestResult.trades.length > 0" class="backtest-trades-section">
           <div class="section-title-bar">
             <span>HISTORICAL TRADE REPLAY LOG ({{ backtestResult.trades.length }} Simulated Executions)</span>
+            <button class="btn-export-mini" (click)="exportBacktestTradesToExcel()" title="Export this trade log to Excel">
+              📥 Export Trades (Excel)
+            </button>
           </div>
           <div class="trades-table-wrapper">
             <table class="trades-table">

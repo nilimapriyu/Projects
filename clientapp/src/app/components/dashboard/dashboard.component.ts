@@ -369,6 +369,110 @@ export class DashboardComponent implements OnInit, OnDestroy {
     });
   }
 
+  public exportHistoricalCandlesToExcel(): void {
+    if (!this.chartCandles || this.chartCandles.length === 0) {
+      alert('No historical candle data available to export.');
+      return;
+    }
+
+    const headers = ['Symbol', 'Interval', 'Date & Time (UTC)', 'Date & Time (IST)', 'Open (INR)', 'High (INR)', 'Low (INR)', 'Close (INR)', 'Volume'];
+    const rows = this.chartCandles.map(c => {
+      const dateUtc = c.timestamp ? new Date(c.timestamp) : (typeof c.time === 'number' ? new Date(c.time * 1000) : new Date());
+      const istString = dateUtc.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
+      const utcString = dateUtc.toISOString();
+      return [
+        `"${this.selectedSymbol}"`,
+        `"${this.testInterval}"`,
+        `"${utcString}"`,
+        `"${istString}"`,
+        c.open,
+        c.high,
+        c.low,
+        c.close,
+        c.volume
+      ].join(',');
+    });
+
+    const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\r\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', `${this.selectedSymbol}_Historical_Candles_${this.testInterval}_${this.testStartDate || 'recent'}_to_${this.testEndDate || 'now'}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  }
+
+  public exportBacktestTradesToExcel(): void {
+    if (!this.backtestResult || !this.backtestResult.trades || this.backtestResult.trades.length === 0) {
+      alert('No backtest trade records available to export.');
+      return;
+    }
+
+    const headers = [
+      'Trade #',
+      'Symbol',
+      'Strategy',
+      'Side',
+      'Entry Time (UTC)',
+      'Exit Time (UTC)',
+      'Entry Price (INR)',
+      'Exit Price (INR)',
+      'Quantity',
+      'Gross P&L (INR)',
+      'P&L (%)',
+      'Exit Reason'
+    ];
+
+    const rows = this.backtestResult.trades.map((t, idx) => {
+      return [
+        idx + 1,
+        `"${this.selectedSymbol}"`,
+        `"${t.strategy.replace(/"/g, '""')}"`,
+        `"${t.side}"`,
+        `"${new Date(t.entryTime).toISOString()}"`,
+        `"${new Date(t.exitTime).toISOString()}"`,
+        t.entryPrice,
+        t.exitPrice,
+        t.quantity,
+        t.profitLoss,
+        t.profitLossPercent,
+        `"${(t.exitReason || '').replace(/"/g, '""')}"`
+      ].join(',');
+    });
+
+    const summaryRows = [
+      '',
+      '--- PERFORMANCE SUMMARY ---',
+      `"Symbol","${this.selectedSymbol}"`,
+      `"Interval","${this.testInterval}"`,
+      `"Start Date","${this.testStartDate}"`,
+      `"End Date","${this.testEndDate}"`,
+      `"Initial Capital (INR)",${this.backtestResult.initialCapital}`,
+      `"Final Capital (INR)",${this.backtestResult.finalCapital}`,
+      `"Net Profit/Loss (INR)",${this.backtestResult.netProfitLoss}`,
+      `"Return (%)",${this.backtestResult.netProfitLossPercent}%`,
+      `"Win Rate (%)",${this.backtestResult.winRate}%`,
+      `"Total Trades",${this.backtestResult.totalTrades}`,
+      `"Winning Trades",${this.backtestResult.winningTrades}`,
+      `"Losing Trades",${this.backtestResult.losingTrades}`,
+      `"Max Drawdown (%)",${this.backtestResult.maxDrawdownPercent}%`
+    ];
+
+    const csvContent = '\uFEFF' + [headers.join(','), ...rows, ...summaryRows].join('\r\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', `${this.selectedSymbol}_Backtest_Trades_Report_${this.testStartDate}_to_${this.testEndDate}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  }
+
   ngOnDestroy(): void {
     this.subs.unsubscribe();
     this.signalR.stopConnection();
