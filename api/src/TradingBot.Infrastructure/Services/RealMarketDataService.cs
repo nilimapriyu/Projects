@@ -768,21 +768,33 @@ public class RealMarketDataService : IMarketDataService
                     decimal dd = peakCapital > 0 ? (peakCapital - capital) / peakCapital * 100m : 0m;
                     if (dd > maxDrawdown) maxDrawdown = dd;
 
-                    string reason = takeProfit ? "Target Profit (+2.5%)" :
-                                   stopLoss ? "Stop Loss (-1.2%)" :
-                                   bearCross ? "EMA 9/21 Trend Reversal" : "End of Backtest Period";
+                    string reason = takeProfit ? "Target Profit (+2.5%): Optimal sell time to lock in gains." :
+                                   stopLoss ? "Stop Loss (-1.2%): Optimal risk cut-off time to protect capital." :
+                                   bearCross ? "EMA 9/21 Trend Reversal: Bearish crossover, optimal time to square off." : "End of Selected Backtest Period";
+
+                    int durationMins = Math.Max(1, (int)(currentCandle.Timestamp - entryTime).TotalMinutes);
+                    string suitableBuyTime = $"{entryTime:HH:mm} ({GetSessionLabel(entryTime)})";
+                    string suitableSellTime = $"{currentCandle.Timestamp:HH:mm} ({(takeProfit ? "Target Profit Point" : stopLoss ? "Risk Cutoff Point" : "Session Exit")})";
 
                     trades.Add(new BacktestTradeDto
                     {
                         EntryTime = entryTime,
                         ExitTime = currentCandle.Timestamp,
+                        SuitableBuyTime = suitableBuyTime,
+                        SuitableSellTime = suitableSellTime,
+                        DurationMinutes = durationMins,
+                        DurationFormatted = FormatDuration(durationMins),
                         Side = "BUY",
+                        Action = "BUY_STOCK",
+                        InstrumentType = "EQUITY",
+                        ContractOrSymbol = cleanSymbol,
                         EntryPrice = entryPrice,
                         ExitPrice = exitPrice,
                         Quantity = positionQty,
                         ProfitLoss = Math.Round(tradePnl, 2),
                         ProfitLossPercent = Math.Round((double)pnlPercent, 2),
                         Strategy = "EMA 9/21 Dynamic Trend Flow",
+                        BuyTriggerRationale = "EMA 9 crossed above EMA 21 (Bullish Trend). High probability momentum buy time.",
                         ExitReason = reason
                     });
 
@@ -796,6 +808,7 @@ public class RealMarketDataService : IMarketDataService
         double winRate = trades.Count > 0 ? Math.Round((double)winningTrades / trades.Count * 100.0, 1) : 0.0;
         decimal netPnl = capital - initialCapital;
         double netPnlPercent = initialCapital > 0 ? (double)Math.Round((netPnl / initialCapital) * 100m, 2) : 0.0;
+        var timingAnalytics = ComputeTimingAnalytics(trades, false, cleanSymbol);
 
         return new BacktestResultDto
         {
@@ -814,7 +827,8 @@ public class RealMarketDataService : IMarketDataService
             NetProfitLossPercent = netPnlPercent,
             MaxDrawdownPercent = Math.Round((double)maxDrawdown, 2),
             Candles = candles,
-            Trades = trades
+            Trades = trades,
+            TimingAnalytics = timingAnalytics
         };
     }
 
@@ -833,6 +847,110 @@ public class RealMarketDataService : IMarketDataService
         }
 
         return ema;
+    }
+
+    private static string FormatDuration(int minutes)
+    {
+        if (minutes < 60) return $"{minutes}m";
+        int hrs = minutes / 60;
+        int mins = minutes % 60;
+        return mins > 0 ? $"{hrs}h {mins}m" : $"{hrs}h";
+    }
+
+    private static string GetSessionLabel(DateTime time)
+    {
+        int hour = time.Hour;
+        if (hour >= 9 && hour < 11) return "Morning Opening Momentum";
+        if (hour >= 11 && hour < 13) return "Mid-day Consolidation";
+        if (hour >= 13 && hour <= 15) return "Afternoon Trend Wave";
+        return "Market Session";
+    }
+
+    private static OptimalTimingAnalyticsDto ComputeTimingAnalytics(List<BacktestTradeDto> trades, bool isFno, string symbol)
+    {
+        var analytics = new OptimalTimingAnalyticsDto();
+        if (trades == null || trades.Count == 0)
+        {
+            analytics.BestBuyTimeWindow = "09:30 AM - 10:30 AM (Morning Momentum)";
+            analytics.BestSellTimeGuidance = isFno 
+                ? "Exit at +35% target or square off by 02:45 PM before theta decay"
+                : "Exit at +2.5% target or on EMA trend reversal";
+            analytics.RecommendedActionStance = isFno ? "Wait for Trend Confirmation (CE/PE)" : "BUY on Morning Breakout";
+            analytics.StrategyAdvice = "Select a timeframe with sufficient volatility (e.g. 5m or 15m) to evaluate trade signals.";
+            return analytics;
+        }
+
+        var winningTrades = trades.Where(t => t.ProfitLoss > 0).ToList();
+        if (winningTrades.Count > 0)
+        {
+            double avgMins = winningTrades.Average(t => t.DurationMinutes > 0 ? t.DurationMinutes : 15);
+            analytics.AverageWinningHoldMinutes = Math.Round(avgMins, 1);
+            analytics.AverageHoldDurationFormatted = FormatDuration((int)analytics.AverageWinningHoldMinutes);
+        }
+        else
+        {
+            analytics.AverageWinningHoldMinutes = 25.0;
+            analytics.AverageHoldDurationFormatted = "25m";
+        }
+
+        var morningTrades = trades.Where(t => t.EntryTime.Hour >= 9 && t.EntryTime.Hour < 11).ToList();
+        var middayTrades = trades.Where(t => t.EntryTime.Hour >= 11 && t.EntryTime.Hour < 13).ToList();
+        var afternoonTrades = trades.Where(t => t.EntryTime.Hour >= 13 && t.EntryTime.Hour <= 16).ToList();
+
+        analytics.MorningSessionWinRate = morningTrades.Count > 0 
+            ? Math.Round((double)morningTrades.Count(t => t.ProfitLoss > 0) / morningTrades.Count * 100.0, 1) : 0.0;
+        analytics.MiddaySessionWinRate = middayTrades.Count > 0 
+            ? Math.Round((double)middayTrades.Count(t => t.ProfitLoss > 0) / middayTrades.Count * 100.0, 1) : 0.0;
+        analytics.AfternoonSessionWinRate = afternoonTrades.Count > 0 
+            ? Math.Round((double)afternoonTrades.Count(t => t.ProfitLoss > 0) / afternoonTrades.Count * 100.0, 1) : 0.0;
+
+        if (analytics.MorningSessionWinRate >= analytics.AfternoonSessionWinRate && analytics.MorningSessionWinRate > 0)
+        {
+            analytics.BestBuyTimeWindow = "09:30 AM - 10:45 AM (Opening Momentum Breakout)";
+        }
+        else if (analytics.AfternoonSessionWinRate > 0)
+        {
+            analytics.BestBuyTimeWindow = "01:15 PM - 02:30 PM (Afternoon European Session Rally)";
+        }
+        else
+        {
+            analytics.BestBuyTimeWindow = "09:45 AM - 10:30 AM (Standard Trend Setup)";
+        }
+
+        if (isFno)
+        {
+            var ceTrades = trades.Where(t => t.Side.Contains("CE") || t.Action == "BUY_CE").ToList();
+            var peTrades = trades.Where(t => t.Side.Contains("PE") || t.Action == "BUY_PE").ToList();
+
+            analytics.TotalCeTrades = ceTrades.Count;
+            analytics.TotalPeTrades = peTrades.Count;
+            analytics.CeWinRate = ceTrades.Count > 0 ? Math.Round((double)ceTrades.Count(t => t.ProfitLoss > 0) / ceTrades.Count * 100.0, 1) : 0.0;
+            analytics.PeWinRate = peTrades.Count > 0 ? Math.Round((double)peTrades.Count(t => t.ProfitLoss > 0) / peTrades.Count * 100.0, 1) : 0.0;
+
+            if (analytics.CeWinRate > analytics.PeWinRate && ceTrades.Count >= peTrades.Count)
+            {
+                analytics.RecommendedActionStance = $"BUY CALL (CE) Favored ({analytics.CeWinRate}% Win Rate)";
+            }
+            else if (analytics.PeWinRate > analytics.CeWinRate && peTrades.Count >= ceTrades.Count)
+            {
+                analytics.RecommendedActionStance = $"BUY PUT (PE) Favored ({analytics.PeWinRate}% Win Rate)";
+            }
+            else
+            {
+                analytics.RecommendedActionStance = "Bi-Directional (Trade CE on Bullish Cross, PE on Bearish Cross)";
+            }
+
+            analytics.BestSellTimeGuidance = $"Exit on +35% Option Target or trailing SL. Avg winning hold: {analytics.AverageHoldDurationFormatted}. Strict square-off before 02:45 PM avoids theta decay.";
+            analytics.StrategyAdvice = $"For {symbol}: Highest probability entries occur in {analytics.BestBuyTimeWindow}. Best selling point is locking 30-35% premium gain within {analytics.AverageHoldDurationFormatted}.";
+        }
+        else
+        {
+            analytics.RecommendedActionStance = "BUY (Long) on EMA 9/21 Bullish Crossover";
+            analytics.BestSellTimeGuidance = $"Book profit at +2.5% Target (Avg hold: {analytics.AverageHoldDurationFormatted}) or exit on Bearish EMA 9/21 cross.";
+            analytics.StrategyAdvice = $"For {symbol}: Optimal buy entry is {analytics.BestBuyTimeWindow}. Optimal sell exit is upon +2.5% gain or when EMA 9 crosses below EMA 21.";
+        }
+
+        return analytics;
     }
 
     public async Task<FnoSignalDto> GetFnoAiTradeSuggestionAsync(string underlying, decimal userMoneyLimit)
@@ -1053,21 +1171,38 @@ public class RealMarketDataService : IMarketDataService
                     decimal dd = peakCapital > 0 ? (peakCapital - capital) / peakCapital * 100m : 0m;
                     if (dd > maxDrawdown) maxDrawdown = dd;
 
-                    string reason = targetHit ? "Target Hit (+35% Premium Gain)" :
-                                   stopLossHit ? "Stop Loss Hit (-25% Premium Cut)" :
-                                   oppositeCross ? $"EMA Trend Reversal (Exit {optionType})" : "End of Testing Window";
+                    string reason = targetHit ? "Target Hit (+35% Premium Gain): Optimal sell time to lock profit before theta decay." :
+                                   stopLossHit ? "Stop Loss Hit (-25% Premium Cut): Optimal risk cut-off to preserve capital." :
+                                   oppositeCross ? $"EMA Trend Reversal: Spot reversed direction, optimal square-off for {optionType}." : "End of Selected Testing Window";
+
+                    int durationMins = Math.Max(1, (int)(candle.Timestamp - entryTime).TotalMinutes);
+                    string durationFormatted = FormatDuration(durationMins);
+                    string suitableBuyTime = $"{entryTime:HH:mm} ({GetSessionLabel(entryTime)})";
+                    string suitableSellTime = $"{candle.Timestamp:HH:mm} ({(targetHit ? "Target Premium Point" : stopLossHit ? "Risk Cutoff Point" : "Session Exit")})";
+
+                    string buyRationale = optionType == "CE"
+                        ? "Spot Bullish Breakout (EMA 9 > 21). Call delta expansion window. Prime time to BUY CE."
+                        : "Spot Bearish Breakdown (EMA 9 < 21). Put buying momentum surge. Prime time to BUY PE.";
 
                     trades.Add(new BacktestTradeDto
                     {
                         EntryTime = entryTime,
                         ExitTime = candle.Timestamp,
+                        SuitableBuyTime = suitableBuyTime,
+                        SuitableSellTime = suitableSellTime,
+                        DurationMinutes = durationMins,
+                        DurationFormatted = durationFormatted,
                         Side = $"BUY {optionType}",
+                        Action = optionType == "CE" ? "BUY_CE" : "BUY_PE",
+                        InstrumentType = "FNO_OPTION",
+                        ContractOrSymbol = contractSymbol,
                         EntryPrice = optionEntryPrice,
                         ExitPrice = exitPrice,
                         Quantity = positionQty,
                         ProfitLoss = tradePnl,
                         ProfitLossPercent = Math.Round((double)pnlPercent, 2),
                         Strategy = $"AI F&O ATM {optionType} Dynamic Flow ({contractSymbol})",
+                        BuyTriggerRationale = buyRationale,
                         ExitReason = reason
                     });
 
@@ -1081,6 +1216,7 @@ public class RealMarketDataService : IMarketDataService
         double winRate = trades.Count > 0 ? Math.Round((double)winning / trades.Count * 100.0, 1) : 0.0;
         decimal netPnl = capital - initialCapital;
         double netPnlPercent = initialCapital > 0 ? (double)Math.Round((netPnl / initialCapital) * 100m, 2) : 0.0;
+        var timingAnalytics = ComputeTimingAnalytics(trades, true, cleanUnderlying);
 
         return new BacktestResultDto
         {
@@ -1099,7 +1235,8 @@ public class RealMarketDataService : IMarketDataService
             NetProfitLossPercent = netPnlPercent,
             MaxDrawdownPercent = Math.Round((double)maxDrawdown, 2),
             Candles = spotCandles,
-            Trades = trades
+            Trades = trades,
+            TimingAnalytics = timingAnalytics
         };
     }
 }

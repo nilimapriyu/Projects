@@ -215,14 +215,38 @@ export interface BacktestRequest {
 export interface BacktestTrade {
   entryTime: string;
   exitTime: string;
+  suitableBuyTime?: string;
+  suitableSellTime?: string;
+  durationMinutes?: number;
+  durationFormatted?: string;
   side: string;
+  action?: string;
+  instrumentType?: string;
+  contractOrSymbol?: string;
   entryPrice: number;
   exitPrice: number;
   quantity: number;
   profitLoss: number;
   profitLossPercent: number;
   strategy: string;
+  buyTriggerRationale?: string;
   exitReason: string;
+}
+
+export interface OptimalTimingAnalytics {
+  bestBuyTimeWindow: string;
+  bestSellTimeGuidance: string;
+  recommendedActionStance: string;
+  averageWinningHoldMinutes: number;
+  averageHoldDurationFormatted: string;
+  morningSessionWinRate: number;
+  middaySessionWinRate: number;
+  afternoonSessionWinRate: number;
+  totalCeTrades: number;
+  totalPeTrades: number;
+  ceWinRate: number;
+  peWinRate: number;
+  strategyAdvice: string;
 }
 
 export interface BacktestResult {
@@ -242,6 +266,7 @@ export interface BacktestResult {
   maxDrawdownPercent: number;
   candles: Candle[];
   trades: BacktestTrade[];
+  timingAnalytics?: OptimalTimingAnalytics;
 }
 
 export interface FnoSignal {

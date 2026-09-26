@@ -441,40 +441,59 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
     const headers = [
       'Trade #',
-      'Symbol',
-      'Strategy',
-      'Side',
-      'Entry Time (UTC)',
-      'Exit Time (UTC)',
+      'Asset Class',
+      'Contract / Symbol',
+      'Action (CE / PE / STOCK)',
+      'Suitable Buy Time (Entry)',
+      'Buy Trigger Rationale',
+      'Suitable Sell Time (Exit)',
+      'Exit Trigger / Sell Reason',
+      'Hold Duration',
       'Entry Price (INR)',
       'Exit Price (INR)',
       'Quantity',
-      'Gross P&L (INR)',
-      'P&L (%)',
-      'Exit Reason'
+      'Net P&L (INR)',
+      'Return (%)',
+      'Strategy'
     ];
 
+    const targetName = this.testAssetType === 'FNO' ? this.fnoUnderlying : this.selectedSymbol;
+
     const rows = this.backtestResult.trades.map((t, idx) => {
+      const assetType = t.instrumentType || (this.testAssetType === 'FNO' ? 'FNO_OPTION' : 'EQUITY');
+      const actionName = t.action || t.side;
+      const contract = t.contractOrSymbol || targetName;
+      const buyTime = t.suitableBuyTime || new Date(t.entryTime).toLocaleTimeString();
+      const sellTime = t.suitableSellTime || new Date(t.exitTime).toLocaleTimeString();
+      const duration = t.durationFormatted || `${t.durationMinutes || 0}m`;
+      const buyRationale = (t.buyTriggerRationale || 'Technical Trend Crossover').replace(/"/g, '""');
+      const exitReason = (t.exitReason || 'Exit Signal').replace(/"/g, '""');
+      const strategy = (t.strategy || 'TradePulse Strategy').replace(/"/g, '""');
+
       return [
         idx + 1,
-        `"${this.selectedSymbol}"`,
-        `"${t.strategy.replace(/"/g, '""')}"`,
-        `"${t.side}"`,
-        `"${new Date(t.entryTime).toISOString()}"`,
-        `"${new Date(t.exitTime).toISOString()}"`,
+        `"${assetType}"`,
+        `"${contract}"`,
+        `"${actionName}"`,
+        `"${new Date(t.entryTime).toISOString()} [${buyTime}]"`,
+        `"${buyRationale}"`,
+        `"${new Date(t.exitTime).toISOString()} [${sellTime}]"`,
+        `"${exitReason}"`,
+        `"${duration}"`,
         t.entryPrice,
         t.exitPrice,
         t.quantity,
         t.profitLoss,
         t.profitLossPercent,
-        `"${(t.exitReason || '').replace(/"/g, '""')}"`
+        `"${strategy}"`
       ].join(',');
     });
 
     const summaryRows = [
       '',
-      '--- PERFORMANCE SUMMARY ---',
-      `"Symbol","${this.selectedSymbol}"`,
+      '--- PERFORMANCE & OPTIMAL TIMING SUMMARY ---',
+      `"Asset Class","${this.testAssetType === 'FNO' ? 'F&O Options' : 'Equity Stock'}"`,
+      `"Instrument","${targetName}"`,
       `"Interval","${this.testInterval}"`,
       `"Start Date","${this.testStartDate}"`,
       `"End Date","${this.testEndDate}"`,
@@ -486,7 +505,11 @@ export class DashboardComponent implements OnInit, OnDestroy {
       `"Total Trades",${this.backtestResult.totalTrades}`,
       `"Winning Trades",${this.backtestResult.winningTrades}`,
       `"Losing Trades",${this.backtestResult.losingTrades}`,
-      `"Max Drawdown (%)",${this.backtestResult.maxDrawdownPercent}%`
+      `"Max Drawdown (%)",${this.backtestResult.maxDrawdownPercent}%`,
+      `"Optimal Buy Time Window","${(this.backtestResult.timingAnalytics?.bestBuyTimeWindow || '').replace(/"/g, '""')}"`,
+      `"Optimal Sell Guidance","${(this.backtestResult.timingAnalytics?.bestSellTimeGuidance || '').replace(/"/g, '""')}"`,
+      `"Recommended Action Stance","${(this.backtestResult.timingAnalytics?.recommendedActionStance || '').replace(/"/g, '""')}"`,
+      `"Avg Winning Hold Duration","${this.backtestResult.timingAnalytics?.averageHoldDurationFormatted || '30m'}"`
     ];
 
     const csvContent = '\uFEFF' + [headers.join(','), ...rows, ...summaryRows].join('\r\n');
@@ -494,7 +517,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.setAttribute('download', `${this.selectedSymbol}_Backtest_Trades_Report_${this.testStartDate}_to_${this.testEndDate}.csv`);
+    link.setAttribute('download', `${targetName}_Historical_Trades_Report_${this.testStartDate}_to_${this.testEndDate}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
