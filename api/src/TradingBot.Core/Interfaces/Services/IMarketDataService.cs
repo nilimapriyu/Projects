@@ -11,7 +11,9 @@ public interface IMarketDataService
     Task<List<Candle>> GetHistoricalCandlesDateRangeAsync(string symbol, string token, CandleInterval interval, DateTime start, DateTime end);
     Task<List<MarketSearchDto>> SearchInstrumentsAsync(string query);
     Task<OptionChainDto> GetOptionChainAsync(string underlyingSymbol, string? expiryDate);
+    Task<FnoSignalDto> GetFnoAiTradeSuggestionAsync(string underlying, decimal userMoneyLimit);
     Task<BacktestResultDto> RunHistoricalBacktestAsync(BacktestRequestDto request);
+    Task<BacktestResultDto> RunFnoHistoricalBacktestAsync(FnoBacktestRequestDto request);
     bool IsMarketOpen();
     string GetMarketStatusText();
 }

@@ -318,6 +318,55 @@
   letter-spacing: 0.5px;
 }
 
+.asset-type-pill-group {
+  display: flex;
+  background: #090e1a;
+  padding: 2px;
+  border-radius: 6px;
+  border: 1px solid #1e293b;
+  gap: 2px;
+}
+
+.btn-asset-toggle {
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  padding: 4px 10px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-asset-toggle:hover {
+  color: #f8fafc;
+}
+
+.btn-asset-toggle.active {
+  background: #6366f1;
+  color: #ffffff;
+  box-shadow: 0 0 10px rgba(99, 102, 241, 0.4);
+}
+
+.fno-highlight-group {
+  background: rgba(99, 102, 241, 0.1);
+  padding: 2px 8px;
+  border-radius: 5px;
+  border: 1px solid rgba(99, 102, 241, 0.3);
+}
+
+.fno-underlying-select {
+  background: #090e1a;
+  border: 1px solid #6366f1;
+  color: #a5b4fc;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  outline: none;
+}
+
 .presets-row {
   display: flex;
   align-items: center;

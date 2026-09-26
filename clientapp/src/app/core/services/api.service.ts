@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { BacktestRequest, BacktestResult, BotConfig, BotStatus, Candle, MarketQuote, MarketSearchItem, OptionChainData, Order, Position, TradingSignal, WatchlistItem } from '../models/trading.models';
+import { BacktestRequest, BacktestResult, BotConfig, BotStatus, Candle, FnoBacktestRequest, FnoSignal, MarketQuote, MarketSearchItem, OptionChainData, Order, Position, TradingSignal, WatchlistItem } from '../models/trading.models';
 import { THIRD_PARTY_APIS } from '../constants/third-party-api.constants';
 
 @Injectable({
@@ -85,5 +85,13 @@ export class ApiService {
 
   runBacktest(request: BacktestRequest): Observable<BacktestResult> {
     return this.http.post<BacktestResult>(`${this.baseUrl}/market/backtest`, request);
+  }
+
+  getFnoSuggestion(underlying: string = 'NIFTY', capitalLimit: number = 100000): Observable<FnoSignal> {
+    return this.http.get<FnoSignal>(`${this.baseUrl}/market/fno/suggestion?underlying=${encodeURIComponent(underlying)}&capitalLimit=${capitalLimit}`);
+  }
+
+  runFnoBacktest(request: FnoBacktestRequest): Observable<BacktestResult> {
+    return this.http.post<BacktestResult>(`${this.baseUrl}/market/fno/backtest`, request);
   }
 }

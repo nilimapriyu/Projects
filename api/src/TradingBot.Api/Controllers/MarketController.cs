@@ -90,6 +90,27 @@ public class MarketController : ControllerBase
         return Ok(result);
     }
 
+    [HttpGet("fno/suggestion")]
+    public async Task<ActionResult<FnoSignalDto>> GetFnoSuggestion(
+        [FromQuery] string underlying = "NIFTY",
+        [FromQuery] decimal capitalLimit = 100000m)
+    {
+        var suggestion = await _marketData.GetFnoAiTradeSuggestionAsync(underlying, capitalLimit);
+        return Ok(suggestion);
+    }
+
+    [HttpPost("fno/backtest")]
+    public async Task<ActionResult<BacktestResultDto>> RunFnoBacktest([FromBody] FnoBacktestRequestDto request)
+    {
+        if (request == null || string.IsNullOrWhiteSpace(request.Underlying))
+        {
+            return BadRequest(new { message = "Underlying is required for F&O backtest." });
+        }
+
+        var result = await _marketData.RunFnoHistoricalBacktestAsync(request);
+        return Ok(result);
+    }
+
     [HttpGet("status")]
     public ActionResult GetStatus()
     {

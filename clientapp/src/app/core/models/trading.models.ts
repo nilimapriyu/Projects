@@ -244,3 +244,43 @@ export interface BacktestResult {
   trades: BacktestTrade[];
 }
 
+export interface FnoSignal {
+  underlying: string;
+  spotPrice: number;
+  action: 'BUY_CE' | 'BUY_PE' | 'WAIT';
+  recommendedContract: string;
+  strikePrice: number;
+  optionType: 'CE' | 'PE';
+  expiry: string;
+  recommendedEntryPrice: number;
+  stopLoss: number;
+  target1: number;
+  target2: number;
+  riskRewardRatio: string;
+  lotSize: number;
+  recommendedLots: number;
+  totalQuantity: number;
+  totalCapitalRequired: number;
+  userCapitalLimit: number;
+  remainingCapitalBuffer: number;
+  confidenceScore: number;
+  reasoning: string;
+  spotTrend: string;
+  pcr: number;
+  indiaVix: number;
+  delta: number;
+  thetaRisk: string;
+  oiAnalysis: string;
+  generatedAt: string;
+}
+
+export interface FnoBacktestRequest {
+  underlying: string;
+  interval: string;
+  startDate?: string;
+  endDate?: string;
+  capitalLimit: number;
+  strategyType?: string;
+}
+
+

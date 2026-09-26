@@ -68,6 +68,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
   TradingMode = TradingMode;
 
   // Historical Date Range & Backtest Controls
+  testAssetType: 'FNO' | 'EQUITY' = 'FNO';
+  fnoUnderlying: string = 'NIFTY';
   testStartDate: string = '';
   testEndDate: string = '';
   testInterval: string = '5m';
@@ -137,28 +139,54 @@ export class DashboardComponent implements OnInit, OnDestroy {
       this.setDefaultBacktestDates();
     }
     this.isRunningBacktest = true;
-    const req: BacktestRequest = {
-      symbol: this.selectedSymbol,
-      interval: this.testInterval,
-      startDate: this.testStartDate ? new Date(this.testStartDate).toISOString() : undefined,
-      endDate: this.testEndDate ? new Date(this.testEndDate).toISOString() : undefined,
-      initialCapital: this.testCapital || this.config.maxTotalCapitalLimit || 100000
-    };
 
-    this.api.runBacktest(req).subscribe({
-      next: (res) => {
-        this.backtestResult = res;
-        this.isRunningBacktest = false;
-        this.isBacktestMode = true;
-        if (res.candles && res.candles.length > 0) {
-          this.chartCandles = res.candles;
+    if (this.testAssetType === 'FNO') {
+      const fnoReq = {
+        underlying: this.fnoUnderlying,
+        interval: this.testInterval,
+        startDate: this.testStartDate ? new Date(this.testStartDate).toISOString() : undefined,
+        endDate: this.testEndDate ? new Date(this.testEndDate).toISOString() : undefined,
+        capitalLimit: this.testCapital || this.config.maxTotalCapitalLimit || 100000
+      };
+
+      this.api.runFnoBacktest(fnoReq).subscribe({
+        next: (res) => {
+          this.backtestResult = res;
+          this.isRunningBacktest = false;
+          this.isBacktestMode = true;
+          if (res.candles && res.candles.length > 0) {
+            this.chartCandles = res.candles;
+          }
+        },
+        error: (err) => {
+          console.error('F&O Historical Backtest failed', err);
+          this.isRunningBacktest = false;
         }
-      },
-      error: (err) => {
-        console.error('Historical Backtest failed', err);
-        this.isRunningBacktest = false;
-      }
-    });
+      });
+    } else {
+      const req: BacktestRequest = {
+        symbol: this.selectedSymbol,
+        interval: this.testInterval,
+        startDate: this.testStartDate ? new Date(this.testStartDate).toISOString() : undefined,
+        endDate: this.testEndDate ? new Date(this.testEndDate).toISOString() : undefined,
+        initialCapital: this.testCapital || this.config.maxTotalCapitalLimit || 100000
+      };
+
+      this.api.runBacktest(req).subscribe({
+        next: (res) => {
+          this.backtestResult = res;
+          this.isRunningBacktest = false;
+          this.isBacktestMode = true;
+          if (res.candles && res.candles.length > 0) {
+            this.chartCandles = res.candles;
+          }
+        },
+        error: (err) => {
+          console.error('Historical Backtest failed', err);
+          this.isRunningBacktest = false;
+        }
+      });
+    }
   }
 
   public resetToLiveMarketFeed(): void {

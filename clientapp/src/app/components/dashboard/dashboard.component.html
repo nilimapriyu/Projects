@@ -68,6 +68,17 @@
         <span class="icon">📅</span>
         <span class="title-bold">HISTORICAL PERIOD SELECTOR & BOT STRATEGY BACKTEST</span>
       </div>
+
+      <!-- Asset Class Switcher (F&O vs Equity) -->
+      <div class="asset-type-pill-group">
+        <button class="btn-asset-toggle" [class.active]="testAssetType === 'FNO'" (click)="testAssetType = 'FNO'">
+          ⚡ F&O Options (CE/PE Sizing)
+        </button>
+        <button class="btn-asset-toggle" [class.active]="testAssetType === 'EQUITY'" (click)="testAssetType = 'EQUITY'">
+          📈 Equity Stocks
+        </button>
+      </div>
+
       <div class="presets-row">
         <span class="preset-label">Quick Presets:</span>
         <button class="btn-preset-date" (click)="setPresetDateRange('LAST_MONTH_25')">25th of Last Month</button>
@@ -77,6 +88,16 @@
     </div>
 
     <div class="strip-body">
+      <!-- F&O Underlying Selector (when FNO selected) -->
+      <div *ngIf="testAssetType === 'FNO'" class="date-input-group fno-highlight-group">
+        <label>UNDERLYING:</label>
+        <select [(ngModel)]="fnoUnderlying" class="fno-underlying-select">
+          <option value="NIFTY">NIFTY 50 (Lot: 25)</option>
+          <option value="BANKNIFTY">BANKNIFTY (Lot: 15)</option>
+          <option value="FINNIFTY">FINNIFTY (Lot: 25)</option>
+        </select>
+      </div>
+
       <div class="date-input-group">
         <label>START DATE:</label>
         <input type="date" [(ngModel)]="testStartDate" class="date-picker-input" />
@@ -99,12 +120,14 @@
       </div>
 
       <div class="date-input-group">
-        <label>TEST CAPITAL (₹):</label>
-        <input type="number" [(ngModel)]="testCapital" class="capital-input-mini" />
+        <label>MONEY LIMIT (₹):</label>
+        <input type="number" [(ngModel)]="testCapital" class="capital-input-mini" placeholder="e.g. 50000" />
       </div>
 
       <button class="btn-run-backtest" [disabled]="isRunningBacktest" (click)="runHistoricalTest()">
-        <span *ngIf="!isRunningBacktest">🚀 Run Historical Test on {{ selectedSymbol }}</span>
+        <span *ngIf="!isRunningBacktest">
+          {{ testAssetType === 'FNO' ? '🚀 Run F&O Options Test (' + fnoUnderlying + ' CE/PE)' : '🚀 Run Test on ' + selectedSymbol }}
+        </span>
         <span *ngIf="isRunningBacktest">⏳ Simulating Strategy...</span>
       </button>
 

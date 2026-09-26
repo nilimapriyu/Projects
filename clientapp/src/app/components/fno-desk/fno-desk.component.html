@@ -40,6 +40,91 @@
     </div>
   </div>
 
+  <!-- AI F&O TRADE SUGGESTION & CAPITAL LIMIT SIZING CARD -->
+  <div *ngIf="aiSuggestion" class="ai-suggestion-card" [class.border-call]="aiSuggestion.action === 'BUY_CE'" [class.border-put]="aiSuggestion.action === 'BUY_PE'">
+    <div class="ai-card-header">
+      <div class="ai-header-left">
+        <span class="ai-robot-icon">🤖</span>
+        <div class="ai-title-wrap">
+          <span class="ai-card-title">TRADEPULSE AI F&O ADVISORY ENGINE</span>
+          <span class="ai-card-subtitle">Real-Time Strike Recommendation & Precise Money Limit Sizing</span>
+        </div>
+      </div>
+      <div class="ai-header-right">
+        <div class="confidence-badge">
+          <span class="conf-dot"></span>
+          <span>AI Confidence: <strong>{{ aiSuggestion.confidenceScore }}%</strong></span>
+        </div>
+        <div class="money-limit-tag" title="Based on your configured Max Total Capital Limit">
+          <span>Capital Limit: <strong>₹{{ userCapitalLimit | number:'1.0-0' }}</strong></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="ai-card-body">
+      <!-- Main Action Callout -->
+      <div class="ai-callout-col">
+        <div class="action-badge-large" [class.call-action]="aiSuggestion.action === 'BUY_CE'" [class.put-action]="aiSuggestion.action === 'BUY_PE'">
+          <span class="action-direction">{{ aiSuggestion.action === 'BUY_CE' ? '🚀 BUY CALL (CE)' : '🔻 BUY PUT (PE)' }}</span>
+          <span class="action-contract">{{ aiSuggestion.recommendedContract }}</span>
+        </div>
+        <div class="spot-trend-tag">
+          Spot Trend: <strong>{{ aiSuggestion.spotTrend }}</strong> • PCR: <strong>{{ aiSuggestion.pcr }}</strong>
+        </div>
+      </div>
+
+      <!-- Price Target & Stop Loss Levels -->
+      <div class="ai-levels-col">
+        <div class="level-box entry-box">
+          <span class="level-lbl">RECOMMENDED ENTRY</span>
+          <span class="level-val mono">₹{{ aiSuggestion.recommendedEntryPrice | number:'1.2-2' }}</span>
+          <span class="level-sub">Current Market Premium</span>
+        </div>
+        <div class="level-box sl-box">
+          <span class="level-lbl">STRICT STOP LOSS</span>
+          <span class="level-val mono red">₹{{ aiSuggestion.stopLoss | number:'1.2-2' }}</span>
+          <span class="level-sub">-30% Risk Guardrail</span>
+        </div>
+        <div class="level-box tgt-box">
+          <span class="level-lbl">TARGET 1 / TARGET 2</span>
+          <span class="level-val mono green">₹{{ aiSuggestion.target1 | number:'1.2-2' }} / ₹{{ aiSuggestion.target2 | number:'1.2-2' }}</span>
+          <span class="level-sub">Risk:Reward {{ aiSuggestion.riskRewardRatio }}</span>
+        </div>
+      </div>
+
+      <!-- Capital Limit Allocation & Position Sizing -->
+      <div class="ai-sizing-col">
+        <div class="sizing-card">
+          <span class="sizing-lbl">CAPITAL LIMIT SIZING</span>
+          <div class="sizing-details">
+            <span class="sizing-lots">{{ aiSuggestion.recommendedLots }} Lot(s)</span>
+            <span class="sizing-qty">({{ aiSuggestion.totalQuantity }} Qty)</span>
+          </div>
+          <div class="capital-meter">
+            <div class="capital-row">
+              <span>Required:</span>
+              <strong class="yellow mono">₹{{ aiSuggestion.totalCapitalRequired | number:'1.0-0' }}</strong>
+            </div>
+            <div class="capital-row">
+              <span>Reserve Left:</span>
+              <strong class="green mono">₹{{ aiSuggestion.remainingCapitalBuffer | number:'1.0-0' }}</strong>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn-execute-ai" (click)="executeAiSuggestedTrade()">
+          ⚡ EXECUTE AI SUGGESTION ({{ aiSuggestion.recommendedLots }} Lots)
+        </button>
+      </div>
+    </div>
+
+    <!-- AI Reasoning Bar -->
+    <div class="ai-reasoning-footer">
+      <span class="reason-icon">💡</span>
+      <span class="reason-text"><strong>AI Rationale:</strong> {{ aiSuggestion.reasoning }}</span>
+    </div>
+  </div>
+
   <!-- Key Metrics & Sentiment Bar -->
   <div *ngIf="optionChain" class="fno-metrics-strip">
     <div class="metric-card">

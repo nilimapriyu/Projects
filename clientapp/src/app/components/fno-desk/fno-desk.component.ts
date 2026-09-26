@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Subscription, interval } from 'rxjs';
 import { ApiService } from '../../core/services/api.service';
-import { OptionChainData, OptionContract, OrderSide, OrderType, TradingMode } from '../../core/models/trading.models';
+import { FnoSignal, OptionChainData, OptionContract, OrderSide, OrderType, TradingMode } from '../../core/models/trading.models';
 
 @Component({
   selector: 'app-fno-desk',
@@ -28,6 +28,11 @@ export class FnoDeskComponent implements OnInit, OnDestroy {
   isLoading: boolean = false;
   lotsToTrade: number = 1;
 
+  // AI F&O Advisory Suggestion & Money Limit
+  userCapitalLimit: number = 100000;
+  aiSuggestion?: FnoSignal;
+  isLoadingSuggestion: boolean = false;
+
   // Order Notification Toast
   orderNotification: string = '';
 
@@ -36,11 +41,24 @@ export class FnoDeskComponent implements OnInit, OnDestroy {
   constructor(private apiService: ApiService) {}
 
   ngOnInit(): void {
+    this.apiService.getBotConfig().subscribe({
+      next: (cfg) => {
+        if (cfg.maxTotalCapitalLimit) {
+          this.userCapitalLimit = cfg.maxTotalCapitalLimit;
+        }
+        this.loadAiSuggestion();
+      },
+      error: () => {
+        this.loadAiSuggestion();
+      }
+    });
+
     this.loadOptionChain();
 
-    // Auto-refresh live option chain every 6 seconds
+    // Auto-refresh live option chain & AI suggestions every 6 seconds
     this.pollSub = interval(6000).subscribe(() => {
       this.refreshOptionChainSilent();
+      this.refreshAiSuggestionSilent();
     });
   }
 
@@ -52,10 +70,39 @@ export class FnoDeskComponent implements OnInit, OnDestroy {
     this.selectedUnderlying = symbol;
     this.selectedExpiry = '';
     this.loadOptionChain();
+    this.loadAiSuggestion();
   }
 
   onExpiryChange(): void {
     this.loadOptionChain();
+  }
+
+  onCapitalLimitChange(): void {
+    this.loadAiSuggestion();
+  }
+
+  loadAiSuggestion(): void {
+    this.isLoadingSuggestion = true;
+    this.apiService.getFnoSuggestion(this.selectedUnderlying, this.userCapitalLimit).subscribe({
+      next: (signal) => {
+        this.aiSuggestion = signal;
+        this.isLoadingSuggestion = false;
+      },
+      error: (err) => {
+        console.error('Failed to load AI F&O Suggestion', err);
+        this.isLoadingSuggestion = false;
+      }
+    });
+  }
+
+  private refreshAiSuggestionSilent(): void {
+    if (!this.selectedUnderlying) return;
+    this.apiService.getFnoSuggestion(this.selectedUnderlying, this.userCapitalLimit).subscribe({
+      next: (signal) => {
+        this.aiSuggestion = signal;
+      },
+      error: () => {}
+    });
   }
 
   loadOptionChain(): void {
@@ -93,6 +140,32 @@ export class FnoDeskComponent implements OnInit, OnDestroy {
     return { text: 'STRONG BEARISH', cssClass: 'pcr-bear-strong' };
   }
 
+  executeAiSuggestedTrade(): void {
+    if (!this.aiSuggestion) return;
+
+    const payload = {
+      symbol: this.aiSuggestion.recommendedContract,
+      exchange: 'NFO',
+      side: OrderSide.Buy,
+      type: OrderType.Market,
+      quantity: this.aiSuggestion.totalQuantity,
+      price: this.aiSuggestion.recommendedEntryPrice,
+      stopLossPrice: this.aiSuggestion.stopLoss,
+      targetPrice: this.aiSuggestion.target1,
+      mode: TradingMode.Paper
+    };
+
+    this.apiService.placeOrder(payload).subscribe({
+      next: () => {
+        this.showToast(`🎯 AI F&O ORDER EXECUTED: BUY ${this.aiSuggestion?.recommendedContract} (${this.aiSuggestion?.recommendedLots} Lots / ${this.aiSuggestion?.totalQuantity} Qty) @ ₹${this.aiSuggestion?.recommendedEntryPrice}. Total Invested: ₹${this.aiSuggestion?.totalCapitalRequired} (Limit: ₹${this.aiSuggestion?.userCapitalLimit})`);
+      },
+      error: (err) => {
+        const errorMsg = err?.error?.message || err?.message || 'Order failed';
+        this.showToast(`❌ AI Order Blocked: ${errorMsg}`);
+      }
+    });
+  }
+
   quickBuyOption(contract: OptionContract, type: 'CE' | 'PE'): void {
     if (!contract || !this.optionChain) return;
 
@@ -106,8 +179,8 @@ export class FnoDeskComponent implements OnInit, OnDestroy {
       type: OrderType.Market,
       quantity: totalQty,
       price: contract.ltp,
-      stopLossPrice: Math.round(contract.ltp * 0.7 * 100) / 100, // 30% SL
-      targetPrice: Math.round(contract.ltp * 1.5 * 100) / 100,   // 50% Target
+      stopLossPrice: Math.round(contract.ltp * 0.7 * 100) / 100,
+      targetPrice: Math.round(contract.ltp * 1.5 * 100) / 100,
       mode: TradingMode.Paper
     };
 
@@ -131,7 +204,6 @@ export class FnoDeskComponent implements OnInit, OnDestroy {
     const qty = lotSize * this.lotsToTrade;
 
     if (strategyName === 'BULL_CALL_SPREAD') {
-      // Buy ATM CE
       this.apiService.placeOrder({
         symbol: atmRow.call.contractSymbol,
         exchange: 'NFO',
@@ -144,7 +216,6 @@ export class FnoDeskComponent implements OnInit, OnDestroy {
 
       this.showToast(`⚡ Deployed Bull Call Spread: Bought ${atmRow.call.contractSymbol} (${qty} Qty)`);
     } else if (strategyName === 'BEAR_PUT_SPREAD') {
-      // Buy ATM PE
       this.apiService.placeOrder({
         symbol: atmRow.put.contractSymbol,
         exchange: 'NFO',
@@ -159,7 +230,6 @@ export class FnoDeskComponent implements OnInit, OnDestroy {
     } else if (strategyName === 'SHORT_STRADDLE') {
       this.showToast(`⚡ Deployed Short Straddle: CE & PE strikes at ${atmRow.strikePrice}`);
     } else if (strategyName === 'HERO_ZERO') {
-      // Find OTM CE 2 strikes above ATM
       const otmRow = this.optionChain.strikes[Math.min(this.optionChain.strikes.length - 1, this.optionChain.strikes.indexOf(atmRow) + 2)];
       if (otmRow) {
         this.apiService.placeOrder({
@@ -182,6 +252,6 @@ export class FnoDeskComponent implements OnInit, OnDestroy {
       if (this.orderNotification === msg) {
         this.orderNotification = '';
       }
-    }, 5000);
+    }, 6000);
   }
 }
