@@ -47,8 +47,12 @@ public static class ThirdPartyApiConstants
     public static class RealMarketDataFeed
     {
         public const string ChartApiUrlTemplate = "https://query1.finance.yahoo.com/v8/finance/chart/{0}?interval={1}&range={2}";
+        public const string ChartApiDateRangeUrlTemplate = "https://query1.finance.yahoo.com/v8/finance/chart/{0}?interval={1}&period1={2}&period2={3}";
         public const string UserAgent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko)";
         public const string NseSuffix = ".NS";
         public const string BseSuffix = ".BO";
+        public const string Nifty50Ticker = "^NSEI";
+        public const string BankNiftyTicker = "^NSEBANK";
+        public const string IndiaVixTicker = "^INDIAVIX";
     }
 }

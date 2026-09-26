@@ -1,15 +1,46 @@
 <div class="watchlist-card">
   <div class="card-header">
-    <span class="card-title">WATCHLIST</span>
-    <button class="btn-add-mini" (click)="isAddOpen = !isAddOpen">{{ isAddOpen ? '✕' : '+' }}</button>
+    <span class="card-title">WATCHLIST & SEARCH</span>
+    <span class="badge-count">{{ watchlist.length }} Assets</span>
   </div>
 
-  <div *ngIf="isAddOpen" class="add-form">
-    <input type="text" [(ngModel)]="newSymbol" placeholder="TICKER (e.g. SBIN)" />
-    <input type="text" [(ngModel)]="newToken" placeholder="TOKEN (e.g. 3045)" />
-    <button (click)="onAddStock()">Add</button>
+  <!-- Universal Instrument Search Bar -->
+  <div class="search-box-container">
+    <div class="search-input-wrapper">
+      <span class="search-icon">🔍</span>
+      <input 
+        type="text" 
+        [(ngModel)]="searchQuery" 
+        (input)="onSearchInput()" 
+        (focus)="onSearchInput()"
+        (blur)="closeDropdown()"
+        placeholder="Search ANY NSE stock/index (e.g. TATA, SBIN, NIFTY)..." 
+        class="search-input" />
+      <span *ngIf="isSearching" class="spinner-mini"></span>
+    </div>
+
+    <!-- Live Autocomplete Dropdown -->
+    <div *ngIf="showDropdown && searchResults.length > 0" class="search-results-dropdown">
+      <div *ngFor="let res of searchResults" 
+           class="search-result-row" 
+           (mousedown)="onSelectSearchResult(res)">
+        <div class="res-left">
+          <div class="res-title-row">
+            <span class="res-symbol">{{ res.symbol }}</span>
+            <span class="res-tag" [class.index]="res.instrumentType === 'INDEX'">{{ res.instrumentType }}</span>
+            <span class="res-ex">{{ res.exchange }}</span>
+          </div>
+          <span class="res-name">{{ res.name }}</span>
+        </div>
+        <div class="res-right">
+          <span class="res-price mono">₹{{ res.lastPrice | number:'1.2-2' }}</span>
+          <span class="res-action-btn">+ Add</span>
+        </div>
+      </div>
+    </div>
   </div>
 
+  <!-- Active Watchlist Stock List -->
   <div class="stock-list">
     <div *ngFor="let item of watchlist" 
          class="stock-item" 

@@ -7,6 +7,8 @@ public class UpdateConfigDto
     public bool IsBotActive { get; set; }
     public TradingMode Mode { get; set; }
     public decimal MaxCapitalPerTrade { get; set; }
+    public decimal? MaxTotalCapitalLimit { get; set; }
+    public decimal? VirtualStartingBalance { get; set; }
     public decimal MaxDailyLossLimit { get; set; }
     public int MaxOpenPositions { get; set; }
     public double DefaultStopLossPercent { get; set; }

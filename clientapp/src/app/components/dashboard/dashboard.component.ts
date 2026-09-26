@@ -1,9 +1,10 @@
 import { Component, OnInit, OnDestroy, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { ApiService } from '../../core/services/api.service';
 import { SignalRService } from '../../core/services/signalr.service';
-import { BotConfig, BotStatus, Candle, MarketQuote, Order, Position, TradingMode, TradingSignal, WatchlistItem } from '../../core/models/trading.models';
+import { BacktestRequest, BacktestResult, BotConfig, BotStatus, Candle, MarketQuote, Order, Position, TradingMode, TradingSignal, WatchlistItem } from '../../core/models/trading.models';
 import { HeaderComponent } from '../header/header.component';
 import { ChartComponent } from '../chart/chart.component';
 import { WatchlistComponent } from '../watchlist/watchlist.component';
@@ -12,12 +13,14 @@ import { PositionsComponent } from '../positions/positions.component';
 import { OrdersComponent } from '../orders/orders.component';
 import { SettingsModalComponent } from '../settings-modal/settings-modal.component';
 import { TransactionsComponent } from '../transactions/transactions.component';
+import { FnoDeskComponent } from '../fno-desk/fno-desk.component';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
   imports: [
     CommonModule,
+    FormsModule,
     HeaderComponent,
     ChartComponent,
     WatchlistComponent,
@@ -25,7 +28,8 @@ import { TransactionsComponent } from '../transactions/transactions.component';
     PositionsComponent,
     OrdersComponent,
     SettingsModalComponent,
-    TransactionsComponent
+    TransactionsComponent,
+    FnoDeskComponent
   ],
   templateUrl: './dashboard.component.html',
   styleUrls: ['./dashboard.component.css']
@@ -39,6 +43,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     id: 1,
     isBotActive: true,
     mode: TradingMode.Paper,
+    maxTotalCapitalLimit: 100000,
     virtualStartingBalance: 100000,
     currentBalance: 100000,
     maxCapitalPerTrade: 25000,
@@ -58,9 +63,18 @@ export class DashboardComponent implements OnInit, OnDestroy {
   positions: Position[] = [];
   chartCandles: Candle[] = [];
 
-  // Active Navigation Tab: 'live' | 'testing' | 'transactions'
-  activeTab: 'live' | 'testing' | 'transactions' = 'testing';
+  // Active Navigation Tab: 'live' | 'testing' | 'fno' | 'transactions'
+  activeTab: 'live' | 'testing' | 'fno' | 'transactions' = 'testing';
   TradingMode = TradingMode;
+
+  // Historical Date Range & Backtest Controls
+  testStartDate: string = '';
+  testEndDate: string = '';
+  testInterval: string = '5m';
+  testCapital: number = 100000;
+  backtestResult?: BacktestResult;
+  isRunningBacktest: boolean = false;
+  isBacktestMode: boolean = false;
 
   // UI Flags
   isConnected: boolean = false;
@@ -74,12 +88,86 @@ export class DashboardComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
+    this.setDefaultBacktestDates();
     this.loadInitialData();
     this.initSignalR();
   }
 
+  private setDefaultBacktestDates(): void {
+    const today = new Date();
+    // Default to 25th of last month to 5th of this month
+    let prevMonth = today.getMonth() - 1;
+    let year = today.getFullYear();
+    if (prevMonth < 0) {
+      prevMonth = 11;
+      year -= 1;
+    }
+    const start = new Date(year, prevMonth, 25);
+    const end = today;
+    this.testStartDate = start.toISOString().split('T')[0];
+    this.testEndDate = end.toISOString().split('T')[0];
+  }
+
+  public setPresetDateRange(preset: 'LAST_MONTH_25' | 'LAST_7_DAYS' | 'LAST_30_DAYS'): void {
+    const today = new Date();
+    if (preset === 'LAST_MONTH_25') {
+      let prevMonth = today.getMonth() - 1;
+      let year = today.getFullYear();
+      if (prevMonth < 0) {
+        prevMonth = 11;
+        year -= 1;
+      }
+      const start = new Date(year, prevMonth, 25);
+      const end = new Date(year, prevMonth + 1, 5);
+      this.testStartDate = start.toISOString().split('T')[0];
+      this.testEndDate = end.toISOString().split('T')[0];
+    } else if (preset === 'LAST_7_DAYS') {
+      const start = new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000);
+      this.testStartDate = start.toISOString().split('T')[0];
+      this.testEndDate = today.toISOString().split('T')[0];
+    } else if (preset === 'LAST_30_DAYS') {
+      const start = new Date(today.getTime() - 30 * 24 * 60 * 60 * 1000);
+      this.testStartDate = start.toISOString().split('T')[0];
+      this.testEndDate = today.toISOString().split('T')[0];
+    }
+  }
+
+  public runHistoricalTest(): void {
+    if (!this.testStartDate) {
+      this.setDefaultBacktestDates();
+    }
+    this.isRunningBacktest = true;
+    const req: BacktestRequest = {
+      symbol: this.selectedSymbol,
+      interval: this.testInterval,
+      startDate: this.testStartDate ? new Date(this.testStartDate).toISOString() : undefined,
+      endDate: this.testEndDate ? new Date(this.testEndDate).toISOString() : undefined,
+      initialCapital: this.testCapital || this.config.maxTotalCapitalLimit || 100000
+    };
+
+    this.api.runBacktest(req).subscribe({
+      next: (res) => {
+        this.backtestResult = res;
+        this.isRunningBacktest = false;
+        this.isBacktestMode = true;
+        if (res.candles && res.candles.length > 0) {
+          this.chartCandles = res.candles;
+        }
+      },
+      error: (err) => {
+        console.error('Historical Backtest failed', err);
+        this.isRunningBacktest = false;
+      }
+    });
+  }
+
+  public resetToLiveMarketFeed(): void {
+    this.isBacktestMode = false;
+    this.backtestResult = undefined;
+    this.loadCandles(this.selectedSymbol, this.selectedInterval);
+  }
+
   private loadInitialData(): void {
-    // Immediately load candles for initial symbol
     this.loadCandles(this.selectedSymbol);
 
     this.api.getBotStatus().subscribe({
@@ -87,7 +175,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
         this.status = s;
         if (s.mode === TradingMode.AngelOne) {
           this.activeTab = 'live';
-        } else if (this.activeTab !== 'transactions') {
+        } else if (this.activeTab !== 'transactions' && this.activeTab !== 'fno') {
           this.activeTab = 'testing';
         }
       },
@@ -95,7 +183,12 @@ export class DashboardComponent implements OnInit, OnDestroy {
     });
 
     this.api.getBotConfig().subscribe({
-      next: (c) => this.config = c,
+      next: (c) => {
+        this.config = c;
+        if (c.maxTotalCapitalLimit) {
+          this.testCapital = c.maxTotalCapitalLimit;
+        }
+      },
       error: () => {}
     });
 
@@ -143,7 +236,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
     this.subs.add(
       this.signalR.candle$.subscribe(({ candle, symbol }) => {
-        if (symbol === this.selectedSymbol && this.chartComponent) {
+        if (!this.isBacktestMode && symbol === this.selectedSymbol && this.chartComponent) {
           this.chartComponent.updateLiveCandle(candle);
         }
       })
@@ -185,12 +278,21 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   public onSelectSymbol(symbol: string): void {
     this.selectedSymbol = symbol;
-    this.loadCandles(symbol, this.selectedInterval);
+    if (this.isBacktestMode) {
+      this.runHistoricalTest();
+    } else {
+      this.loadCandles(symbol, this.selectedInterval);
+    }
   }
 
   public onIntervalChange(interval: string): void {
     this.selectedInterval = interval;
-    this.loadCandles(this.selectedSymbol, interval);
+    this.testInterval = interval;
+    if (this.isBacktestMode) {
+      this.runHistoricalTest();
+    } else {
+      this.loadCandles(this.selectedSymbol, interval);
+    }
   }
 
   public loadCandles(symbol: string, interval: string = this.selectedInterval): void {
@@ -202,7 +304,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     });
   }
 
-  public selectTab(tab: 'live' | 'testing' | 'transactions'): void {
+  public selectTab(tab: 'live' | 'testing' | 'fno' | 'transactions'): void {
     this.activeTab = tab;
     if (tab === 'live' && this.status?.mode !== TradingMode.AngelOne) {
       this.onToggleMode(TradingMode.AngelOne);
@@ -217,7 +319,11 @@ export class DashboardComponent implements OnInit, OnDestroy {
       exchange: 'NSE',
       instrumentToken: stock.token
     }).subscribe({
-      next: (item) => this.watchlist.push(item)
+      next: (item) => {
+        if (!this.watchlist.some(w => w.symbol === item.symbol)) {
+          this.watchlist.push(item);
+        }
+      }
     });
   }
 

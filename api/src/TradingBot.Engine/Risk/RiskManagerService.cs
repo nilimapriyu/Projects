@@ -29,6 +29,16 @@ public class RiskManagerService : IRiskManagerService
             return Task.FromResult((false, $"Max open positions limit ({config.MaxOpenPositions}) reached."));
         }
 
+        // Strict User Money Limit Guard (e.g., ₹50,000 or ₹1,00,000 / ₹1 Lakh)
+        decimal maxAllowedCapital = config.MaxTotalCapitalLimit > 0 ? config.MaxTotalCapitalLimit : config.VirtualStartingBalance;
+        decimal currentDeployedCapital = openPositions.Sum(p => p.Quantity * p.AverageEntryPrice);
+        decimal newOrderValue = order.Quantity * order.Price;
+
+        if (currentDeployedCapital + newOrderValue > maxAllowedCapital)
+        {
+            return Task.FromResult((false, $"User Money Limit Exceeded: Order value of ₹{newOrderValue:N2} with current deployed capital ₹{currentDeployedCapital:N2} would exceed your max money limit of ₹{maxAllowedCapital:N2}. Trade rejected to protect capital."));
+        }
+
         // Prevent Duplicate Order for Same Symbol
         if (openPositions.Any(p => p.Symbol.Equals(order.Symbol, StringComparison.OrdinalIgnoreCase)))
         {

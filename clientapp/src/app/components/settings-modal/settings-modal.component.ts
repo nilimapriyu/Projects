@@ -17,6 +17,12 @@ export class SettingsModalComponent {
 
   TradingMode = TradingMode;
 
+  setCapitalPreset(amount: number): void {
+    if (this.config) {
+      this.config.maxTotalCapitalLimit = amount;
+    }
+  }
+
   onSave(): void {
     this.save.emit(this.config);
   }

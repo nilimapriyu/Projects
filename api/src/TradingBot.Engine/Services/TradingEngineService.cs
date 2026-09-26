@@ -144,11 +144,18 @@ public class TradingEngineService : ITradingEngineService
         int winTrades = todayOrders.Count(o => o.Status == OrderStatus.Executed);
         double winRate = totalTrades > 0 ? Math.Round((double)winTrades / totalTrades * 100, 1) : 0.0;
 
+        decimal maxLimit = config.MaxTotalCapitalLimit > 0 ? config.MaxTotalCapitalLimit : config.VirtualStartingBalance;
+        decimal deployedCapital = openPositions.Sum(p => p.Quantity * p.AverageEntryPrice);
+        decimal availableCapital = Math.Max(0m, maxLimit - deployedCapital);
+
         return new BotStatusDto
         {
             IsActive = config.IsBotActive,
             Mode = config.Mode,
             TotalBalance = config.CurrentBalance,
+            MaxTotalCapitalLimit = maxLimit,
+            DeployedCapital = Math.Round(deployedCapital, 2),
+            AvailableCapital = Math.Round(availableCapital, 2),
             DayPnL = Math.Round(dayPnL, 2),
             ActivePositionsCount = openPositions.Count,
             TotalTradesToday = totalTrades,
@@ -244,6 +251,17 @@ public class TradingEngineService : ITradingEngineService
         config.MaxOpenPositions = dto.MaxOpenPositions;
         config.DefaultStopLossPercent = dto.DefaultStopLossPercent;
         config.DefaultTargetPercent = dto.DefaultTargetPercent;
+
+        if (dto.MaxTotalCapitalLimit.HasValue && dto.MaxTotalCapitalLimit.Value > 0)
+        {
+            config.MaxTotalCapitalLimit = dto.MaxTotalCapitalLimit.Value;
+        }
+
+        if (dto.VirtualStartingBalance.HasValue && dto.VirtualStartingBalance.Value > 0)
+        {
+            config.VirtualStartingBalance = dto.VirtualStartingBalance.Value;
+            config.CurrentBalance = dto.VirtualStartingBalance.Value;
+        }
 
         if (!string.IsNullOrEmpty(dto.AngelOneApiKey)) config.AngelOneApiKey = dto.AngelOneApiKey;
         if (!string.IsNullOrEmpty(dto.AngelOneClientCode)) config.AngelOneClientCode = dto.AngelOneClientCode;

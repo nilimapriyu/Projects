@@ -30,7 +30,12 @@ public class MarketController : ControllerBase
     }
 
     [HttpGet("candles")]
-    public async Task<ActionResult<List<Candle>>> GetCandles([FromQuery] string symbol, [FromQuery] string interval = "5m", [FromQuery] int count = 100)
+    public async Task<ActionResult<List<Candle>>> GetCandles(
+        [FromQuery] string symbol, 
+        [FromQuery] string interval = "5m", 
+        [FromQuery] int count = 100,
+        [FromQuery] DateTime? startDate = null,
+        [FromQuery] DateTime? endDate = null)
     {
         if (string.IsNullOrWhiteSpace(symbol))
         {
@@ -47,8 +52,42 @@ public class MarketController : ControllerBase
             _ => CandleInterval.FiveMinutes
         };
 
+        if (startDate.HasValue && endDate.HasValue)
+        {
+            var rangeCandles = await _marketData.GetHistoricalCandlesDateRangeAsync(symbol, "", candleInterval, startDate.Value, endDate.Value);
+            return Ok(rangeCandles);
+        }
+
         var candles = await _marketData.GetRealHistoricalCandlesAsync(symbol, "", candleInterval, count);
         return Ok(candles);
+    }
+
+    [HttpGet("search")]
+    public async Task<ActionResult<List<MarketSearchDto>>> Search([FromQuery] string query = "")
+    {
+        var results = await _marketData.SearchInstrumentsAsync(query);
+        return Ok(results);
+    }
+
+    [HttpGet("option-chain")]
+    public async Task<ActionResult<OptionChainDto>> GetOptionChain(
+        [FromQuery] string underlying = "NIFTY", 
+        [FromQuery] string? expiry = null)
+    {
+        var chain = await _marketData.GetOptionChainAsync(underlying, expiry);
+        return Ok(chain);
+    }
+
+    [HttpPost("backtest")]
+    public async Task<ActionResult<BacktestResultDto>> RunBacktest([FromBody] BacktestRequestDto request)
+    {
+        if (request == null || string.IsNullOrWhiteSpace(request.Symbol))
+        {
+            return BadRequest(new { message = "Symbol is required for backtest." });
+        }
+
+        var result = await _marketData.RunHistoricalBacktestAsync(request);
+        return Ok(result);
     }
 
     [HttpGet("status")]

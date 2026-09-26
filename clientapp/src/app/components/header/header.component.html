@@ -31,6 +31,10 @@
       <span class="m-label">POSITIONS</span>
       <span class="m-val mono">{{ status?.activePositionsCount ?? 0 }}</span>
     </div>
+    <div class="metric-item highlight-metric" (click)="onOpenSettings()" style="cursor: pointer;" title="Click to adjust strict Money Limit">
+      <span class="m-label">MONEY LIMIT</span>
+      <span class="m-val mono yellow">₹{{ (status?.maxTotalCapitalLimit ?? 100000) | number:'1.0-0' }}</span>
+    </div>
     <div class="metric-item">
       <span class="m-label">WIN RATE</span>
       <span class="m-val mono">{{ status?.winRate ?? 0 }}%</span>

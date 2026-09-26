@@ -6,7 +6,23 @@
     </div>
 
     <div class="modal-body">
-      <div class="section-title">RISK MANAGEMENT</div>
+      <div class="section-title highlight-title">💰 TOTAL MONEY LIMIT (STRICT CAPITAL CEILING)</div>
+      <div class="capital-box">
+        <p class="section-desc">The bot is strictly prohibited from exceeding this total capital limit. Orders exceeding this limit are instantly blocked.</p>
+        <div class="field-row">
+          <label>Max Total Capital (₹):</label>
+          <input type="number" [(ngModel)]="config.maxTotalCapitalLimit" placeholder="e.g. 50000 or 100000" class="capital-input" />
+        </div>
+        <div class="preset-buttons">
+          <button type="button" class="btn-preset" [class.active]="config.maxTotalCapitalLimit === 25000" (click)="setCapitalPreset(25000)">₹25,000</button>
+          <button type="button" class="btn-preset" [class.active]="config.maxTotalCapitalLimit === 50000" (click)="setCapitalPreset(50000)">₹50,000</button>
+          <button type="button" class="btn-preset" [class.active]="config.maxTotalCapitalLimit === 100000" (click)="setCapitalPreset(100000)">₹1 Lakh</button>
+          <button type="button" class="btn-preset" [class.active]="config.maxTotalCapitalLimit === 200000" (click)="setCapitalPreset(200000)">₹2 Lakh</button>
+          <button type="button" class="btn-preset" [class.active]="config.maxTotalCapitalLimit === 500000" (click)="setCapitalPreset(500000)">₹5 Lakh</button>
+        </div>
+      </div>
+
+      <div class="section-title">RISK MANAGEMENT & ALLOCATION</div>
       <div class="field-row">
         <label>Daily Max Loss Limit (₹):</label>
         <input type="number" [(ngModel)]="config.maxDailyLossLimit" />

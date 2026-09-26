@@ -1,0 +1,175 @@
+<div class="fno-container">
+  <!-- Toast Notification -->
+  <div *ngIf="orderNotification" class="fno-toast">
+    {{ orderNotification }}
+  </div>
+
+  <!-- Header & Underlying Selector -->
+  <div class="fno-top-bar">
+    <div class="underlyings-pill-group">
+      <button 
+        *ngFor="let u of underlyings" 
+        class="underlying-btn" 
+        [class.active]="selectedUnderlying === u.symbol"
+        (click)="selectUnderlying(u.symbol)">
+        <span class="u-name">{{ u.name }}</span>
+        <span class="u-lot">Lot: {{ u.lotSize }}</span>
+      </button>
+    </div>
+
+    <div class="fno-controls">
+      <div class="control-box">
+        <label>EXPIRY</label>
+        <select [(ngModel)]="selectedExpiry" (change)="onExpiryChange()" class="fno-select">
+          <option *ngFor="let exp of optionChain?.availableExpiries" [value]="exp">{{ exp }}</option>
+        </select>
+      </div>
+
+      <div class="control-box">
+        <label>LOTS</label>
+        <div class="lot-stepper">
+          <button (click)="lotsToTrade = lotsToTrade > 1 ? lotsToTrade - 1 : 1">-</button>
+          <span class="lot-val">{{ lotsToTrade }} ({{ (optionChain?.lotSize ?? 25) * lotsToTrade }} Qty)</span>
+          <button (click)="lotsToTrade = lotsToTrade + 1">+</button>
+        </div>
+      </div>
+
+      <button class="btn-refresh" (click)="loadOptionChain()">
+        <span>↻ Refresh Chain</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Key Metrics & Sentiment Bar -->
+  <div *ngIf="optionChain" class="fno-metrics-strip">
+    <div class="metric-card">
+      <span class="m-title">SPOT PRICE</span>
+      <span class="m-value mono yellow">₹{{ optionChain.underlyingSpotPrice | number:'1.2-2' }}</span>
+      <span class="m-sub">{{ optionChain.underlyingSymbol }} Real-Time Feed</span>
+    </div>
+
+    <div class="metric-card">
+      <span class="m-title">ATM STRIKE</span>
+      <span class="m-value mono highlight-strike">{{ optionChain.atmStrike | number:'1.0-0' }}</span>
+      <span class="m-sub">At-The-Money Anchor</span>
+    </div>
+
+    <div class="metric-card">
+      <span class="m-title">PCR (PUT-CALL RATIO)</span>
+      <div class="pcr-row">
+        <span class="m-value mono">{{ optionChain.pcrRatio | number:'1.2-2' }}</span>
+        <span class="sentiment-badge" [ngClass]="getPcrSentiment(optionChain.pcrRatio).cssClass">
+          {{ getPcrSentiment(optionChain.pcrRatio).text }}
+        </span>
+      </div>
+      <span class="m-sub">Total OI Balance</span>
+    </div>
+
+    <div class="metric-card">
+      <span class="m-title">MAX PAIN STRIKE</span>
+      <span class="m-value mono">{{ optionChain.maxPainStrike | number:'1.0-0' }}</span>
+      <span class="m-sub">Expiry Convergence Target</span>
+    </div>
+
+    <div class="metric-card">
+      <span class="m-title">INDIA VIX</span>
+      <span class="m-value mono" [class.vix-high]="optionChain.indiaVix > 18" [class.vix-normal]="optionChain.indiaVix <= 18">
+        {{ optionChain.indiaVix | number:'1.2-2' }}%
+      </span>
+      <span class="m-sub">{{ optionChain.indiaVix > 18 ? 'Elevated Volatility' : 'Normal Regime' }}</span>
+    </div>
+  </div>
+
+  <!-- Strategy Preset Quick Deploy -->
+  <div class="strategy-presets-bar">
+    <div class="preset-label">⚡ 1-CLICK STRATEGIES:</div>
+    <div class="presets-row">
+      <button class="btn-preset-strat bull" (click)="executePresetStrategy('BULL_CALL_SPREAD')">
+        🟢 Bull Call Spread (Buy ATM CE + Sell OTM)
+      </button>
+      <button class="btn-preset-strat bear" (click)="executePresetStrategy('BEAR_PUT_SPREAD')">
+        🔴 Bear Put Spread (Buy ATM PE + Sell OTM)
+      </button>
+      <button class="btn-preset-strat neutral" (click)="executePresetStrategy('SHORT_STRADDLE')">
+        ⚪ Short Straddle (Rangebound Income)
+      </button>
+      <button class="btn-preset-strat hero" (click)="executePresetStrategy('HERO_ZERO')">
+        🚀 Hero-Zero Play (Low Premium OTM)
+      </button>
+    </div>
+  </div>
+
+  <!-- Live Option Chain Table -->
+  <div class="chain-table-wrapper">
+    <div *ngIf="isLoading" class="table-loading-overlay">
+      <div class="spinner"></div>
+      <span>Loading Live Exchange Option Chain...</span>
+    </div>
+
+    <table *ngIf="optionChain" class="option-chain-table">
+      <thead>
+        <tr>
+          <!-- Calls Section -->
+          <th colspan="6" class="th-calls-group">CALLS (CE)</th>
+          <!-- Strike Column -->
+          <th class="th-strike-group">STRIKE</th>
+          <!-- Puts Section -->
+          <th colspan="6" class="th-puts-group">PUTS (PE)</th>
+        </tr>
+        <tr class="sub-headers">
+          <th class="th-calls">OI</th>
+          <th class="th-calls">Volume</th>
+          <th class="th-calls">IV %</th>
+          <th class="th-calls">Delta</th>
+          <th class="th-calls">LTP (₹)</th>
+          <th class="th-calls">Action</th>
+
+          <th class="th-strike">STRIKE</th>
+
+          <th class="th-puts">Action</th>
+          <th class="th-puts">LTP (₹)</th>
+          <th class="th-puts">Delta</th>
+          <th class="th-puts">IV %</th>
+          <th class="th-puts">Volume</th>
+          <th class="th-puts">OI</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let row of optionChain.strikes" 
+            [class.atm-row]="row.isAtm"
+            class="chain-row">
+          
+          <!-- CALLS DATA -->
+          <td class="td-calls oi-cell" [class.itm-cell]="row.call.isInTheMoney">{{ row.call.openInterest | number }}</td>
+          <td class="td-calls" [class.itm-cell]="row.call.isInTheMoney">{{ row.call.volume | number }}</td>
+          <td class="td-calls" [class.itm-cell]="row.call.isInTheMoney">{{ row.call.iv }}%</td>
+          <td class="td-calls greek" [class.itm-cell]="row.call.isInTheMoney">{{ row.call.delta }}</td>
+          <td class="td-calls ltp-cell mono" [class.itm-cell]="row.call.isInTheMoney">
+            ₹{{ row.call.ltp | number:'1.2-2' }}
+          </td>
+          <td class="td-calls btn-cell" [class.itm-cell]="row.call.isInTheMoney">
+            <button class="btn-buy-ce" (click)="quickBuyOption(row.call, 'CE')">BUY CE</button>
+          </td>
+
+          <!-- STRIKE PRICE -->
+          <td class="td-strike mono" [class.atm-strike-cell]="row.isAtm">
+            <span class="strike-val">{{ row.strikePrice | number:'1.0-0' }}</span>
+            <span *ngIf="row.isAtm" class="atm-tag">ATM</span>
+          </td>
+
+          <!-- PUTS DATA -->
+          <td class="td-puts btn-cell" [class.itm-cell]="row.put.isInTheMoney">
+            <button class="btn-buy-pe" (click)="quickBuyOption(row.put, 'PE')">BUY PE</button>
+          </td>
+          <td class="td-puts ltp-cell mono" [class.itm-cell]="row.put.isInTheMoney">
+            ₹{{ row.put.ltp | number:'1.2-2' }}
+          </td>
+          <td class="td-puts greek" [class.itm-cell]="row.put.isInTheMoney">{{ row.put.delta }}</td>
+          <td class="td-puts" [class.itm-cell]="row.put.isInTheMoney">{{ row.put.iv }}%</td>
+          <td class="td-puts" [class.itm-cell]="row.put.isInTheMoney">{{ row.put.volume | number }}</td>
+          <td class="td-puts oi-cell" [class.itm-cell]="row.put.isInTheMoney">{{ row.put.openInterest | number }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

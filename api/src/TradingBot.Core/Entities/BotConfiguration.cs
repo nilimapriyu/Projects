@@ -17,6 +17,9 @@ public class BotConfiguration
     public decimal VirtualStartingBalance { get; set; } = 100000m;
 
     [Column(TypeName = "decimal(18, 4)")]
+    public decimal MaxTotalCapitalLimit { get; set; } = 100000m;
+
+    [Column(TypeName = "decimal(18, 4)")]
     public decimal CurrentBalance { get; set; } = 100000m;
 
     [Column(TypeName = "decimal(18, 4)")]

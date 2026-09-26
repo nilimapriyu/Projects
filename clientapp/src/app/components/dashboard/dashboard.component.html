@@ -9,7 +9,7 @@
     (openSettings)="isSettingsOpen = true">
   </app-header>
 
-  <!-- 3 Main Tabs Navigation Bar -->
+  <!-- 4 Main Tabs Navigation Bar -->
   <div class="nav-tabs-bar">
     <div class="tabs-group">
       <button 
@@ -27,7 +27,16 @@
         (click)="selectTab('testing')">
         <span class="tab-dot test-dot"></span>
         <span class="tab-title">Perform with Testing Env</span>
-        <span class="tab-badge test-badge">🧪 ₹100K SIM</span>
+        <span class="tab-badge test-badge">🧪 HISTORICAL BACKTEST</span>
+      </button>
+
+      <button 
+        class="tab-btn fno-tab-btn" 
+        [class.active]="activeTab === 'fno'"
+        (click)="selectTab('fno')">
+        <span class="tab-icon">⚡</span>
+        <span class="tab-title">F&O Desk</span>
+        <span class="tab-badge fno-badge">NIFTY / BANKNIFTY</span>
       </button>
 
       <button 
@@ -52,27 +61,115 @@
     </div>
   </div>
 
-  <!-- Views: Tab 1 & Tab 2 (Trading Cockpit) -->
+  <!-- Historical Date Range & Replay Bar for Testing Env -->
+  <div *ngIf="activeTab === 'testing'" class="historical-control-strip">
+    <div class="strip-header">
+      <div class="strip-title">
+        <span class="icon">📅</span>
+        <span class="title-bold">HISTORICAL PERIOD SELECTOR & BOT STRATEGY BACKTEST</span>
+      </div>
+      <div class="presets-row">
+        <span class="preset-label">Quick Presets:</span>
+        <button class="btn-preset-date" (click)="setPresetDateRange('LAST_MONTH_25')">25th of Last Month</button>
+        <button class="btn-preset-date" (click)="setPresetDateRange('LAST_7_DAYS')">Last 7 Days</button>
+        <button class="btn-preset-date" (click)="setPresetDateRange('LAST_30_DAYS')">Last 30 Days</button>
+      </div>
+    </div>
+
+    <div class="strip-body">
+      <div class="date-input-group">
+        <label>START DATE:</label>
+        <input type="date" [(ngModel)]="testStartDate" class="date-picker-input" />
+      </div>
+
+      <div class="date-input-group">
+        <label>END DATE:</label>
+        <input type="date" [(ngModel)]="testEndDate" class="date-picker-input" />
+      </div>
+
+      <div class="date-input-group">
+        <label>INTERVAL:</label>
+        <select [(ngModel)]="testInterval" class="interval-select">
+          <option value="1m">1m</option>
+          <option value="5m">5m</option>
+          <option value="15m">15m</option>
+          <option value="1h">1h</option>
+          <option value="1d">1d</option>
+        </select>
+      </div>
+
+      <div class="date-input-group">
+        <label>TEST CAPITAL (₹):</label>
+        <input type="number" [(ngModel)]="testCapital" class="capital-input-mini" />
+      </div>
+
+      <button class="btn-run-backtest" [disabled]="isRunningBacktest" (click)="runHistoricalTest()">
+        <span *ngIf="!isRunningBacktest">🚀 Run Historical Test on {{ selectedSymbol }}</span>
+        <span *ngIf="isRunningBacktest">⏳ Simulating Strategy...</span>
+      </button>
+
+      <button *ngIf="isBacktestMode" class="btn-reset-live" (click)="resetToLiveMarketFeed()">
+        ↺ Reset to Realtime Live Feed
+      </button>
+    </div>
+
+    <!-- Backtest Performance Results Strip -->
+    <div *ngIf="backtestResult" class="backtest-results-panel">
+      <div class="res-card pnl-card" [class.positive]="backtestResult.netProfitLoss >= 0" [class.negative]="backtestResult.netProfitLoss < 0">
+        <span class="res-label">NET PROFIT / LOSS</span>
+        <span class="res-val mono">{{ backtestResult.netProfitLoss >= 0 ? '+' : '' }}₹{{ backtestResult.netProfitLoss | number:'1.2-2' }}</span>
+        <span class="res-sub">({{ backtestResult.netProfitLossPercent >= 0 ? '+' : '' }}{{ backtestResult.netProfitLossPercent }}%)</span>
+      </div>
+
+      <div class="res-card">
+        <span class="res-label">WIN RATE</span>
+        <span class="res-val mono">{{ backtestResult.winRate }}%</span>
+        <span class="res-sub">{{ backtestResult.winningTrades }} Wins / {{ backtestResult.losingTrades }} Losses</span>
+      </div>
+
+      <div class="res-card">
+        <span class="res-label">TOTAL TRADES</span>
+        <span class="res-val mono">{{ backtestResult.totalTrades }}</span>
+        <span class="res-sub">Across {{ backtestResult.totalCandles }} Real Candles</span>
+      </div>
+
+      <div class="res-card">
+        <span class="res-label">MAX DRAWDOWN</span>
+        <span class="res-val mono red">-{{ backtestResult.maxDrawdownPercent }}%</span>
+        <span class="res-sub">Peak to Trough Risk</span>
+      </div>
+
+      <div class="res-card">
+        <span class="res-label">CAPITAL GROWTH</span>
+        <span class="res-val mono">₹{{ backtestResult.finalCapital | number:'1.0-0' }}</span>
+        <span class="res-sub">Started ₹{{ backtestResult.initialCapital | number:'1.0-0' }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Views: Tab 1 & Tab 2 (Live & Testing Trading Cockpit) -->
   <ng-container *ngIf="activeTab === 'live' || activeTab === 'testing'">
     <!-- Environment Context Banner -->
     <div class="env-banner" [class.banner-live]="activeTab === 'live'" [class.banner-testing]="activeTab === 'testing'">
       <div class="env-banner-left">
-        <span class="env-flag">{{ activeTab === 'live' ? '🔴 LIVE TRADING MODE (REAL CAPITAL)' : '🧪 TESTING / PAPER ENVIRONMENT (VIRTUAL CAPITAL)' }}</span>
+        <span class="env-flag">{{ activeTab === 'live' ? '🔴 LIVE TRADING MODE (REAL CAPITAL)' : '🧪 TESTING / PAPER ENVIRONMENT (HISTORICAL REPLAY & SIM)' }}</span>
         <span class="env-desc">
           {{ activeTab === 'live' 
             ? 'Orders routed live to Angel One SmartAPI. Consuming genuine NSE market quotes and candles.' 
-            : 'Simulation engine testing strategies against 100% REAL-TIME NSE quotes with ₹100,000 virtual balance.' }}
+            : (isBacktestMode 
+                ? 'Displaying REAL historical candles for selected past date. Strategy evaluated on actual historical quotes.'
+                : 'Testing strategies against 100% REAL-TIME NSE exchange feed with simulated paper account.') }}
         </span>
       </div>
       <div class="env-banner-right">
         <span class="data-guarantee-pill">
-          ✓ Verified Real Market Feed (Zero Synthetic Ticks)
+          {{ isBacktestMode ? '✓ Historical Real NSE Exchange Candles Loaded' : '✓ Verified Real Market Feed (Zero Synthetic Ticks)' }}
         </span>
       </div>
     </div>
 
     <main class="cockpit-grid">
-      <!-- Left Column: Watchlist -->
+      <!-- Left Column: Watchlist & Universal Search -->
       <aside class="grid-col watchlist-col">
         <app-watchlist 
           [watchlist]="watchlist"
@@ -94,7 +191,48 @@
           </app-chart>
         </div>
 
-        <div class="bottom-split-section">
+        <!-- Backtest Trade Log Table (shown if backtest executed) -->
+        <div *ngIf="isBacktestMode && backtestResult && backtestResult.trades.length > 0" class="backtest-trades-section">
+          <div class="section-title-bar">
+            <span>HISTORICAL TRADE REPLAY LOG ({{ backtestResult.trades.length }} Simulated Executions)</span>
+          </div>
+          <div class="trades-table-wrapper">
+            <table class="trades-table">
+              <thead>
+                <tr>
+                  <th>Entry Time</th>
+                  <th>Exit Time</th>
+                  <th>Side</th>
+                  <th>Entry Price</th>
+                  <th>Exit Price</th>
+                  <th>Qty</th>
+                  <th>P&L (₹)</th>
+                  <th>P&L %</th>
+                  <th>Exit Reason</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let t of backtestResult.trades">
+                  <td>{{ t.entryTime | date:'dd/MM HH:mm' }}</td>
+                  <td>{{ t.exitTime | date:'dd/MM HH:mm' }}</td>
+                  <td><span class="side-badge buy">{{ t.side }}</span></td>
+                  <td class="mono">₹{{ t.entryPrice | number:'1.2-2' }}</td>
+                  <td class="mono">₹{{ t.exitPrice | number:'1.2-2' }}</td>
+                  <td>{{ t.quantity }}</td>
+                  <td class="mono font-bold" [class.green]="t.profitLoss >= 0" [class.red]="t.profitLoss < 0">
+                    {{ t.profitLoss >= 0 ? '+' : '' }}₹{{ t.profitLoss | number:'1.2-2' }}
+                  </td>
+                  <td class="mono font-bold" [class.green]="t.profitLossPercent >= 0" [class.red]="t.profitLossPercent < 0">
+                    {{ t.profitLossPercent >= 0 ? '+' : '' }}{{ t.profitLossPercent }}%
+                  </td>
+                  <td class="exit-reason-text">{{ t.exitReason }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="bottom-split-section" *ngIf="!isBacktestMode">
           <div class="bottom-pane">
             <app-positions 
               [positions]="positions"
@@ -114,7 +252,14 @@
     </main>
   </ng-container>
 
-  <!-- View: Tab 3 (Transactions Full View) -->
+  <!-- View: Tab 3 (Dedicated F&O Desk) -->
+  <ng-container *ngIf="activeTab === 'fno'">
+    <div class="fno-tab-container">
+      <app-fno-desk></app-fno-desk>
+    </div>
+  </ng-container>
+
+  <!-- View: Tab 4 (Transactions Full View) -->
   <ng-container *ngIf="activeTab === 'transactions'">
     <div class="transactions-view-container">
       <app-transactions 

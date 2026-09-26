@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { BotConfig, BotStatus, Candle, MarketQuote, Order, Position, TradingSignal, WatchlistItem } from '../models/trading.models';
+import { BacktestRequest, BacktestResult, BotConfig, BotStatus, Candle, MarketQuote, MarketSearchItem, OptionChainData, Order, Position, TradingSignal, WatchlistItem } from '../models/trading.models';
 import { THIRD_PARTY_APIS } from '../constants/third-party-api.constants';
 
 @Injectable({
@@ -60,11 +60,30 @@ export class ApiService {
     return this.http.get<Candle[]>(`${this.baseUrl}/market/candles?symbol=${encodeURIComponent(symbol)}&interval=${interval}&count=${count}`);
   }
 
+  getCandlesDateRange(symbol: string, interval: string, startDate: string, endDate: string): Observable<Candle[]> {
+    return this.http.get<Candle[]>(`${this.baseUrl}/market/candles?symbol=${encodeURIComponent(symbol)}&interval=${interval}&startDate=${encodeURIComponent(startDate)}&endDate=${encodeURIComponent(endDate)}`);
+  }
+
   getQuote(symbol: string): Observable<MarketQuote> {
     return this.http.get<MarketQuote>(`${this.baseUrl}/market/quote?symbol=${encodeURIComponent(symbol)}`);
   }
 
   getMarketStatus(): Observable<{ isMarketOpen: boolean; marketStatusText: string }> {
     return this.http.get<{ isMarketOpen: boolean; marketStatusText: string }>(`${this.baseUrl}/market/status`);
+  }
+
+  searchInstruments(query: string = ''): Observable<MarketSearchItem[]> {
+    return this.http.get<MarketSearchItem[]>(`${this.baseUrl}/market/search?query=${encodeURIComponent(query)}`);
+  }
+
+  getOptionChain(underlying: string = 'NIFTY', expiry?: string): Observable<OptionChainData> {
+    const url = expiry 
+      ? `${this.baseUrl}/market/option-chain?underlying=${encodeURIComponent(underlying)}&expiry=${encodeURIComponent(expiry)}`
+      : `${this.baseUrl}/market/option-chain?underlying=${encodeURIComponent(underlying)}`;
+    return this.http.get<OptionChainData>(url);
+  }
+
+  runBacktest(request: BacktestRequest): Observable<BacktestResult> {
+    return this.http.post<BacktestResult>(`${this.baseUrl}/market/backtest`, request);
   }
 }

@@ -66,6 +66,20 @@ public static class DbInitializer
                     }
                 }
 
+                // Step 2.5: Safe check for MaxTotalCapitalLimit column on Configurations
+                try
+                {
+                    await context.Database.ExecuteSqlRawAsync(@"
+                        IF COL_LENGTH('Configurations', 'MaxTotalCapitalLimit') IS NULL
+                        BEGIN
+                            ALTER TABLE Configurations ADD MaxTotalCapitalLimit decimal(18, 4) NOT NULL DEFAULT 100000;
+                        END");
+                }
+                catch (Exception colEx)
+                {
+                    logger.LogDebug("Column check note: {Message}", colEx.Message);
+                }
+
                 // Step 3: Verify baseline seed data exists
                 await SeedInitialDataAsync(context, logger);
                 return; // Successfully completed

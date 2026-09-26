@@ -123,6 +123,7 @@ export interface BotConfig {
   id: number;
   isBotActive: boolean;
   mode: TradingMode;
+  maxTotalCapitalLimit?: number;
   virtualStartingBalance: number;
   currentBalance: number;
   maxCapitalPerTrade: number;
@@ -141,6 +142,9 @@ export interface BotStatus {
   isActive: boolean;
   mode: TradingMode;
   totalBalance: number;
+  maxTotalCapitalLimit?: number;
+  deployedCapital?: number;
+  availableCapital?: number;
   dayPnL: number;
   activePositionsCount: number;
   totalTradesToday: number;
@@ -151,3 +155,92 @@ export interface BotStatus {
   marketStatusText?: string;
   lastUpdated: string;
 }
+
+export interface MarketSearchItem {
+  symbol: string;
+  name: string;
+  exchange: string;
+  instrumentType: string;
+  instrumentToken: string;
+  lastPrice: number;
+  changePercent: number;
+  lotSize: number;
+}
+
+export interface OptionContract {
+  contractSymbol: string;
+  optionType: 'CE' | 'PE';
+  strikePrice: number;
+  ltp: number;
+  changePercent: number;
+  iv: number;
+  openInterest: number;
+  changeInOpenInterest: number;
+  volume: number;
+  delta: number;
+  theta: number;
+  gamma: number;
+  vega: number;
+  isInTheMoney: boolean;
+}
+
+export interface OptionStrikeRow {
+  strikePrice: number;
+  isAtm: boolean;
+  call: OptionContract;
+  put: OptionContract;
+}
+
+export interface OptionChainData {
+  underlyingSymbol: string;
+  underlyingSpotPrice: number;
+  atmStrike: number;
+  lotSize: number;
+  expiryDate: string;
+  availableExpiries: string[];
+  pcrRatio: number;
+  maxPainStrike: number;
+  indiaVix: number;
+  strikes: OptionStrikeRow[];
+}
+
+export interface BacktestRequest {
+  symbol: string;
+  interval: string;
+  startDate?: string;
+  endDate?: string;
+  initialCapital: number;
+}
+
+export interface BacktestTrade {
+  entryTime: string;
+  exitTime: string;
+  side: string;
+  entryPrice: number;
+  exitPrice: number;
+  quantity: number;
+  profitLoss: number;
+  profitLossPercent: number;
+  strategy: string;
+  exitReason: string;
+}
+
+export interface BacktestResult {
+  symbol: string;
+  interval: string;
+  startDate: string;
+  endDate: string;
+  totalCandles: number;
+  totalTrades: number;
+  winningTrades: number;
+  losingTrades: number;
+  winRate: number;
+  initialCapital: number;
+  finalCapital: number;
+  netProfitLoss: number;
+  netProfitLossPercent: number;
+  maxDrawdownPercent: number;
+  candles: Candle[];
+  trades: BacktestTrade[];
+}
+
