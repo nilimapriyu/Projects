@@ -1,7 +1,9 @@
 import { Component, Input, OnChanges, SimpleChanges, ElementRef, ViewChild, AfterViewInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { createChart, CandlestickSeries, IChartApi, ISeriesApi, CandlestickData, Time } from 'lightweight-charts';
-import { Candle, MarketQuote } from '../../core/models/trading.models';
+import { MarketQuote } from '../../core/models/trading.models';
+import { THIRD_PARTY_APIS } from '../../core/constants/third-party-api.constants';
+
+declare const TradingView: any;
 
 @Component({
   selector: 'app-chart',
@@ -15,95 +17,96 @@ export class ChartComponent implements AfterViewInit, OnChanges, OnDestroy {
 
   @Input() symbol: string = 'RELIANCE';
   @Input() quote?: MarketQuote;
-  @Input() candles: Candle[] = [];
+  @Input() candles: any[] = [];
 
-  private chart?: IChartApi;
-  private candleSeries?: ISeriesApi<'Candlestick'>;
-  public activeInterval: string = '5m';
+  public activeInterval: string = THIRD_PARTY_APIS.TRADINGVIEW.DEFAULT_INTERVAL;
+  public containerId: string = 'tradingview_widget_box';
+  private widgetInstance: any = null;
+
+  public updateLiveCandle(_candle: any): void {
+    // TradingView Advanced Widget streams live ticks directly from its exchange feed
+  }
 
   ngAfterViewInit(): void {
-    this.initChart();
+    this.ensureScriptAndRender();
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['candles'] && this.candleSeries && this.candles.length > 0) {
-      this.updateChartData();
+    if (changes['symbol'] && !changes['symbol'].firstChange) {
+      this.ensureScriptAndRender();
     }
-  }
-
-  private initChart(): void {
-    if (!this.chartContainer) return;
-
-    this.chart = createChart(this.chartContainer.nativeElement, {
-      layout: {
-        background: { color: '#090d16' },
-        textColor: '#94a3b8',
-      },
-      grid: {
-        vertLines: { color: '#172033' },
-        horzLines: { color: '#172033' },
-      },
-      crosshair: {
-        vertLine: { color: '#334155', width: 1, style: 2 },
-        horzLine: { color: '#334155', width: 1, style: 2 },
-      },
-      timeScale: {
-        timeVisible: true,
-        secondsVisible: false,
-        borderColor: '#1e293b'
-      },
-      rightPriceScale: {
-        borderColor: '#1e293b'
-      },
-      autoSize: true
-    });
-
-    this.candleSeries = this.chart.addSeries(CandlestickSeries, {
-      upColor: '#10b981',
-      downColor: '#ef4444',
-      borderVisible: false,
-      wickUpColor: '#10b981',
-      wickDownColor: '#ef4444'
-    });
-
-    if (this.candles.length > 0) {
-      this.updateChartData();
-    }
-  }
-
-  private updateChartData(): void {
-    if (!this.candleSeries || this.candles.length === 0) return;
-
-    const data: CandlestickData<Time>[] = this.candles.map(c => ({
-      time: (typeof c.time === 'string' ? Math.floor(new Date(c.time).getTime() / 1000) : c.time) as Time,
-      open: c.open,
-      high: c.high,
-      low: c.low,
-      close: c.close
-    }));
-
-    // Ensure sorted by time
-    data.sort((a, b) => Number(a.time) - Number(b.time));
-    this.candleSeries.setData(data);
-  }
-
-  public updateLiveCandle(candle: Candle): void {
-    if (!this.candleSeries) return;
-
-    this.candleSeries.update({
-      time: (typeof candle.time === 'string' ? Math.floor(new Date(candle.time).getTime() / 1000) : candle.time) as Time,
-      open: candle.open,
-      high: candle.high,
-      low: candle.low,
-      close: candle.close
-    });
   }
 
   public setInterval(interval: string): void {
     this.activeInterval = interval;
+    this.ensureScriptAndRender();
+  }
+
+  private ensureScriptAndRender(): void {
+    if (typeof TradingView !== 'undefined') {
+      this.renderWidget();
+    } else {
+      const existing = document.getElementById('tv-script-tag');
+      if (!existing) {
+        const script = document.createElement('script');
+        script.id = 'tv-script-tag';
+        script.type = 'text/javascript';
+        script.src = THIRD_PARTY_APIS.TRADINGVIEW.WIDGET_SCRIPT_URL;
+        script.async = true;
+        script.onload = () => this.renderWidget();
+        document.head.appendChild(script);
+      } else {
+        existing.addEventListener('load', () => this.renderWidget());
+      }
+    }
+  }
+
+  private renderWidget(): void {
+    const el = document.getElementById(this.containerId);
+    if (el) {
+      el.innerHTML = '';
+    }
+
+    const formattedSymbol = THIRD_PARTY_APIS.TRADINGVIEW.formatSymbol(this.symbol);
+
+    try {
+      this.widgetInstance = new TradingView.widget({
+        autosize: true,
+        symbol: formattedSymbol,
+        interval: this.activeInterval,
+        timezone: THIRD_PARTY_APIS.TRADINGVIEW.DEFAULT_TIMEZONE,
+        theme: THIRD_PARTY_APIS.TRADINGVIEW.DEFAULT_THEME,
+        style: '1', // Candlestick chart
+        locale: THIRD_PARTY_APIS.TRADINGVIEW.LOCALE,
+        toolbar_bg: '#090d16',
+        enable_publishing: false,
+        hide_top_toolbar: false,
+        hide_legend: false,
+        save_image: false,
+        container_id: this.containerId,
+        studies: [...THIRD_PARTY_APIS.TRADINGVIEW.STUDIES],
+        allow_symbol_change: true,
+        withdateranges: true,
+        details: true,
+        hotlist: false,
+        calendar: false,
+        show_popup_button: true,
+        popup_width: '1000',
+        popup_height: '650',
+        overrides: {
+          'paneProperties.background': '#090d16',
+          'paneProperties.vertGridProperties.color': '#172033',
+          'paneProperties.horzGridProperties.color': '#172033',
+          'symbolWatermarkProperties.transparency': 90,
+          'scalesProperties.textColor': '#94a3b8'
+        }
+      });
+    } catch (err) {
+      console.warn('TradingView Widget Render Exception:', err);
+    }
   }
 
   ngOnDestroy(): void {
-    this.chart?.remove();
+    this.widgetInstance = null;
   }
 }

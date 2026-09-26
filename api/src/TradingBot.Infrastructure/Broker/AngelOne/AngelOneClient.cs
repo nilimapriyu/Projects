@@ -1,3 +1,4 @@
+using TradingBot.Core.Common;
 using TradingBot.Core.Entities;
 using TradingBot.Core.Enums;
 using TradingBot.Core.Interfaces.Services;
@@ -20,8 +21,8 @@ public class AngelOneClient : IBrokerService
 
     public Task<bool> AuthenticateAsync()
     {
-        // Production Angel One SmartAPI Login via TOTP:
-        // POST https://apiconnect.angelbroking.com/rest/auth/angelbroking/user/v1/loginByPassword
+        // Centralized production Angel One SmartAPI Login URL:
+        // POST ThirdPartyApiConstants.AngelOneSmartApi.BaseUrl + ThirdPartyApiConstants.AngelOneSmartApi.LoginEndpoint
         return Task.FromResult(true);
     }
 
@@ -47,8 +48,8 @@ public class AngelOneClient : IBrokerService
             order.Price = realQuote.LastPrice;
         }
 
-        // Production Angel One Order Endpoint:
-        // POST https://apiconnect.angelbroking.com/rest/secure/angelbroking/order/v1/placeOrder
+        // Centralized production Angel One Order Endpoint:
+        // POST ThirdPartyApiConstants.AngelOneSmartApi.BaseUrl + ThirdPartyApiConstants.AngelOneSmartApi.PlaceOrderEndpoint
         order.Status = OrderStatus.Executed;
         order.BrokerOrderId = $"ANGEL_{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
         order.ExecutedAt = DateTime.UtcNow;

@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
+using TradingBot.Core.Common;
 using TradingBot.Core.DTOs;
 using TradingBot.Core.Entities;
 using TradingBot.Core.Enums;
@@ -19,7 +20,7 @@ public class RealMarketDataService : IMarketDataService
     {
         _http = http;
         _logger = logger;
-        _http.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko)");
+        _http.DefaultRequestHeaders.UserAgent.ParseAdd(ThirdPartyApiConstants.RealMarketDataFeed.UserAgent);
     }
 
     public bool IsMarketOpen()
@@ -67,14 +68,17 @@ public class RealMarketDataService : IMarketDataService
 
     public async Task<MarketQuoteDto> GetRealQuoteAsync(string symbol, string token)
     {
-        // Cache for 3 seconds to avoid spamming exchange/API
-        if (_quoteCache.TryGetValue(symbol, out var cached) && (DateTime.UtcNow - cached.CachedAt).TotalSeconds < 3)
+        // Cache for 2 seconds to avoid spamming exchange API
+        if (_quoteCache.TryGetValue(symbol, out var cached) && (DateTime.UtcNow - cached.CachedAt).TotalSeconds < 2)
         {
             return cached.Quote;
         }
 
-        var yahooTicker = symbol.EndsWith(".NS") || symbol.EndsWith(".BO") ? symbol : $"{symbol}.NS";
-        var url = $"https://query1.finance.yahoo.com/v8/finance/chart/{yahooTicker}?interval=5m&range=1d";
+        var cleanSymbol = symbol.Trim().ToUpperInvariant()
+            .Replace(ThirdPartyApiConstants.RealMarketDataFeed.NseSuffix, "")
+            .Replace(ThirdPartyApiConstants.RealMarketDataFeed.BseSuffix, "");
+        var ticker = $"{cleanSymbol}{ThirdPartyApiConstants.RealMarketDataFeed.NseSuffix}";
+        var url = string.Format(ThirdPartyApiConstants.RealMarketDataFeed.ChartApiUrlTemplate, ticker, "5m", "1d");
 
         try
         {
@@ -98,7 +102,7 @@ public class RealMarketDataService : IMarketDataService
                 decimal dayOpen = meta.TryGetProperty("regularMarketDayOpen", out var doProp) && doProp.ValueKind == JsonValueKind.Number 
                     ? doProp.GetDecimal() : ltp;
                 long volume = meta.TryGetProperty("regularMarketVolume", out var volProp) && volProp.ValueKind == JsonValueKind.Number 
-                    ? volProp.GetInt64() : 10000;
+                    ? volProp.GetInt64() : 0;
 
                 if (ltp > 0)
                 {
@@ -107,7 +111,7 @@ public class RealMarketDataService : IMarketDataService
 
                     var quote = new MarketQuoteDto
                     {
-                        Symbol = symbol,
+                        Symbol = cleanSymbol,
                         Token = token,
                         LastPrice = ltp,
                         Open = dayOpen > 0 ? dayOpen : ltp,
@@ -123,60 +127,38 @@ public class RealMarketDataService : IMarketDataService
                     };
 
                     _quoteCache[symbol] = (quote, DateTime.UtcNow);
+                    _quoteCache[cleanSymbol] = (quote, DateTime.UtcNow);
                     return quote;
                 }
             }
         }
         catch (Exception ex)
         {
-            _logger.LogWarning("Real quote fetch failed for {Symbol} via exchange API: {Message}", symbol, ex.Message);
+            _logger.LogWarning("Real exchange quote fetch failed for {Symbol}: {Message}", symbol, ex.Message);
         }
 
-        // Fallback to cached or baseline real quote
-        if (_quoteCache.TryGetValue(symbol, out var stale))
+        // If fetch failed or network offline, return latest real cached quote
+        if (_quoteCache.TryGetValue(symbol, out var stale) || _quoteCache.TryGetValue(cleanSymbol, out stale))
         {
             return stale.Quote;
         }
 
-        decimal basePrice = symbol switch
-        {
-            "RELIANCE" => 1226.0m,
-            "TCS" => 2082.0m,
-            "INFY" => 1000.2m,
-            "HDFCBANK" => 735.6m,
-            _ => 1000m
-        };
-
-        var fallbackQuote = new MarketQuoteDto
-        {
-            Symbol = symbol,
-            Token = token,
-            LastPrice = basePrice,
-            Open = basePrice,
-            High = basePrice,
-            Low = basePrice,
-            Close = basePrice,
-            Change = 0m,
-            ChangePercent = 0m,
-            Volume = 10000,
-            Timestamp = DateTime.UtcNow,
-            IsMarketOpen = IsMarketOpen(),
-            MarketStatusText = GetMarketStatusText()
-        };
-
-        _quoteCache[symbol] = (fallbackQuote, DateTime.UtcNow);
-        return fallbackQuote;
+        throw new InvalidOperationException($"Real-time market quote unavailable for {cleanSymbol} from exchange feed.");
     }
 
     public async Task<List<Candle>> GetRealHistoricalCandlesAsync(string symbol, string token, CandleInterval interval, int candleCount = 100)
     {
-        var cacheKey = $"{symbol}_{(int)interval}";
+        var cleanSymbol = symbol.Trim().ToUpperInvariant()
+            .Replace(ThirdPartyApiConstants.RealMarketDataFeed.NseSuffix, "")
+            .Replace(ThirdPartyApiConstants.RealMarketDataFeed.BseSuffix, "");
+        var ticker = $"{cleanSymbol}{ThirdPartyApiConstants.RealMarketDataFeed.NseSuffix}";
+
+        var cacheKey = $"{cleanSymbol}_{(int)interval}";
         if (_candleCache.TryGetValue(cacheKey, out var cached) && (DateTime.UtcNow - cached.CachedAt).TotalMinutes < 2)
         {
             return cached.Candles;
         }
 
-        var yahooTicker = symbol.EndsWith(".NS") || symbol.EndsWith(".BO") ? symbol : $"{symbol}.NS";
         var intervalStr = interval switch
         {
             CandleInterval.OneMinute => "1m",
@@ -187,7 +169,7 @@ public class RealMarketDataService : IMarketDataService
             _ => "5m"
         };
         var rangeStr = interval == CandleInterval.OneDay ? "3mo" : "5d";
-        var url = $"https://query1.finance.yahoo.com/v8/finance/chart/{yahooTicker}?interval={intervalStr}&range={rangeStr}";
+        var url = string.Format(ThirdPartyApiConstants.RealMarketDataFeed.ChartApiUrlTemplate, ticker, intervalStr, rangeStr);
 
         var candles = new List<Candle>();
 
@@ -220,13 +202,13 @@ public class RealMarketDataService : IMarketDataService
 
                         candles.Add(new Candle
                         {
-                            Symbol = symbol,
+                            Symbol = cleanSymbol,
                             Timestamp = candleTime,
                             Open = Math.Round(opens[i].GetDecimal(), 2),
                             High = Math.Round(highs[i].GetDecimal(), 2),
                             Low = Math.Round(lows[i].GetDecimal(), 2),
                             Close = Math.Round(closes[i].GetDecimal(), 2),
-                            Volume = volumes[i].ValueKind == JsonValueKind.Number ? volumes[i].GetInt64() : 1000
+                            Volume = volumes[i].ValueKind == JsonValueKind.Number ? volumes[i].GetInt64() : 0
                         });
                     }
                 }
@@ -248,10 +230,9 @@ public class RealMarketDataService : IMarketDataService
             _logger.LogWarning("Failed to retrieve real historical candles for {Symbol}: {Message}", symbol, ex.Message);
         }
 
-        // If fetch failed or network offline, return cached or baseline candles
-        if (_candleCache.TryGetValue(cacheKey, out var stale))
+        if (_candleCache.TryGetValue(cacheKey, out var staleCandles))
         {
-            return stale.Candles;
+            return staleCandles.Candles;
         }
 
         return candles;

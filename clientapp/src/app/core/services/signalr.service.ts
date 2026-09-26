@@ -2,13 +2,14 @@ import { Injectable } from '@angular/core';
 import * as signalR from '@microsoft/signalr';
 import { Subject, Observable } from 'rxjs';
 import { BotStatus, Candle, MarketQuote, Order, Position, TradingSignal } from '../models/trading.models';
+import { THIRD_PARTY_APIS } from '../constants/third-party-api.constants';
 
 @Injectable({
   providedIn: 'root'
 })
 export class SignalRService {
   private hubConnection?: signalR.HubConnection;
-  private readonly hubUrl = 'http://localhost:5000/hubs/trading';
+  private readonly hubUrl = THIRD_PARTY_APIS.BACKEND_API.SIGNALR_HUB;
 
   public quote$ = new Subject<MarketQuote>();
   public signal$ = new Subject<TradingSignal>();

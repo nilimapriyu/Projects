@@ -2,12 +2,13 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { BotConfig, BotStatus, Candle, MarketQuote, Order, Position, TradingSignal, WatchlistItem } from '../models/trading.models';
+import { THIRD_PARTY_APIS } from '../constants/third-party-api.constants';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ApiService {
-  private readonly baseUrl = 'http://localhost:5000/api';
+  private readonly baseUrl = THIRD_PARTY_APIS.BACKEND_API.BASE_URL;
 
   constructor(private http: HttpClient) { }
 
