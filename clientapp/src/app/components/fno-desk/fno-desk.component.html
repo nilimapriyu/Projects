@@ -112,9 +112,14 @@
           </div>
         </div>
 
-        <button class="btn-execute-ai" (click)="executeAiSuggestedTrade()">
-          ⚡ EXECUTE AI SUGGESTION ({{ aiSuggestion.recommendedLots }} Lots)
-        </button>
+        <div class="ai-card-btn-row">
+          <button class="btn-execute-ai" (click)="executeAiSuggestedTrade()">
+            ⚡ EXECUTE AI SUGGESTION ({{ aiSuggestion.recommendedLots }} Lots)
+          </button>
+          <button class="btn-show-ai-chart" (click)="openAiContractChart()" title="View Option Chart with Buy/Sell Signals">
+            📈 Show Chart & AI Signals
+          </button>
+        </div>
       </div>
     </div>
 
@@ -127,8 +132,11 @@
 
   <!-- Key Metrics & Sentiment Bar -->
   <div *ngIf="optionChain" class="fno-metrics-strip">
-    <div class="metric-card">
-      <span class="m-title">SPOT PRICE</span>
+    <div class="metric-card clickable-metric" (click)="openSpotChart()" title="Click to view Live Spot Chart">
+      <div class="m-title-row">
+        <span class="m-title">SPOT PRICE</span>
+        <span class="m-chart-badge">📈 Chart</span>
+      </div>
       <span class="m-value mono yellow">₹{{ optionChain.underlyingSpotPrice | number:'1.2-2' }}</span>
       <span class="m-sub">{{ optionChain.underlyingSymbol }} Real-Time Feed</span>
     </div>
@@ -232,20 +240,34 @@
           <td class="td-calls ltp-cell mono" [class.itm-cell]="row.call.isInTheMoney">
             ₹{{ row.call.ltp | number:'1.2-2' }}
           </td>
+          <!-- CALLS ACTION CELL -->
           <td class="td-calls btn-cell" [class.itm-cell]="row.call.isInTheMoney">
-            <button class="btn-buy-ce" (click)="quickBuyOption(row.call, 'CE')">BUY CE</button>
+            <div class="action-btn-group">
+              <button class="btn-buy-ce" (click)="quickBuyOption(row.call, 'CE')" title="Quick Buy Call">BUY CE</button>
+              <button class="btn-show-chart" (click)="openContractChart(row.call, 'CE', row.strikePrice)" title="Show Chart & Buy/Sell Suggestion">
+                📈 Chart
+              </button>
+            </div>
           </td>
 
-          <!-- STRIKE PRICE -->
+          <!-- STRIKE PRICE (CLICKABLE FOR CHART) -->
           <td class="td-strike mono" [class.atm-strike-cell]="row.isAtm">
-            <span class="strike-val">{{ row.strikePrice | number:'1.0-0' }}</span>
-            <span *ngIf="row.isAtm" class="atm-tag">ATM</span>
+            <div class="strike-cell-wrap" (click)="openContractChart(row.call, 'CE', row.strikePrice)" title="Click to view Strike Chart & Signals">
+              <span class="strike-val">{{ row.strikePrice | number:'1.0-0' }}</span>
+              <span *ngIf="row.isAtm" class="atm-tag">ATM</span>
+            </div>
           </td>
 
-          <!-- PUTS DATA -->
+          <!-- PUTS ACTION CELL -->
           <td class="td-puts btn-cell" [class.itm-cell]="row.put.isInTheMoney">
-            <button class="btn-buy-pe" (click)="quickBuyOption(row.put, 'PE')">BUY PE</button>
+            <div class="action-btn-group">
+              <button class="btn-buy-pe" (click)="quickBuyOption(row.put, 'PE')" title="Quick Buy Put">BUY PE</button>
+              <button class="btn-show-chart" (click)="openContractChart(row.put, 'PE', row.strikePrice)" title="Show Chart & Buy/Sell Suggestion">
+                📈 Chart
+              </button>
+            </div>
           </td>
+          <!-- PUTS DATA -->
           <td class="td-puts ltp-cell mono" [class.itm-cell]="row.put.isInTheMoney">
             ₹{{ row.put.ltp | number:'1.2-2' }}
           </td>
@@ -256,5 +278,73 @@
         </tr>
       </tbody>
     </table>
+  </div>
+
+  <!-- F&O CONTRACT REAL-TIME CHART & AI BUY/SELL SUGGESTION MODAL -->
+  <div *ngIf="isChartModalOpen" class="fno-chart-modal-backdrop" (click)="closeContractChart()">
+    <div class="fno-chart-modal-card" (click)="$event.stopPropagation()">
+      <!-- Modal Top Header -->
+      <div class="fno-chart-modal-header">
+        <div class="header-contract-info">
+          <div class="contract-badge" [class.badge-ce]="activeChartType === 'CE'" [class.badge-pe]="activeChartType === 'PE'">
+            {{ activeChartType === 'CE' ? '🚀 CALL (CE)' : '🔻 PUT (PE)' }}
+          </div>
+          <div class="contract-title-wrap">
+            <h3 class="contract-symbol-title">
+              {{ activeChartContract?.contractSymbol || (selectedUnderlying + ' ' + (activeChartStrike | number:'1.0-0') + ' ' + activeChartType) }}
+            </h3>
+            <span class="contract-meta">
+              Strike: <strong>₹{{ activeChartStrike | number:'1.0-0' }}</strong> • 
+              Expiry: <strong>{{ selectedExpiry || optionChain?.expiryDate }}</strong> • 
+              LTP: <strong class="mono" [class.green]="(activeChartContract?.changePercent ?? 0) >= 0" [class.red]="(activeChartContract?.changePercent ?? 0) < 0">
+                ₹{{ activeChartContract?.ltp | number:'1.2-2' }} ({{ (activeChartContract?.changePercent ?? 0) >= 0 ? '+' : '' }}{{ activeChartContract?.changePercent }}%)
+              </strong> • 
+              Delta: <strong>{{ activeChartContract?.delta }}</strong> • 
+              IV: <strong>{{ activeChartContract?.iv }}%</strong> • 
+              Lot: <strong>{{ optionChain?.lotSize }} Qty</strong>
+            </span>
+          </div>
+        </div>
+
+        <div class="header-modal-actions">
+          <!-- View Toggle: Option Premium Chart vs Spot Underlying Chart -->
+          <div class="chart-view-toggle">
+            <button class="toggle-view-btn" [class.active]="chartViewMode === 'CONTRACT'" (click)="setChartViewMode('CONTRACT')">
+              📈 Option Premium Chart
+            </button>
+            <button class="toggle-view-btn" [class.active]="chartViewMode === 'SPOT'" (click)="setChartViewMode('SPOT')">
+              📊 {{ selectedUnderlying }} Spot Chart
+            </button>
+          </div>
+
+          <!-- Close Modal Button -->
+          <button class="btn-modal-close" (click)="closeContractChart()" title="Close Chart Modal">✕</button>
+        </div>
+      </div>
+
+      <!-- Modal Body with Chart & AI Suggestion -->
+      <div class="fno-chart-modal-body">
+        <div *ngIf="isChartLoading" class="modal-loading-overlay">
+          <div class="spinner"></div>
+          <span>Loading Real Exchange Chart Candles & Technical Signals...</span>
+        </div>
+
+        <app-chart
+          *ngIf="!isChartLoading && activeChartCandles.length > 0"
+          [symbol]="chartViewMode === 'CONTRACT' ? (activeChartContract?.contractSymbol || selectedUnderlying) : selectedUnderlying"
+          [quote]="activeChartQuote"
+          [candles]="activeChartCandles"
+          [isFno]="true"
+          [optionContract]="activeChartContract"
+          [underlyingSymbol]="selectedUnderlying"
+          [strikePrice]="activeChartStrike"
+          [optionType]="activeChartType"
+          [showBuySellSuggestions]="true"
+          (intervalChange)="onChartModalIntervalChange($event)"
+          (buyExecuted)="onChartBuyExecuted($event)"
+          (sellExecuted)="onChartSellExecuted($event)">
+        </app-chart>
+      </div>
+    </div>
   </div>
 </div>

@@ -343,7 +343,22 @@ export interface EmulatorActiveTrade {
   entryTime: string;
   currentPnl: number;
   currentPnlPercent: number;
-  mode: 'TEST' | 'LIVE';
+  mode?: 'TEST' | 'LIVE';
+}
+
+export interface ChartAiSuggestion {
+  action: 'BUY' | 'SELL' | 'HOLD';
+  contractOrSymbol: string;
+  confidence: number;
+  currentPrice: number;
+  entryPrice: number;
+  targetPrice: number;
+  targetPercent: number;
+  stopLossPrice: number;
+  stopLossPercent: number;
+  riskReward: string;
+  rationale: string;
+  triggerTime?: string;
 }
 
 

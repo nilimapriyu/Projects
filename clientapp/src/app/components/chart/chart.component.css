@@ -151,3 +151,198 @@
 .green { color: #10b981 !important; }
 .red { color: #ef4444 !important; }
 .mono { font-family: 'JetBrains Mono', 'Fira Code', monospace; }
+
+/* AI Signals Toggle Button */
+.btn-toggle-signals {
+  background: #1e293b;
+  border: 1px solid #334155;
+  color: #94a3b8;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.btn-toggle-signals:hover {
+  color: #f8fafc;
+  border-color: #64748b;
+}
+
+.btn-toggle-signals.active {
+  background: rgba(16, 185, 129, 0.18);
+  border-color: #10b981;
+  color: #34d399;
+}
+
+/* AI Buy/Sell Suggestion Banner on Chart */
+.chart-ai-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 7px 14px;
+  flex-wrap: wrap;
+  gap: 10px;
+  border-bottom: 1px solid #1e293b;
+  animation: bannerFadeIn 0.25s ease;
+}
+
+@keyframes bannerFadeIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.banner-buy {
+  background: linear-gradient(90deg, rgba(16, 185, 129, 0.18) 0%, rgba(15, 23, 42, 0.95) 100%);
+  border-left: 4px solid #10b981;
+}
+
+.banner-sell {
+  background: linear-gradient(90deg, rgba(239, 68, 68, 0.18) 0%, rgba(15, 23, 42, 0.95) 100%);
+  border-left: 4px solid #ef4444;
+}
+
+.banner-hold {
+  background: linear-gradient(90deg, rgba(245, 158, 11, 0.18) 0%, rgba(15, 23, 42, 0.95) 100%);
+  border-left: 4px solid #f59e0b;
+}
+
+.banner-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pulse-indicator {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  animation: signalPulse 1.4s infinite;
+}
+
+@keyframes signalPulse {
+  0% { transform: scale(0.9); opacity: 0.7; }
+  50% { transform: scale(1.2); opacity: 1; }
+  100% { transform: scale(0.9); opacity: 0.7; }
+}
+
+.banner-buy .pulse-indicator { background: #10b981; box-shadow: 0 0 8px #10b981; }
+.banner-sell .pulse-indicator { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
+.banner-hold .pulse-indicator { background: #f59e0b; box-shadow: 0 0 8px #f59e0b; }
+
+.action-text {
+  font-weight: 800;
+  font-size: 0.82rem;
+  letter-spacing: 0.4px;
+}
+
+.banner-buy .action-text { color: #34d399; }
+.banner-sell .action-text { color: #f87171; }
+.banner-hold .action-text { color: #fbbf24; }
+
+.conf-pill {
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #e2e8f0;
+}
+
+.banner-levels {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.level-chip {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(15, 23, 42, 0.7);
+  padding: 3px 8px;
+  border-radius: 4px;
+  border: 1px solid #1e293b;
+  font-size: 0.72rem;
+}
+
+.level-chip .lbl {
+  color: #94a3b8;
+  font-weight: 600;
+  font-size: 0.64rem;
+}
+
+.level-chip .val {
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.level-chip.tgt { border-color: rgba(16, 185, 129, 0.35); }
+.level-chip.sl { border-color: rgba(239, 68, 68, 0.35); }
+
+.banner-btn-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-chart-trade {
+  padding: 4px 12px;
+  border-radius: 4px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  border: none;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.btn-chart-trade.buy {
+  background: #16a34a;
+  color: #fff;
+  box-shadow: 0 0 10px rgba(22, 163, 74, 0.35);
+}
+
+.btn-chart-trade.buy:hover {
+  background: #22c55e;
+  transform: translateY(-1px);
+}
+
+.btn-chart-trade.sell {
+  background: #dc2626;
+  color: #fff;
+  box-shadow: 0 0 10px rgba(220, 38, 38, 0.35);
+}
+
+.btn-chart-trade.sell:hover {
+  background: #ef4444;
+  transform: translateY(-1px);
+}
+
+.chart-rationale-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 14px;
+  background: #090e1a;
+  border-bottom: 1px solid #172033;
+  font-size: 0.69rem;
+  color: #cbd5e1;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.rationale-text {
+  flex: 1;
+}
+
+.markers-badge {
+  color: #94a3b8;
+  white-space: nowrap;
+  font-size: 0.68rem;
+}

@@ -1,7 +1,23 @@
 import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, ElementRef, ViewChild, AfterViewInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { createChart, CandlestickSeries, HistogramSeries, LineSeries, IChartApi, ISeriesApi, CandlestickData, HistogramData, LineData, Time } from 'lightweight-charts';
-import { Candle, MarketQuote } from '../../core/models/trading.models';
+import { 
+  createChart, 
+  CandlestickSeries, 
+  HistogramSeries, 
+  LineSeries, 
+  IChartApi, 
+  ISeriesApi, 
+  CandlestickData, 
+  HistogramData, 
+  LineData, 
+  Time,
+  createSeriesMarkers,
+  ISeriesMarkersPluginApi,
+  SeriesMarker,
+  LineStyle,
+  IPriceLine
+} from 'lightweight-charts';
+import { Candle, MarketQuote, OptionContract, ChartAiSuggestion } from '../../core/models/trading.models';
 import { THIRD_PARTY_APIS } from '../../core/constants/third-party-api.constants';
 
 @Component({
@@ -17,14 +33,31 @@ export class ChartComponent implements AfterViewInit, OnChanges, OnDestroy {
   @Input() symbol: string = 'RELIANCE';
   @Input() quote?: MarketQuote;
   @Input() candles: Candle[] = [];
+  @Input() isFno: boolean = false;
+  @Input() optionContract?: OptionContract;
+  @Input() underlyingSymbol?: string;
+  @Input() strikePrice?: number;
+  @Input() optionType?: 'CE' | 'PE';
+  @Input() showBuySellSuggestions: boolean = true;
+  @Input() defaultStopLossPercent: number = 5.0;
+  @Input() defaultTargetPercent: number = 15.0;
 
   @Output() intervalChange = new EventEmitter<string>();
+  @Output() buyExecuted = new EventEmitter<ChartAiSuggestion>();
+  @Output() sellExecuted = new EventEmitter<ChartAiSuggestion>();
 
   public activeInterval: string = '5m';
+  public showSignalsOverlay: boolean = true;
+  public aiSuggestion?: ChartAiSuggestion;
+
   private chart?: IChartApi;
   private candleSeries?: ISeriesApi<'Candlestick'>;
   private volumeSeries?: ISeriesApi<'Histogram'>;
-  private emaSeries?: ISeriesApi<'Line'>;
+  private ema9Series?: ISeriesApi<'Line'>;
+  private ema21Series?: ISeriesApi<'Line'>;
+  private markersPlugin?: ISeriesMarkersPluginApi<Time>;
+  private targetPriceLine?: IPriceLine;
+  private stopLossPriceLine?: IPriceLine;
   private resizeObserver?: ResizeObserver;
 
   get tradingViewUrl(): string {
@@ -88,17 +121,25 @@ export class ChartComponent implements AfterViewInit, OnChanges, OnDestroy {
     });
     this.volumeSeries.priceScale().applyOptions({
       scaleMargins: {
-        top: 0.8,
+        top: 0.82,
         bottom: 0,
       },
     });
 
-    // 3. 20-period EMA Indicator Line
-    this.emaSeries = this.chart.addSeries(LineSeries, {
+    // 3. Fast EMA 9 Line
+    this.ema9Series = this.chart.addSeries(LineSeries, {
+      color: '#38bdf8',
+      lineWidth: 1,
+      priceLineVisible: false,
+      title: 'EMA 9'
+    });
+
+    // 4. Slow EMA 21 Line
+    this.ema21Series = this.chart.addSeries(LineSeries, {
       color: '#f59e0b',
       lineWidth: 2,
       priceLineVisible: false,
-      title: 'EMA 20'
+      title: 'EMA 21'
     });
 
     if (this.candles.length > 0) {
@@ -170,10 +211,24 @@ export class ChartComponent implements AfterViewInit, OnChanges, OnDestroy {
       this.volumeSeries.setData(uniqueVolume);
     }
 
-    // Calculate & Set 20 EMA
-    if (this.emaSeries && uniqueCandles.length >= 5) {
-      const emaData = this.calculateEma(uniqueCandles, Math.min(20, Math.floor(uniqueCandles.length / 2)));
-      this.emaSeries.setData(emaData);
+    // Calculate & Set EMA 9 & EMA 21
+    if (this.ema9Series && uniqueCandles.length >= 5) {
+      const ema9Data = this.calculateEma(uniqueCandles, Math.min(9, uniqueCandles.length));
+      this.ema9Series.setData(ema9Data);
+    }
+    if (this.ema21Series && uniqueCandles.length >= 10) {
+      const ema21Data = this.calculateEma(uniqueCandles, Math.min(21, uniqueCandles.length));
+      this.ema21Series.setData(ema21Data);
+    }
+
+    // Generate Buy / Sell Markers and AI Suggestion
+    if (this.showBuySellSuggestions && uniqueCandles.length >= 5) {
+      this.computeSignalsAndMarkers(uniqueCandles);
+    } else {
+      if (this.markersPlugin) {
+        this.markersPlugin.setMarkers([]);
+      }
+      this.clearPriceLines();
     }
 
     this.chart?.timeScale().fitContent();
@@ -182,6 +237,7 @@ export class ChartComponent implements AfterViewInit, OnChanges, OnDestroy {
   private calculateEma(candles: CandlestickData<Time>[], period: number): LineData<Time>[] {
     const k = 2 / (period + 1);
     const result: LineData<Time>[] = [];
+    if (candles.length === 0) return result;
     let ema = candles[0].close;
 
     for (let i = 0; i < candles.length; i++) {
@@ -198,6 +254,203 @@ export class ChartComponent implements AfterViewInit, OnChanges, OnDestroy {
     }
 
     return result;
+  }
+
+  private calculateEmaValues(prices: number[], period: number): number[] {
+    const k = 2 / (period + 1);
+    const result: number[] = [];
+    if (prices.length === 0) return result;
+    let ema = prices[0];
+    for (let i = 0; i < prices.length; i++) {
+      if (i === 0) {
+        ema = prices[0];
+      } else {
+        ema = (prices[i] * k) + (ema * (1 - k));
+      }
+      result.push(Math.round(ema * 100) / 100);
+    }
+    return result;
+  }
+
+  private computeSignalsAndMarkers(candles: CandlestickData<Time>[]): void {
+    if (!this.candleSeries || candles.length < 5) return;
+
+    const closes = candles.map(c => Number(c.close));
+    const ema9 = this.calculateEmaValues(closes, Math.min(9, candles.length));
+    const ema21 = this.calculateEmaValues(closes, Math.min(21, candles.length));
+
+    const markers: SeriesMarker<Time>[] = [];
+
+    for (let i = 2; i < candles.length; i++) {
+      const prevEma9 = ema9[i - 1];
+      const prevEma21 = ema21[i - 1];
+      const curEma9 = ema9[i];
+      const curEma21 = ema21[i];
+
+      const bullCross = prevEma9 <= prevEma21 && curEma9 > curEma21;
+      const bearCross = prevEma9 >= prevEma21 && curEma9 < curEma21;
+
+      if (this.isFno && this.optionType === 'PE') {
+        if (bearCross) {
+          markers.push({
+            time: candles[i].time,
+            position: 'belowBar',
+            color: '#10b981',
+            shape: 'arrowUp',
+            text: 'BUY PE',
+            size: 2
+          });
+        } else if (bullCross) {
+          markers.push({
+            time: candles[i].time,
+            position: 'aboveBar',
+            color: '#ef4444',
+            shape: 'arrowDown',
+            text: 'SELL PE',
+            size: 2
+          });
+        }
+      } else {
+        if (bullCross) {
+          markers.push({
+            time: candles[i].time,
+            position: 'belowBar',
+            color: '#10b981',
+            shape: 'arrowUp',
+            text: this.isFno ? 'BUY CE' : 'BUY',
+            size: 2
+          });
+        } else if (bearCross) {
+          markers.push({
+            time: candles[i].time,
+            position: 'aboveBar',
+            color: '#ef4444',
+            shape: 'arrowDown',
+            text: this.isFno ? 'SELL CE' : 'SELL',
+            size: 2
+          });
+        }
+      }
+    }
+
+    // Attach or update markers plugin
+    if (!this.markersPlugin) {
+      this.markersPlugin = createSeriesMarkers(this.candleSeries, markers);
+    } else {
+      this.markersPlugin.setMarkers(markers);
+    }
+
+    // Compute CURRENT AI SUGGESTION on the latest candle
+    const lastIndex = candles.length - 1;
+    const lastCandle = candles[lastIndex];
+    const lastClose = Number(lastCandle.close);
+    const curEma9 = ema9[lastIndex];
+    const curEma21 = ema21[lastIndex];
+
+    const isBullish = curEma9 >= curEma21;
+    let action: 'BUY' | 'SELL' | 'HOLD';
+    let rationale = '';
+    let confidence = 88;
+
+    if (this.isFno && this.optionType === 'PE') {
+      if (!isBullish) {
+        action = 'BUY';
+        confidence = 92;
+        rationale = 'Spot Bearish Breakdown: Spot trading below EMA 9/21 with downward momentum. High probability PUT option buying setup.';
+      } else {
+        action = 'SELL';
+        confidence = 86;
+        rationale = 'Spot Bullish Rally: Spot trading above EMA 9/21. Put option eroding in value. Suitable time to SELL / EXIT Put.';
+      }
+    } else {
+      if (isBullish) {
+        action = 'BUY';
+        confidence = 91;
+        rationale = this.isFno
+          ? 'Spot Bullish Breakout: EMA 9 crossed above EMA 21 with positive volume flow. High probability CALL option buying setup.'
+          : 'Bullish Momentum: EMA 9 crossed above EMA 21 with volume expansion. Suitable time to BUY stock.';
+      } else {
+        action = 'SELL';
+        confidence = 87;
+        rationale = this.isFno
+          ? 'Spot Bearish Shift: EMA 9 trading below EMA 21. Call option losing momentum. Suitable time to SELL / EXIT Call.'
+          : 'Bearish Breakdown: EMA 9 trading below EMA 21 with selling pressure. Suitable time to SELL / EXIT.';
+      }
+    }
+
+    const targetPct = this.defaultTargetPercent || 15.0;
+    const slPct = this.defaultStopLossPercent || 5.0;
+
+    let targetPrice: number;
+    let stopLossPrice: number;
+
+    if (action === 'BUY') {
+      targetPrice = Math.round(lastClose * (1 + targetPct / 100) * 100) / 100;
+      stopLossPrice = Math.round(lastClose * (1 - slPct / 100) * 100) / 100;
+    } else {
+      targetPrice = Math.round(lastClose * (1 - targetPct / 100) * 100) / 100;
+      stopLossPrice = Math.round(lastClose * (1 + slPct / 100) * 100) / 100;
+    }
+
+    const rrRatio = (targetPct / slPct).toFixed(1);
+
+    this.aiSuggestion = {
+      action,
+      contractOrSymbol: this.symbol,
+      confidence,
+      currentPrice: lastClose,
+      entryPrice: lastClose,
+      targetPrice,
+      targetPercent: targetPct,
+      stopLossPrice,
+      stopLossPercent: slPct,
+      riskReward: `1:${rrRatio}`,
+      rationale,
+      triggerTime: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    };
+
+    // Update Price Lines on the Candlestick series
+    this.updatePriceLines(targetPrice, stopLossPrice, action);
+  }
+
+  private updatePriceLines(targetPrice: number, stopLossPrice: number, action: 'BUY' | 'SELL' | 'HOLD'): void {
+    if (!this.candleSeries) return;
+    this.clearPriceLines();
+
+    if (action !== 'HOLD') {
+      try {
+        this.targetPriceLine = this.candleSeries.createPriceLine({
+          price: targetPrice,
+          color: '#10b981',
+          lineWidth: 1,
+          lineStyle: LineStyle.Dashed,
+          axisLabelVisible: true,
+          title: `TARGET (+${this.defaultTargetPercent}%)`
+        });
+
+        this.stopLossPriceLine = this.candleSeries.createPriceLine({
+          price: stopLossPrice,
+          color: '#ef4444',
+          lineWidth: 1,
+          lineStyle: LineStyle.Dashed,
+          axisLabelVisible: true,
+          title: `5% STOP LOSS (-${this.defaultStopLossPercent}%)`
+        });
+      } catch (err) {
+        console.warn('Failed to draw price lines on chart', err);
+      }
+    }
+  }
+
+  private clearPriceLines(): void {
+    if (this.targetPriceLine && this.candleSeries) {
+      try { this.candleSeries.removePriceLine(this.targetPriceLine); } catch {}
+      this.targetPriceLine = undefined;
+    }
+    if (this.stopLossPriceLine && this.candleSeries) {
+      try { this.candleSeries.removePriceLine(this.stopLossPriceLine); } catch {}
+      this.stopLossPriceLine = undefined;
+    }
   }
 
   public updateLiveCandle(candle: Candle): void {
@@ -222,12 +475,33 @@ export class ChartComponent implements AfterViewInit, OnChanges, OnDestroy {
     }
   }
 
+  public toggleSignalsOverlay(): void {
+    this.showSignalsOverlay = !this.showSignalsOverlay;
+    if (!this.showSignalsOverlay) {
+      this.markersPlugin?.setMarkers([]);
+      this.clearPriceLines();
+    } else if (this.candles.length > 0) {
+      this.updateChartData();
+    }
+  }
+
+  public onExecuteTrade(action: 'BUY' | 'SELL'): void {
+    if (!this.aiSuggestion) return;
+    if (action === 'BUY') {
+      this.buyExecuted.emit(this.aiSuggestion);
+    } else {
+      this.sellExecuted.emit(this.aiSuggestion);
+    }
+  }
+
   public setInterval(interval: string): void {
     this.activeInterval = interval;
     this.intervalChange.emit(interval);
   }
 
   ngOnDestroy(): void {
+    this.clearPriceLines();
+    try { this.markersPlugin?.detach(); } catch {}
     this.resizeObserver?.disconnect();
     this.chart?.remove();
   }

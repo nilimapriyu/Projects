@@ -479,7 +479,11 @@
             [symbol]="selectedSymbol"
             [quote]="quotes.get(selectedSymbol)"
             [candles]="chartCandles"
-            (intervalChange)="onIntervalChange($event)">
+            [isFno]="selectedSymbol.includes('NIFTY')"
+            [showBuySellSuggestions]="true"
+            (intervalChange)="onIntervalChange($event)"
+            (buyExecuted)="onChartBuyExecuted($event)"
+            (sellExecuted)="onChartSellExecuted($event)">
           </app-chart>
         </div>
 

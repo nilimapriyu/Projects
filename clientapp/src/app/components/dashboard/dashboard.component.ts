@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { ApiService } from '../../core/services/api.service';
 import { SignalRService } from '../../core/services/signalr.service';
-import { BacktestRequest, BacktestResult, BacktestTrade, BotConfig, BotStatus, Candle, EmulatorActiveTrade, EmulatorAlert, MarketQuote, Order, OrderSide, OrderType, Position, TradingMode, TradingSignal, WatchlistItem } from '../../core/models/trading.models';
+import { BacktestRequest, BacktestResult, BacktestTrade, BotConfig, BotStatus, Candle, ChartAiSuggestion, EmulatorActiveTrade, EmulatorAlert, MarketQuote, Order, OrderSide, OrderType, Position, TradingMode, TradingSignal, WatchlistItem } from '../../core/models/trading.models';
 import { HeaderComponent } from '../header/header.component';
 import { ChartComponent } from '../chart/chart.component';
 import { WatchlistComponent } from '../watchlist/watchlist.component';
@@ -982,6 +982,56 @@ export class DashboardComponent implements OnInit, OnDestroy {
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
+  }
+
+  public onChartBuyExecuted(suggestion: ChartAiSuggestion): void {
+    const capitalLimit = this.config?.maxCapitalPerTrade || this.testCapital || 25000;
+    const qty = Math.max(1, Math.floor(capitalLimit / Math.max(1, suggestion.entryPrice)));
+    const isFno = suggestion.contractOrSymbol.includes('CE') || suggestion.contractOrSymbol.includes('PE') || suggestion.contractOrSymbol.includes('NIFTY');
+    const isLive = this.status?.mode === TradingMode.AngelOne || this.activeTab === 'live' || this.emulatorTradingMode === 'LIVE';
+
+    this.api.placeOrder({
+      symbol: suggestion.contractOrSymbol,
+      exchange: isFno ? 'NFO' : 'NSE',
+      side: OrderSide.Buy,
+      type: OrderType.Market,
+      quantity: qty,
+      price: suggestion.entryPrice,
+      stopLossPrice: suggestion.stopLossPrice,
+      targetPrice: suggestion.targetPrice,
+      mode: isLive ? TradingMode.AngelOne : TradingMode.Paper
+    }).subscribe({
+      next: () => {
+        this.showEmulatorToast(`🎯 Chart Order Executed: BUY ${suggestion.contractOrSymbol} Qty: ${qty} @ ₹${suggestion.entryPrice} with 5% Stop-loss`);
+      },
+      error: (err) => {
+        this.showEmulatorToast(`❌ Chart Order Failed: ${err?.error?.message || err?.message || 'Failed'}`);
+      }
+    });
+  }
+
+  public onChartSellExecuted(suggestion: ChartAiSuggestion): void {
+    const capitalLimit = this.config?.maxCapitalPerTrade || this.testCapital || 25000;
+    const qty = Math.max(1, Math.floor(capitalLimit / Math.max(1, suggestion.entryPrice)));
+    const isFno = suggestion.contractOrSymbol.includes('CE') || suggestion.contractOrSymbol.includes('PE') || suggestion.contractOrSymbol.includes('NIFTY');
+    const isLive = this.status?.mode === TradingMode.AngelOne || this.activeTab === 'live' || this.emulatorTradingMode === 'LIVE';
+
+    this.api.placeOrder({
+      symbol: suggestion.contractOrSymbol,
+      exchange: isFno ? 'NFO' : 'NSE',
+      side: OrderSide.Sell,
+      type: OrderType.Market,
+      quantity: qty,
+      price: suggestion.entryPrice,
+      mode: isLive ? TradingMode.AngelOne : TradingMode.Paper
+    }).subscribe({
+      next: () => {
+        this.showEmulatorToast(`🔻 Chart Order Executed: SELL / EXIT ${suggestion.contractOrSymbol} Qty: ${qty} @ ₹${suggestion.entryPrice}`);
+      },
+      error: (err) => {
+        this.showEmulatorToast(`❌ Chart Exit Failed: ${err?.error?.message || err?.message || 'Failed'}`);
+      }
+    });
   }
 
   ngOnDestroy(): void {

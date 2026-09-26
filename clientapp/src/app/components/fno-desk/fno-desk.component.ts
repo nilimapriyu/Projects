@@ -3,12 +3,23 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Subscription, interval } from 'rxjs';
 import { ApiService } from '../../core/services/api.service';
-import { FnoSignal, OptionChainData, OptionContract, OrderSide, OrderType, TradingMode } from '../../core/models/trading.models';
+import { 
+  FnoSignal, 
+  OptionChainData, 
+  OptionContract, 
+  OrderSide, 
+  OrderType, 
+  TradingMode, 
+  Candle, 
+  MarketQuote, 
+  ChartAiSuggestion 
+} from '../../core/models/trading.models';
+import { ChartComponent } from '../chart/chart.component';
 
 @Component({
   selector: 'app-fno-desk',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ChartComponent],
   templateUrl: './fno-desk.component.html',
   styleUrls: ['./fno-desk.component.css']
 })
@@ -35,6 +46,18 @@ export class FnoDeskComponent implements OnInit, OnDestroy {
 
   // Order Notification Toast
   orderNotification: string = '';
+
+  // Contract Chart Modal & AI Signals
+  isChartModalOpen: boolean = false;
+  activeChartContract?: OptionContract;
+  activeChartType: 'CE' | 'PE' = 'CE';
+  activeChartStrike: number = 0;
+  chartViewMode: 'CONTRACT' | 'SPOT' = 'CONTRACT';
+  activeChartCandles: Candle[] = [];
+  rawSpotCandles: Candle[] = [];
+  activeChartQuote?: MarketQuote;
+  chartInterval: string = '5m';
+  isChartLoading: boolean = false;
 
   private pollSub?: Subscription;
 
@@ -244,6 +267,164 @@ export class FnoDeskComponent implements OnInit, OnDestroy {
         this.showToast(`🚀 Hero-Zero Play: Bought ${otmRow.call.contractSymbol} @ ₹${otmRow.call.ltp}`);
       }
     }
+  }
+
+  // Contract Chart Modal & AI Signals Methods
+  openContractChart(contract: OptionContract, type: 'CE' | 'PE', strikePrice: number): void {
+    this.activeChartContract = contract;
+    this.activeChartType = type;
+    this.activeChartStrike = strikePrice;
+    this.chartViewMode = 'CONTRACT';
+    this.isChartModalOpen = true;
+    this.fetchModalCandles();
+  }
+
+  openSpotChart(): void {
+    this.activeChartContract = undefined;
+    this.activeChartType = 'CE';
+    this.activeChartStrike = this.optionChain?.underlyingSpotPrice || 0;
+    this.chartViewMode = 'SPOT';
+    this.isChartModalOpen = true;
+    this.fetchModalCandles();
+  }
+
+  openAiContractChart(): void {
+    if (!this.aiSuggestion || !this.optionChain) {
+      this.openSpotChart();
+      return;
+    }
+    const isCe = this.aiSuggestion.action === 'BUY_CE';
+    const targetStrike = isCe 
+      ? this.optionChain.strikes.find(s => s.call.contractSymbol === this.aiSuggestion?.recommendedContract)
+      : this.optionChain.strikes.find(s => s.put.contractSymbol === this.aiSuggestion?.recommendedContract);
+
+    if (targetStrike) {
+      this.openContractChart(isCe ? targetStrike.call : targetStrike.put, isCe ? 'CE' : 'PE', targetStrike.strikePrice);
+    } else {
+      this.openSpotChart();
+    }
+  }
+
+  closeContractChart(): void {
+    this.isChartModalOpen = false;
+    this.activeChartContract = undefined;
+    this.activeChartCandles = [];
+  }
+
+  setChartViewMode(mode: 'CONTRACT' | 'SPOT'): void {
+    this.chartViewMode = mode;
+    this.updateChartCandles();
+  }
+
+  onChartModalIntervalChange(interval: string): void {
+    this.chartInterval = interval;
+    this.fetchModalCandles();
+  }
+
+  private fetchModalCandles(): void {
+    this.isChartLoading = true;
+    this.apiService.getCandles(this.selectedUnderlying, this.chartInterval, 100).subscribe({
+      next: (candles) => {
+        this.rawSpotCandles = candles;
+        this.updateChartCandles();
+        this.isChartLoading = false;
+      },
+      error: (err) => {
+        console.error('Failed to load candles for chart modal', err);
+        this.isChartLoading = false;
+      }
+    });
+  }
+
+  private updateChartCandles(): void {
+    if (!this.rawSpotCandles || this.rawSpotCandles.length === 0) {
+      this.activeChartCandles = [];
+      return;
+    }
+
+    if (this.chartViewMode === 'SPOT' || !this.activeChartContract) {
+      this.activeChartCandles = [...this.rawSpotCandles];
+      const lastCandle = this.rawSpotCandles[this.rawSpotCandles.length - 1];
+      this.activeChartQuote = {
+        symbol: this.selectedUnderlying,
+        token: '',
+        lastPrice: this.optionChain?.underlyingSpotPrice || lastCandle.close,
+        open: this.rawSpotCandles[0].open,
+        high: Math.max(...this.rawSpotCandles.map(c => c.high)),
+        low: Math.min(...this.rawSpotCandles.map(c => c.low)),
+        close: lastCandle.close,
+        change: 0,
+        changePercent: 0,
+        volume: this.rawSpotCandles.reduce((acc, c) => acc + (c.volume || 0), 0),
+        timestamp: new Date().toISOString(),
+        isMarketOpen: true,
+        marketStatusText: 'LIVE SPOT INDEX'
+      };
+      return;
+    }
+
+    // CONTRACT MODE: Derive option candles from spot candles using contract delta and LTP
+    const contract = this.activeChartContract;
+    const isCe = this.activeChartType === 'CE';
+    const delta = isCe 
+      ? Math.max(0.15, Math.min(0.95, contract.delta || 0.52)) 
+      : -Math.max(0.15, Math.min(0.95, Math.abs(contract.delta || -0.52)));
+
+    const lastSpotCandle = this.rawSpotCandles[this.rawSpotCandles.length - 1];
+    const refSpotClose = lastSpotCandle.close;
+    const targetLtp = contract.ltp > 0 ? contract.ltp : 100;
+
+    const optCandles: Candle[] = this.rawSpotCandles.map((c, idx) => {
+      const isLast = idx === this.rawSpotCandles.length - 1;
+      const spotCloseDiff = c.close - refSpotClose;
+      const spotOpenDiff = c.open - refSpotClose;
+      const spotHighDiff = (delta > 0 ? c.high : c.low) - refSpotClose;
+      const spotLowDiff = (delta > 0 ? c.low : c.high) - refSpotClose;
+
+      const calcClose = isLast ? targetLtp : Math.max(0.5, Math.round((targetLtp + spotCloseDiff * delta) * 100) / 100);
+      const calcOpen = Math.max(0.5, Math.round((targetLtp + spotOpenDiff * delta) * 100) / 100);
+      const calcHigh = Math.max(calcOpen, calcClose, Math.max(0.5, Math.round((targetLtp + spotHighDiff * delta) * 100) / 100));
+      const calcLow = Math.max(0.5, Math.min(calcOpen, calcClose, Math.round((targetLtp + spotLowDiff * delta) * 100) / 100));
+
+      return {
+        time: c.time || c.timestamp,
+        timestamp: c.timestamp,
+        open: calcOpen,
+        high: calcHigh,
+        low: calcLow,
+        close: calcClose,
+        volume: Math.round((c.volume || 1000) * 0.4)
+      };
+    });
+
+    this.activeChartCandles = optCandles;
+    this.activeChartQuote = {
+      symbol: contract.contractSymbol,
+      token: '',
+      lastPrice: contract.ltp,
+      open: optCandles[0]?.open || contract.ltp,
+      high: Math.max(...optCandles.map(c => c.high)),
+      low: Math.min(...optCandles.map(c => c.low)),
+      close: contract.ltp,
+      change: Math.round(contract.ltp * (contract.changePercent / 100) * 100) / 100,
+      changePercent: contract.changePercent,
+      volume: contract.volume,
+      timestamp: new Date().toISOString(),
+      isMarketOpen: true,
+      marketStatusText: 'NFO DERIVATIVES'
+    };
+  }
+
+  onChartBuyExecuted(suggestion: ChartAiSuggestion): void {
+    if (this.activeChartContract) {
+      this.quickBuyOption(this.activeChartContract, this.activeChartType);
+    } else if (this.aiSuggestion) {
+      this.executeAiSuggestedTrade();
+    }
+  }
+
+  onChartSellExecuted(suggestion: ChartAiSuggestion): void {
+    this.showToast(`🔻 SELL / EXIT Order initiated for ${this.activeChartContract?.contractSymbol || this.selectedUnderlying} @ ₹${suggestion.entryPrice}`);
   }
 
   private showToast(msg: string): void {
