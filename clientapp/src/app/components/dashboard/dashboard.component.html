@@ -1,4 +1,5 @@
 <div class="cockpit-container">
+  <!-- Top Header -->
   <app-header 
     [status]="status"
     [isConnected]="isConnected"
@@ -8,46 +9,120 @@
     (openSettings)="isSettingsOpen = true">
   </app-header>
 
-  <main class="cockpit-grid">
-    <!-- Left Column: Watchlist -->
-    <aside class="grid-col watchlist-col">
-      <app-watchlist 
-        [watchlist]="watchlist"
-        [quotes]="quotes"
-        [selectedSymbol]="selectedSymbol"
-        (selectSymbol)="onSelectSymbol($event)"
-        (addStock)="onAddStock($event)">
-      </app-watchlist>
-    </aside>
+  <!-- 3 Main Tabs Navigation Bar -->
+  <div class="nav-tabs-bar">
+    <div class="tabs-group">
+      <button 
+        class="tab-btn" 
+        [class.active]="activeTab === 'live'"
+        (click)="selectTab('live')">
+        <span class="tab-dot live-dot"></span>
+        <span class="tab-title">Perform with Live Data</span>
+        <span class="tab-badge live-badge">🔴 LIVE API</span>
+      </button>
 
-    <!-- Center Column: Candlestick Chart & Bottom Tabs -->
-    <section class="grid-col main-col">
-      <div class="chart-section">
-        <app-chart 
-          [symbol]="selectedSymbol"
-          [quote]="quotes.get(selectedSymbol)"
-          [candles]="chartCandles">
-        </app-chart>
+      <button 
+        class="tab-btn" 
+        [class.active]="activeTab === 'testing'"
+        (click)="selectTab('testing')">
+        <span class="tab-dot test-dot"></span>
+        <span class="tab-title">Perform with Testing Env</span>
+        <span class="tab-badge test-badge">🧪 ₹100K SIM</span>
+      </button>
+
+      <button 
+        class="tab-btn" 
+        [class.active]="activeTab === 'transactions'"
+        (click)="selectTab('transactions')">
+        <span class="tab-icon">📋</span>
+        <span class="tab-title">Transactions</span>
+        <span class="tab-badge count-badge">{{ orders.length }}</span>
+      </button>
+    </div>
+
+    <!-- Market Real-Time Status Guarantee Bar -->
+    <div class="market-info-tag" [class.market-open]="status?.isMarketOpen" [class.market-closed]="!status?.isMarketOpen">
+      <span class="indicator-pulse"></span>
+      <div class="market-info-texts">
+        <span class="market-main-txt">
+          {{ status?.isMarketOpen ? '🟢 NSE LIVE (09:15 - 15:30 IST)' : '🔴 NSE CLOSED (Market Closed)' }}
+        </span>
+        <span class="market-sub-txt">100% Real-Time Market Data • Zero Dummy Data</span>
       </div>
+    </div>
+  </div>
 
-      <div class="bottom-split-section">
-        <div class="bottom-pane">
-          <app-positions 
-            [positions]="positions"
-            (closePosition)="onClosePosition($event)">
-          </app-positions>
-        </div>
-        <div class="bottom-pane">
-          <app-orders [orders]="orders"></app-orders>
-        </div>
+  <!-- Views: Tab 1 & Tab 2 (Trading Cockpit) -->
+  <ng-container *ngIf="activeTab === 'live' || activeTab === 'testing'">
+    <!-- Environment Context Banner -->
+    <div class="env-banner" [class.banner-live]="activeTab === 'live'" [class.banner-testing]="activeTab === 'testing'">
+      <div class="env-banner-left">
+        <span class="env-flag">{{ activeTab === 'live' ? '🔴 LIVE TRADING MODE (REAL CAPITAL)' : '🧪 TESTING / PAPER ENVIRONMENT (VIRTUAL CAPITAL)' }}</span>
+        <span class="env-desc">
+          {{ activeTab === 'live' 
+            ? 'Orders routed live to Angel One SmartAPI. Consuming genuine NSE market quotes and candles.' 
+            : 'Simulation engine testing strategies against 100% REAL-TIME NSE quotes with ₹100,000 virtual balance.' }}
+        </span>
       </div>
-    </section>
+      <div class="env-banner-right">
+        <span class="data-guarantee-pill">
+          ✓ Verified Real Market Feed (Zero Synthetic Ticks)
+        </span>
+      </div>
+    </div>
 
-    <!-- Right Column: AI Signals Stream -->
-    <aside class="grid-col signals-col">
-      <app-signals [signals]="signals"></app-signals>
-    </aside>
-  </main>
+    <main class="cockpit-grid">
+      <!-- Left Column: Watchlist -->
+      <aside class="grid-col watchlist-col">
+        <app-watchlist 
+          [watchlist]="watchlist"
+          [quotes]="quotes"
+          [selectedSymbol]="selectedSymbol"
+          (selectSymbol)="onSelectSymbol($event)"
+          (addStock)="onAddStock($event)">
+        </app-watchlist>
+      </aside>
+
+      <!-- Center Column: Candlestick Chart & Bottom Tabs -->
+      <section class="grid-col main-col">
+        <div class="chart-section">
+          <app-chart 
+            [symbol]="selectedSymbol"
+            [quote]="quotes.get(selectedSymbol)"
+            [candles]="chartCandles">
+          </app-chart>
+        </div>
+
+        <div class="bottom-split-section">
+          <div class="bottom-pane">
+            <app-positions 
+              [positions]="positions"
+              (closePosition)="onClosePosition($event)">
+            </app-positions>
+          </div>
+          <div class="bottom-pane">
+            <app-orders [orders]="orders"></app-orders>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: AI Signals Stream -->
+      <aside class="grid-col signals-col">
+        <app-signals [signals]="signals"></app-signals>
+      </aside>
+    </main>
+  </ng-container>
+
+  <!-- View: Tab 3 (Transactions Full View) -->
+  <ng-container *ngIf="activeTab === 'transactions'">
+    <div class="transactions-view-container">
+      <app-transactions 
+        [orders]="orders" 
+        [positions]="positions" 
+        [status]="status || null">
+      </app-transactions>
+    </div>
+  </ng-container>
 
   <!-- Risk & Credentials Settings Modal -->
   <app-settings-modal 

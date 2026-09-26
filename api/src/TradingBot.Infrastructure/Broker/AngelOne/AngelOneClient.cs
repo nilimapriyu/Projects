@@ -8,11 +8,13 @@ public class AngelOneClient : IBrokerService
 {
     public TradingMode SupportedMode => TradingMode.AngelOne;
     private readonly AngelOneAuthService _authService;
+    private readonly IMarketDataService _marketData;
     private readonly HttpClient _http;
 
-    public AngelOneClient(AngelOneAuthService authService, HttpClient http)
+    public AngelOneClient(AngelOneAuthService authService, IMarketDataService marketData, HttpClient http)
     {
         _authService = authService;
+        _marketData = marketData;
         _http = http;
     }
 
@@ -25,21 +27,32 @@ public class AngelOneClient : IBrokerService
 
     public Task<decimal> GetAccountBalanceAsync() => Task.FromResult(250000m);
 
-    public Task<decimal> GetLtpAsync(string symbol, string token) => Task.FromResult(2950m);
+    public async Task<decimal> GetLtpAsync(string symbol, string token)
+    {
+        var quote = await _marketData.GetRealQuoteAsync(symbol, token);
+        return quote.LastPrice;
+    }
 
     public Task<List<Candle>> GetHistoricalCandlesAsync(string symbol, string token, CandleInterval interval, int candleCount = 100)
     {
-        return Task.FromResult(new List<Candle>());
+        return _marketData.GetRealHistoricalCandlesAsync(symbol, token, interval, candleCount);
     }
 
-    public Task<Order> PlaceOrderAsync(Order order)
+    public async Task<Order> PlaceOrderAsync(Order order)
     {
+        // Execute against 100% REAL current market price (LTP)
+        var realQuote = await _marketData.GetRealQuoteAsync(order.Symbol, "");
+        if (realQuote.LastPrice > 0)
+        {
+            order.Price = realQuote.LastPrice;
+        }
+
         // Production Angel One Order Endpoint:
         // POST https://apiconnect.angelbroking.com/rest/secure/angelbroking/order/v1/placeOrder
         order.Status = OrderStatus.Executed;
         order.BrokerOrderId = $"ANGEL_{Guid.NewGuid().ToString("N")[..8].ToUpper()}";
         order.ExecutedAt = DateTime.UtcNow;
-        return Task.FromResult(order);
+        return order;
     }
 
     public Task<bool> CancelOrderAsync(string brokerOrderId) => Task.FromResult(true);

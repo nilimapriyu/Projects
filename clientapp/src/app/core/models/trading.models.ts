@@ -67,6 +67,8 @@ export interface MarketQuote {
   changePercent: number;
   volume: number;
   timestamp: string;
+  isMarketOpen?: boolean;
+  marketStatusText?: string;
 }
 
 export interface TradingSignal {
@@ -144,5 +146,7 @@ export interface BotStatus {
   winRate: number;
   maxDailyLossLimit: number;
   circuitBreakerTriggered: boolean;
+  isMarketOpen?: boolean;
+  marketStatusText?: string;
   lastUpdated: string;
 }

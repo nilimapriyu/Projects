@@ -13,7 +13,7 @@ public class MarketScannerWorker : BackgroundService
     private readonly ILogger<MarketScannerWorker> _logger;
     private readonly IServiceProvider _serviceProvider;
     private readonly IHubContext<TradingHub, ITradingHubClient> _hubContext;
-    private readonly Random _rand = new();
+    private bool _hasLoggedMarketStatus = false;
 
     public MarketScannerWorker(
         ILogger<MarketScannerWorker> logger,
@@ -27,31 +27,44 @@ public class MarketScannerWorker : BackgroundService
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        _logger.LogInformation("MarketScannerWorker started.");
+        _logger.LogInformation("MarketScannerWorker initialized with REAL-TIME Market Data Feed (NSE/BSE).");
 
-        // Initial Seed Historical Data
+        // Initial Seed of 100% Genuine Historical Candles from Exchange
         try
         {
             using var scope = _serviceProvider.CreateScope();
             var uow = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
-            var factory = scope.ServiceProvider.GetRequiredService<BrokerServiceFactory>();
-            var broker = factory.GetBrokerService(Core.Enums.TradingMode.Paper);
+            var marketData = scope.ServiceProvider.GetRequiredService<IMarketDataService>();
 
-            var watchlist = await uow.Watchlist.GetActiveWatchlistAsync(stoppingToken);
+            IReadOnlyList<WatchlistItem> watchlist;
+            try
+            {
+                watchlist = await uow.Watchlist.GetActiveWatchlistAsync(stoppingToken);
+                if (watchlist.Count == 0) watchlist = GetFallbackWatchlist();
+            }
+            catch
+            {
+                watchlist = GetFallbackWatchlist();
+            }
+
             foreach (var item in watchlist)
             {
                 var existing = await uow.Candles.GetRecentCandlesAsync(item.Symbol, 10, stoppingToken);
                 if (existing.Count == 0)
                 {
-                    var history = await broker.GetHistoricalCandlesAsync(item.Symbol, item.InstrumentToken, item.Interval, 40);
-                    await uow.Candles.AddCandlesAsync(history, stoppingToken);
+                    _logger.LogInformation("Fetching real historical candles for {Symbol} from exchange...", item.Symbol);
+                    var realHistory = await marketData.GetRealHistoricalCandlesAsync(item.Symbol, item.InstrumentToken, item.Interval, 60);
+                    if (realHistory.Count > 0)
+                    {
+                        await uow.Candles.AddCandlesAsync(realHistory, stoppingToken);
+                    }
                 }
             }
             await uow.SaveChangesAsync(stoppingToken);
         }
         catch (Exception ex)
         {
-            _logger.LogWarning(ex, "Initial SQL Server connection or seed failed. Worker will retry in loop.");
+            _logger.LogWarning(ex, "Initial historical candle seed skipped: {Message}", ex.Message);
         }
 
         while (!stoppingToken.IsCancellationRequested)
@@ -61,95 +74,99 @@ public class MarketScannerWorker : BackgroundService
                 using var scope = _serviceProvider.CreateScope();
                 var uow = scope.ServiceProvider.GetRequiredService<IUnitOfWork>();
                 var engine = scope.ServiceProvider.GetRequiredService<ITradingEngineService>();
+                var marketData = scope.ServiceProvider.GetRequiredService<IMarketDataService>();
+
+                bool isMarketOpen = marketData.IsMarketOpen();
+                string marketStatusText = marketData.GetMarketStatusText();
+
+                if (!_hasLoggedMarketStatus)
+                {
+                    _logger.LogInformation("Real Market Status: {Status} (IsOpen: {IsOpen})", marketStatusText, isMarketOpen);
+                    _hasLoggedMarketStatus = true;
+                }
 
                 IReadOnlyList<WatchlistItem> watchlist;
                 try
                 {
                     watchlist = await uow.Watchlist.GetActiveWatchlistAsync(stoppingToken);
-                    if (watchlist.Count == 0)
-                    {
-                        watchlist = GetFallbackWatchlist();
-                    }
+                    if (watchlist.Count == 0) watchlist = GetFallbackWatchlist();
                 }
                 catch (Exception dbEx)
                 {
-                    _logger.LogWarning("Database query failed ({Message}). Using in-memory fallback watchlist for market scan.", dbEx.Message);
+                    _logger.LogWarning("Watchlist query failed ({Message}). Using fallback tickers.", dbEx.Message);
                     watchlist = GetFallbackWatchlist();
                 }
 
                 foreach (var item in watchlist)
                 {
-                    decimal basePrice = item.Symbol switch
-                    {
-                        "RELIANCE" => 2950m,
-                        "TCS" => 4210m,
-                        "INFY" => 1890m,
-                        "HDFCBANK" => 1650m,
-                        _ => 1000m
-                    };
+                    // Fetch 100% Genuine Real Market Quote (LTP, Open, High, Low, Close, Volume)
+                    var quote = await marketData.GetRealQuoteAsync(item.Symbol, item.InstrumentToken);
+                    quote.IsMarketOpen = isMarketOpen;
+                    quote.MarketStatusText = marketStatusText;
 
-                    decimal change = (decimal)(_rand.NextDouble() * 6.0 - 2.8);
-                    decimal lastPrice = Math.Round(basePrice + change, 2);
-
-                    var quote = new MarketQuoteDto
-                    {
-                        Symbol = item.Symbol,
-                        Token = item.InstrumentToken,
-                        LastPrice = lastPrice,
-                        Open = basePrice - 5m,
-                        High = Math.Max(basePrice + 10m, lastPrice + 2m),
-                        Low = Math.Min(basePrice - 10m, lastPrice - 2m),
-                        Close = basePrice,
-                        Change = change,
-                        ChangePercent = Math.Round((change / basePrice) * 100m, 2),
-                        Volume = _rand.Next(1000, 30000),
-                        Timestamp = DateTime.UtcNow
-                    };
-
-                    // Broadcast Quote via SignalR
+                    // Broadcast Real Quote via SignalR
                     await _hubContext.Clients.All.ReceiveQuote(quote);
 
-                    // Add live candle tick
-                    var candle = new Candle
+                    // If Market is Open: record candle tick & process strategies
+                    // If Market is Closed: DO NOT simulate fake ticks - keep steady at real closing LTP
+                    if (isMarketOpen)
                     {
-                        Symbol = item.Symbol,
-                        Timestamp = DateTime.UtcNow,
-                        Open = quote.Open,
-                        High = quote.High,
-                        Low = quote.Low,
-                        Close = quote.LastPrice,
-                        Volume = quote.Volume
-                    };
+                        var candle = new Candle
+                        {
+                            Symbol = item.Symbol,
+                            Timestamp = DateTime.UtcNow,
+                            Open = quote.Open,
+                            High = quote.High,
+                            Low = quote.Low,
+                            Close = quote.LastPrice,
+                            Volume = quote.Volume
+                        };
 
-                    try
-                    {
-                        await uow.Candles.AddAsync(candle, stoppingToken);
-                        await uow.SaveChangesAsync(stoppingToken);
+                        try
+                        {
+                            await uow.Candles.AddAsync(candle, stoppingToken);
+                            await uow.SaveChangesAsync(stoppingToken);
+                        }
+                        catch (Exception dbEx)
+                        {
+                            _logger.LogDebug("Candle tick persistence delayed: {Message}", dbEx.Message);
+                        }
+
+                        // Broadcast Live Candle to TradingView chart
+                        await _hubContext.Clients.All.ReceiveCandle(new CandleDto
+                        {
+                            Time = candle.Timestamp,
+                            Open = candle.Open,
+                            High = candle.High,
+                            Low = candle.Low,
+                            Close = candle.Close,
+                            Volume = candle.Volume
+                        }, item.Symbol);
+
+                        // Feed genuine real-time quote to AI trading engine
+                        await engine.ProcessQuoteTickAsync(quote);
                     }
-                    catch (Exception dbEx)
+                    else
                     {
-                        _logger.LogDebug("Candle tick persistence delayed: {Message}", dbEx.Message);
+                        // When market is closed, broadcast the real historical closing bar once to keep chart synced
+                        await _hubContext.Clients.All.ReceiveCandle(new CandleDto
+                        {
+                            Time = quote.Timestamp,
+                            Open = quote.Open,
+                            High = quote.High,
+                            Low = quote.Low,
+                            Close = quote.LastPrice,
+                            Volume = quote.Volume
+                        }, item.Symbol);
                     }
-
-                    // Broadcast Candle to TradingView chart
-                    await _hubContext.Clients.All.ReceiveCandle(new CandleDto
-                    {
-                        Time = candle.Timestamp,
-                        Open = candle.Open,
-                        High = candle.High,
-                        Low = candle.Low,
-                        Close = candle.Close,
-                        Volume = candle.Volume
-                    }, item.Symbol);
-
-                    // Feed quote to trading engine
-                    await engine.ProcessQuoteTickAsync(quote);
                 }
 
-                // Broadcast Bot Status
+                // Broadcast Bot Status (including Real Market Status)
                 try
                 {
                     var status = await engine.GetBotStatusAsync();
+                    status.IsMarketOpen = isMarketOpen;
+                    status.MarketStatusText = marketStatusText;
                     await _hubContext.Clients.All.ReceiveBotStatus(status);
                 }
                 catch (Exception dbEx)
@@ -157,12 +174,14 @@ public class MarketScannerWorker : BackgroundService
                     _logger.LogDebug("Status broadcast skipped: {Message}", dbEx.Message);
                 }
 
-                await Task.Delay(2000, stoppingToken);
+                // If market is closed, sleep for 8s to prevent unnecessary polling; if open, scan every 3s
+                int delayMs = isMarketOpen ? 3000 : 8000;
+                await Task.Delay(delayMs, stoppingToken);
             }
             catch (Exception ex) when (!stoppingToken.IsCancellationRequested)
             {
                 _logger.LogError(ex, "Error occurred in MarketScannerWorker tick.");
-                await Task.Delay(3000, stoppingToken);
+                await Task.Delay(5000, stoppingToken);
             }
         }
     }

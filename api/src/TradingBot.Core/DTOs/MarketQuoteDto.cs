@@ -13,4 +13,6 @@ public class MarketQuoteDto
     public decimal ChangePercent { get; set; }
     public long Volume { get; set; }
     public DateTime Timestamp { get; set; } = DateTime.UtcNow;
+    public bool IsMarketOpen { get; set; } = true;
+    public string MarketStatusText { get; set; } = string.Empty;
 }

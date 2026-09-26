@@ -11,6 +11,7 @@ using TradingBot.Infrastructure.Broker.AngelOne;
 using TradingBot.Infrastructure.Broker.PaperTrading;
 using TradingBot.Infrastructure.Data;
 using TradingBot.Infrastructure.Repositories;
+using TradingBot.Infrastructure.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -39,10 +40,11 @@ builder.Services.AddScoped<ICandleRepository, CandleRepository>();
 builder.Services.AddScoped<IBotConfigRepository, BotConfigRepository>();
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 
-// Register Broker Services
+// Register Broker & Real-Time Market Data Services
+builder.Services.AddHttpClient<IMarketDataService, RealMarketDataService>();
 builder.Services.AddHttpClient<AngelOneClient>();
 builder.Services.AddSingleton<AngelOneAuthService>();
-builder.Services.AddSingleton<PaperBrokerService>();
+builder.Services.AddScoped<PaperBrokerService>();
 builder.Services.AddScoped<BrokerServiceFactory>();
 
 // Register Strategies & Risk Engine

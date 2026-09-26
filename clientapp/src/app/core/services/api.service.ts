@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { BotConfig, BotStatus, Order, Position, TradingSignal, WatchlistItem } from '../models/trading.models';
+import { BotConfig, BotStatus, Candle, MarketQuote, Order, Position, TradingSignal, WatchlistItem } from '../models/trading.models';
 
 @Injectable({
   providedIn: 'root'
@@ -9,7 +9,7 @@ import { BotConfig, BotStatus, Order, Position, TradingSignal, WatchlistItem } f
 export class ApiService {
   private readonly baseUrl = 'http://localhost:5000/api';
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient) { }
 
   getBotStatus(): Observable<BotStatus> {
     return this.http.get<BotStatus>(`${this.baseUrl}/bot/status`);
@@ -53,5 +53,17 @@ export class ApiService {
 
   closePosition(id: number): Observable<{ message: string }> {
     return this.http.post<{ message: string }>(`${this.baseUrl}/positions/${id}/close`, {});
+  }
+
+  getCandles(symbol: string, interval: string = '5m', count: number = 100): Observable<Candle[]> {
+    return this.http.get<Candle[]>(`${this.baseUrl}/market/candles?symbol=${encodeURIComponent(symbol)}&interval=${interval}&count=${count}`);
+  }
+
+  getQuote(symbol: string): Observable<MarketQuote> {
+    return this.http.get<MarketQuote>(`${this.baseUrl}/market/quote?symbol=${encodeURIComponent(symbol)}`);
+  }
+
+  getMarketStatus(): Observable<{ isMarketOpen: boolean; marketStatusText: string }> {
+    return this.http.get<{ isMarketOpen: boolean; marketStatusText: string }>(`${this.baseUrl}/market/status`);
   }
 }

@@ -52,4 +52,3 @@ An enterprise-grade, real-time automated stock trading bot built with **.NET Cor
    ./run-frontend.sh
    ```
    *Runs at `http://localhost:4200`*
-

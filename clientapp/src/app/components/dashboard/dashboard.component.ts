@@ -11,6 +11,7 @@ import { SignalsComponent } from '../signals/signals.component';
 import { PositionsComponent } from '../positions/positions.component';
 import { OrdersComponent } from '../orders/orders.component';
 import { SettingsModalComponent } from '../settings-modal/settings-modal.component';
+import { TransactionsComponent } from '../transactions/transactions.component';
 
 @Component({
   selector: 'app-dashboard',
@@ -23,7 +24,8 @@ import { SettingsModalComponent } from '../settings-modal/settings-modal.compone
     SignalsComponent,
     PositionsComponent,
     OrdersComponent,
-    SettingsModalComponent
+    SettingsModalComponent,
+    TransactionsComponent
   ],
   templateUrl: './dashboard.component.html',
   styleUrls: ['./dashboard.component.css']
@@ -56,6 +58,10 @@ export class DashboardComponent implements OnInit, OnDestroy {
   positions: Position[] = [];
   chartCandles: Candle[] = [];
 
+  // Active Navigation Tab: 'live' | 'testing' | 'transactions'
+  activeTab: 'live' | 'testing' | 'transactions' = 'testing';
+  TradingMode = TradingMode;
+
   // UI Flags
   isConnected: boolean = false;
   isSettingsOpen: boolean = false;
@@ -74,7 +80,14 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   private loadInitialData(): void {
     this.api.getBotStatus().subscribe({
-      next: (s) => this.status = s,
+      next: (s) => {
+        this.status = s;
+        if (s.mode === TradingMode.AngelOne) {
+          this.activeTab = 'live';
+        } else if (this.activeTab !== 'transactions') {
+          this.activeTab = 'testing';
+        }
+      },
       error: () => {}
     });
 
@@ -88,6 +101,9 @@ export class DashboardComponent implements OnInit, OnDestroy {
         this.watchlist = list;
         if (list.length > 0 && !this.selectedSymbol) {
           this.selectedSymbol = list[0].symbol;
+        }
+        if (this.selectedSymbol) {
+          this.loadCandles(this.selectedSymbol);
         }
       },
       error: () => {}
@@ -103,7 +119,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
       error: () => {}
     });
 
-    this.api.getOrders(30).subscribe({
+    this.api.getOrders(50).subscribe({
       next: (ords) => this.orders = ords,
       error: () => {}
     });
@@ -164,6 +180,25 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   public onSelectSymbol(symbol: string): void {
     this.selectedSymbol = symbol;
+    this.loadCandles(symbol);
+  }
+
+  public loadCandles(symbol: string): void {
+    this.api.getCandles(symbol, '5m', 100).subscribe({
+      next: (candles) => {
+        this.chartCandles = candles;
+      },
+      error: () => {}
+    });
+  }
+
+  public selectTab(tab: 'live' | 'testing' | 'transactions'): void {
+    this.activeTab = tab;
+    if (tab === 'live' && this.status?.mode !== TradingMode.AngelOne) {
+      this.onToggleMode(TradingMode.AngelOne);
+    } else if (tab === 'testing' && this.status?.mode !== TradingMode.Paper) {
+      this.onToggleMode(TradingMode.Paper);
+    }
   }
 
   public onAddStock(stock: { symbol: string; token: string }): void {

@@ -45,6 +45,48 @@
   border-radius: 4px;
 }
 
+.market-status-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border-radius: 12px;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.market-status-pill.open {
+  background: rgba(16, 185, 129, 0.15);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  color: #34d399;
+}
+.market-status-pill.open .status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 6px #10b981;
+  animation: pulse-green 1.5s infinite;
+}
+
+.market-status-pill.closed {
+  background: rgba(239, 68, 68, 0.15);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  color: #f87171;
+}
+.market-status-pill.closed .status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ef4444;
+}
+
+@keyframes pulse-green {
+  0% { transform: scale(0.95); opacity: 0.8; }
+  50% { transform: scale(1.15); opacity: 1; }
+  100% { transform: scale(0.95); opacity: 0.8; }
+}
+
 .metrics-bar {
   display: flex;
   gap: 20px;
@@ -67,6 +109,13 @@
   color: #f1f5f9;
 }
 
+.mode-text {
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.mode-text.live { color: #f87171; }
+.mode-text.testing { color: #60a5fa; }
+
 .green { color: #10b981 !important; }
 .red { color: #ef4444 !important; }
 .mono { font-family: 'JetBrains Mono', 'Fira Code', monospace; }
@@ -75,29 +124,6 @@
   display: flex;
   align-items: center;
   gap: 10px;
-}
-
-.mode-pill {
-  display: flex;
-  background: #1e293b;
-  border-radius: 6px;
-  padding: 2px;
-}
-
-.mode-pill button {
-  background: transparent;
-  border: none;
-  color: #94a3b8;
-  padding: 5px 10px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  cursor: pointer;
-  border-radius: 4px;
-}
-
-.mode-pill button.active {
-  background: #0284c7;
-  color: #fff;
 }
 
 .btn-toggle {

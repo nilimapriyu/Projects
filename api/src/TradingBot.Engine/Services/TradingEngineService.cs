@@ -14,17 +14,20 @@ public class TradingEngineService : ITradingEngineService
     private readonly BrokerServiceFactory _brokerFactory;
     private readonly IRiskManagerService _riskManager;
     private readonly IEnumerable<IStrategy> _strategies;
+    private readonly IMarketDataService _marketData;
 
     public TradingEngineService(
         IUnitOfWork uow,
         BrokerServiceFactory brokerFactory,
         IRiskManagerService riskManager,
-        IEnumerable<IStrategy> strategies)
+        IEnumerable<IStrategy> strategies,
+        IMarketDataService marketData)
     {
         _uow = uow;
         _brokerFactory = brokerFactory;
         _riskManager = riskManager;
         _strategies = strategies;
+        _marketData = marketData;
     }
 
     public async Task ProcessQuoteTickAsync(MarketQuoteDto quote)
@@ -152,6 +155,8 @@ public class TradingEngineService : ITradingEngineService
             WinRate = winRate,
             MaxDailyLossLimit = config.MaxDailyLossLimit,
             CircuitBreakerTriggered = dayPnL <= -config.MaxDailyLossLimit,
+            IsMarketOpen = _marketData.IsMarketOpen(),
+            MarketStatusText = _marketData.GetMarketStatusText(),
             LastUpdated = DateTime.UtcNow
         };
     }

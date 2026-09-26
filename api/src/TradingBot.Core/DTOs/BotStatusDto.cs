@@ -13,5 +13,7 @@ public class BotStatusDto
     public double WinRate { get; set; }
     public decimal MaxDailyLossLimit { get; set; }
     public bool CircuitBreakerTriggered { get; set; }
+    public bool IsMarketOpen { get; set; }
+    public string MarketStatusText { get; set; } = string.Empty;
     public DateTime LastUpdated { get; set; }
 }
