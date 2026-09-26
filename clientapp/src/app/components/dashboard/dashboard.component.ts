@@ -79,6 +79,9 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   private loadInitialData(): void {
+    // Immediately load candles for initial symbol
+    this.loadCandles(this.selectedSymbol);
+
     this.api.getBotStatus().subscribe({
       next: (s) => {
         this.status = s;
@@ -178,13 +181,20 @@ export class DashboardComponent implements OnInit, OnDestroy {
     );
   }
 
+  selectedInterval: string = '5m';
+
   public onSelectSymbol(symbol: string): void {
     this.selectedSymbol = symbol;
-    this.loadCandles(symbol);
+    this.loadCandles(symbol, this.selectedInterval);
   }
 
-  public loadCandles(symbol: string): void {
-    this.api.getCandles(symbol, '5m', 100).subscribe({
+  public onIntervalChange(interval: string): void {
+    this.selectedInterval = interval;
+    this.loadCandles(this.selectedSymbol, interval);
+  }
+
+  public loadCandles(symbol: string, interval: string = this.selectedInterval): void {
+    this.api.getCandles(symbol, interval, 100).subscribe({
       next: (candles) => {
         this.chartCandles = candles;
       },

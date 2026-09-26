@@ -3,7 +3,7 @@
     <div class="symbol-info">
       <span class="tv-source-badge">
         <svg class="tv-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
-        TRADINGVIEW LIVE
+        TRADINGVIEW CHART
       </span>
       <span class="sym-name">{{ symbol }}</span>
       <span class="sym-exchange">NSE EQ</span>
@@ -14,22 +14,27 @@
     </div>
 
     <div class="chart-actions">
+      <!-- Timeframe Buttons -->
       <div class="interval-selector">
-        <button [class.active]="activeInterval === '1'" (click)="setInterval('1')">1m</button>
-        <button [class.active]="activeInterval === '5'" (click)="setInterval('5')">5m</button>
-        <button [class.active]="activeInterval === '15'" (click)="setInterval('15')">15m</button>
-        <button [class.active]="activeInterval === '60'" (click)="setInterval('60')">1h</button>
-        <button [class.active]="activeInterval === 'D'" (click)="setInterval('D')">1D</button>
+        <button [class.active]="activeInterval === '1m'" (click)="setInterval('1m')">1m</button>
+        <button [class.active]="activeInterval === '5m'" (click)="setInterval('5m')">5m</button>
+        <button [class.active]="activeInterval === '15m'" (click)="setInterval('15m')">15m</button>
+        <button [class.active]="activeInterval === '1h'" (click)="setInterval('1h')">1h</button>
+        <button [class.active]="activeInterval === '1d'" (click)="setInterval('1d')">1D</button>
       </div>
 
+      <!-- Real-Time Feed Pill -->
       <div class="guarantee-pill">
         <span class="green-live-dot"></span>
-        Real-Time TradingView Data (Zero Mock)
+        100% Real Exchange Feed
       </div>
+
+      <!-- Direct TradingView.com Verification Link -->
+      <a [href]="tradingViewUrl" target="_blank" rel="noopener noreferrer" class="tv-external-link" title="Verify live chart on official TradingView.com">
+        TradingView.com ↗
+      </a>
     </div>
   </div>
 
-  <div class="chart-canvas-wrapper" #chartContainer>
-    <div [id]="containerId" class="tv-embed-holder"></div>
-  </div>
+  <div class="chart-canvas-wrapper" #chartContainer></div>
 </div>

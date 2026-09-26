@@ -47,7 +47,8 @@ export interface WatchlistItem {
 }
 
 export interface Candle {
-  time: string | number;
+  time?: string | number;
+  timestamp?: string;
   open: number;
   high: number;
   low: number;

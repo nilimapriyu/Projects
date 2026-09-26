@@ -89,7 +89,8 @@
           <app-chart 
             [symbol]="selectedSymbol"
             [quote]="quotes.get(selectedSymbol)"
-            [candles]="chartCandles">
+            [candles]="chartCandles"
+            (intervalChange)="onIntervalChange($event)">
           </app-chart>
         </div>
 
