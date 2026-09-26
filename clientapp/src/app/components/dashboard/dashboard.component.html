@@ -62,148 +62,272 @@
   </div>
 
   <!-- Historical Date Range & Replay Bar for Testing Env -->
+  <!-- Historical Date Range & Replay Bar for Testing Env -->
   <div *ngIf="activeTab === 'testing'" class="historical-control-strip">
-    <div class="strip-header">
-      <div class="strip-title">
-        <span class="icon">📅</span>
-        <span class="title-bold">HISTORICAL PERIOD SELECTOR & BOT STRATEGY BACKTEST</span>
-      </div>
-
-      <!-- Asset Class Switcher (F&O vs Equity) -->
-      <div class="asset-type-pill-group">
-        <button class="btn-asset-toggle" [class.active]="testAssetType === 'FNO'" (click)="testAssetType = 'FNO'">
-          ⚡ F&O Options (CE/PE Sizing)
-        </button>
-        <button class="btn-asset-toggle" [class.active]="testAssetType === 'EQUITY'" (click)="testAssetType = 'EQUITY'">
-          📈 Equity Stocks
-        </button>
-      </div>
-
-      <div class="presets-row">
-        <span class="preset-label">Quick Presets:</span>
-        <button class="btn-preset-date" (click)="setPresetDateRange('LAST_MONTH_25')">25th of Last Month</button>
-        <button class="btn-preset-date" (click)="setPresetDateRange('LAST_7_DAYS')">Last 7 Days</button>
-        <button class="btn-preset-date" (click)="setPresetDateRange('LAST_30_DAYS')">Last 30 Days</button>
-      </div>
-    </div>
-
-    <div class="strip-body">
-      <!-- F&O Underlying Selector (when FNO selected) -->
-      <div *ngIf="testAssetType === 'FNO'" class="date-input-group fno-highlight-group">
-        <label>UNDERLYING:</label>
-        <select [(ngModel)]="fnoUnderlying" class="fno-underlying-select">
-          <option value="NIFTY">NIFTY 50 (Lot: 25)</option>
-          <option value="BANKNIFTY">BANKNIFTY (Lot: 15)</option>
-          <option value="FINNIFTY">FINNIFTY (Lot: 25)</option>
-        </select>
-      </div>
-
-      <div class="date-input-group">
-        <label>START DATE:</label>
-        <input type="date" [(ngModel)]="testStartDate" class="date-picker-input" />
-      </div>
-
-      <div class="date-input-group">
-        <label>END DATE:</label>
-        <input type="date" [(ngModel)]="testEndDate" class="date-picker-input" />
-      </div>
-
-      <div class="date-input-group">
-        <label>INTERVAL:</label>
-        <select [(ngModel)]="testInterval" class="interval-select">
-          <option value="1m">1m</option>
-          <option value="5m">5m</option>
-          <option value="15m">15m</option>
-          <option value="1h">1h</option>
-          <option value="1d">1d</option>
-        </select>
-      </div>
-
-      <div class="date-input-group">
-        <label>MONEY LIMIT (₹):</label>
-        <input type="number" [(ngModel)]="testCapital" class="capital-input-mini" placeholder="e.g. 50000" />
-      </div>
-
-      <button class="btn-run-backtest" [disabled]="isRunningBacktest" (click)="runHistoricalTest()">
-        <span *ngIf="!isRunningBacktest">
-          {{ testAssetType === 'FNO' ? '🚀 Run F&O Options Test (' + fnoUnderlying + ' CE/PE)' : '🚀 Run Test on ' + selectedSymbol }}
-        </span>
-        <span *ngIf="isRunningBacktest">⏳ Simulating Strategy...</span>
+    <!-- Sub-Mode Switcher: Real-Time Candle Replay Emulator vs Instant Backtest -->
+    <div class="testing-mode-nav">
+      <button class="btn-submode" [class.active]="testingModeTab === 'EMULATOR'" (click)="testingModeTab = 'EMULATOR'">
+        <span class="submode-icon">🎮</span>
+        <span class="submode-title">Real-Time Candle Replay Emulator</span>
+        <span class="submode-pill pulse">LIVE CANDLE TICK</span>
       </button>
-
-      <!-- Excel Export Buttons -->
-      <button class="btn-export-excel" [disabled]="!chartCandles.length" (click)="exportHistoricalCandlesToExcel()" title="Export Historical OHLCV Candles to Excel CSV">
-        📊 Export Candles (Excel)
-      </button>
-
-      <button *ngIf="isBacktestMode && backtestResult && backtestResult.trades.length" class="btn-export-excel trades-btn" (click)="exportBacktestTradesToExcel()" title="Export Simulated Trades and Performance to Excel CSV">
-        📥 Export Trades (Excel)
-      </button>
-
-      <button *ngIf="isBacktestMode" class="btn-reset-live" (click)="resetToLiveMarketFeed()">
-        ↺ Reset to Realtime Live Feed
+      <button class="btn-submode" [class.active]="testingModeTab === 'BACKTEST'" (click)="testingModeTab = 'BACKTEST'">
+        <span class="submode-icon">📊</span>
+        <span class="submode-title">Instant Strategy Backtest</span>
+        <span class="submode-pill">FAST ANALYSIS</span>
       </button>
     </div>
 
-    <!-- Backtest Performance Results Strip -->
-    <div *ngIf="backtestResult" class="backtest-results-panel">
-      <div class="res-card pnl-card" [class.positive]="backtestResult.netProfitLoss >= 0" [class.negative]="backtestResult.netProfitLoss < 0">
-        <span class="res-label">NET PROFIT / LOSS</span>
-        <span class="res-val mono">{{ backtestResult.netProfitLoss >= 0 ? '+' : '' }}₹{{ backtestResult.netProfitLoss | number:'1.2-2' }}</span>
-        <span class="res-sub">({{ backtestResult.netProfitLossPercent >= 0 ? '+' : '' }}{{ backtestResult.netProfitLossPercent }}%)</span>
+    <!-- 1. REAL-TIME CANDLE REPLAY EMULATOR PANEL -->
+    <div *ngIf="testingModeTab === 'EMULATOR'" class="emulator-panel-container">
+      <div class="strip-header">
+        <div class="strip-title">
+          <span class="icon">🎮</span>
+          <span class="title-bold">REALTIME MARKET REPLAY EMULATOR</span>
+        </div>
+
+        <!-- Mode Toggle: Test Mode (Virtual) vs Live Money (Angel One) -->
+        <div class="trading-mode-switch" title="Toggle between Test Virtual Money and Real Angel One Broker Orders">
+          <button class="btn-mode-pill" [class.active-test]="emulatorTradingMode === 'TEST'" (click)="toggleEmulatorTradingMode('TEST')">
+            🧪 Test Mode (Virtual Capital)
+          </button>
+          <button class="btn-mode-pill" [class.active-live]="emulatorTradingMode === 'LIVE'" (click)="toggleEmulatorTradingMode('LIVE')">
+            🔴 Live Money (Angel One API)
+          </button>
+        </div>
+
+        <!-- Asset Class Switcher (F&O vs Equity) -->
+        <div class="asset-type-pill-group">
+          <button class="btn-asset-toggle" [class.active]="testAssetType === 'FNO'" (click)="testAssetType = 'FNO'">
+            ⚡ F&O Options (CE/PE)
+          </button>
+          <button class="btn-asset-toggle" [class.active]="testAssetType === 'EQUITY'" (click)="testAssetType = 'EQUITY'">
+            📈 Equity Stocks
+          </button>
+        </div>
+
+        <div class="presets-row">
+          <span class="preset-label">Quick Replay Date:</span>
+          <button class="btn-preset-date highlight-preset" (click)="setPresetDateRange('DATE_20')">🎯 20th Date</button>
+          <button class="btn-preset-date" (click)="setPresetDateRange('LAST_MONTH_25')">25th Date</button>
+          <button class="btn-preset-date" (click)="setPresetDateRange('LAST_7_DAYS')">Last 7 Days</button>
+        </div>
       </div>
 
-      <div class="res-card">
-        <span class="res-label">WIN RATE</span>
-        <span class="res-val mono">{{ backtestResult.winRate }}%</span>
-        <span class="res-sub">{{ backtestResult.winningTrades }} Wins / {{ backtestResult.losingTrades }} Losses</span>
-      </div>
+      <div class="strip-body">
+        <!-- F&O Underlying Selector -->
+        <div *ngIf="testAssetType === 'FNO'" class="date-input-group fno-highlight-group">
+          <label>UNDERLYING:</label>
+          <select [(ngModel)]="fnoUnderlying" class="fno-underlying-select">
+            <option value="NIFTY">NIFTY 50 (Lot: 25)</option>
+            <option value="BANKNIFTY">BANKNIFTY (Lot: 15)</option>
+            <option value="FINNIFTY">FINNIFTY (Lot: 25)</option>
+          </select>
+        </div>
 
-      <div class="res-card">
-        <span class="res-label">TOTAL TRADES</span>
-        <span class="res-val mono">{{ backtestResult.totalTrades }}</span>
-        <span class="res-sub">Across {{ backtestResult.totalCandles }} Real Candles</span>
-      </div>
+        <div class="date-input-group">
+          <label>REPLAY DATE:</label>
+          <input type="date" [(ngModel)]="testStartDate" class="date-picker-input" />
+        </div>
 
-      <div class="res-card">
-        <span class="res-label">MAX DRAWDOWN</span>
-        <span class="res-val mono red">-{{ backtestResult.maxDrawdownPercent }}%</span>
-        <span class="res-sub">Peak to Trough Risk</span>
-      </div>
+        <div class="date-input-group">
+          <label>INTERVAL:</label>
+          <select [(ngModel)]="testInterval" class="interval-select">
+            <option value="1m">1m</option>
+            <option value="5m">5m</option>
+            <option value="15m">15m</option>
+            <option value="1h">1h</option>
+          </select>
+        </div>
 
-      <div class="res-card">
-        <span class="res-label">CAPITAL GROWTH</span>
-        <span class="res-val mono">₹{{ backtestResult.finalCapital | number:'1.0-0' }}</span>
-        <span class="res-sub">Started ₹{{ backtestResult.initialCapital | number:'1.0-0' }}</span>
-      </div>
-    </div>
+        <div class="date-input-group">
+          <label>CAPITAL LIMIT (₹):</label>
+          <input type="number" [(ngModel)]="testCapital" class="capital-input-mini" placeholder="e.g. 50000" />
+        </div>
 
-    <!-- Optimal Buy / Sell Timing & Action Advisory Bar -->
-    <div *ngIf="backtestResult && backtestResult.timingAnalytics" class="timing-advisory-panel">
-      <div class="timing-col timing-buy">
-        <div class="timing-tag">🕒 OPTIMAL BUY TIME WINDOW</div>
-        <div class="timing-value">{{ backtestResult.timingAnalytics.bestBuyTimeWindow }}</div>
-        <div class="timing-sub">Optimal entry session based on historical trend momentum</div>
-      </div>
+        <!-- Approval Checkbox -->
+        <label class="approval-toggle" title="Wait for user approval before purchasing, or execute automatically">
+          <input type="checkbox" [(ngModel)]="requireUserApproval" />
+          <span>Require Approval (Default 5% SL)</span>
+        </label>
 
-      <div class="timing-col timing-sell">
-        <div class="timing-tag">⏱️ OPTIMAL SELL / EXIT TIMING</div>
-        <div class="timing-value">{{ backtestResult.timingAnalytics.bestSellTimeGuidance }}</div>
-        <div class="timing-sub">Avg winning hold duration: <strong>{{ backtestResult.timingAnalytics.averageHoldDurationFormatted }}</strong></div>
-      </div>
+        <!-- Emulator Playback Actions -->
+        <div class="emulator-controls-group">
+          <button *ngIf="!isEmulatorMode" class="btn-emulator-start" [disabled]="isEmulatorLoading" (click)="startEmulator()">
+            <span>{{ isEmulatorLoading ? '⏳ Fetching Real Candles...' : '▶️ Start Real-Time Emulator' }}</span>
+          </button>
 
-      <div class="timing-col timing-stance">
-        <div class="timing-tag">🎯 RECOMMENDED ACTION STANCE</div>
-        <div class="timing-value stance-highlight">{{ backtestResult.timingAnalytics.recommendedActionStance }}</div>
-        <div class="timing-sub">
-          <span *ngIf="testAssetType === 'FNO'">
-            CE Win: <strong>{{ backtestResult.timingAnalytics.ceWinRate }}%</strong> ({{ backtestResult.timingAnalytics.totalCeTrades }} trades) • 
-            PE Win: <strong>{{ backtestResult.timingAnalytics.peWinRate }}%</strong> ({{ backtestResult.timingAnalytics.totalPeTrades }} trades)
+          <ng-container *ngIf="isEmulatorMode">
+            <button *ngIf="isEmulating" class="btn-ctrl btn-pause" (click)="pauseEmulator()">⏸️ Pause</button>
+            <button *ngIf="!isEmulating" class="btn-ctrl btn-play" (click)="resumeEmulator()">▶️ Resume</button>
+            <button class="btn-ctrl btn-step" (click)="stepEmulator()" title="Advance 1 Candle Forward">⏭️ Step</button>
+            <button class="btn-ctrl btn-reset" (click)="resetEmulator()">↺ Reset</button>
+          </ng-container>
+
+          <!-- Speed Selector -->
+          <div class="speed-selector" *ngIf="isEmulatorMode">
+            <span class="speed-label">Speed:</span>
+            <button class="btn-speed" [class.active]="emulatorSpeedMs === 1200" (click)="setEmulatorSpeed(1200)">1x</button>
+            <button class="btn-speed" [class.active]="emulatorSpeedMs === 800" (click)="setEmulatorSpeed(800)">2x</button>
+            <button class="btn-speed" [class.active]="emulatorSpeedMs === 300" (click)="setEmulatorSpeed(300)">5x</button>
+            <button class="btn-speed" [class.active]="emulatorSpeedMs === 100" (click)="setEmulatorSpeed(100)">10x</button>
+          </div>
+        </div>
+
+        <!-- Status & Realized P&L Badge -->
+        <div *ngIf="isEmulatorMode" class="emulator-status-pill">
+          <span class="status-candle mono">Candle {{ emulatorCurrentIndex }} / {{ emulatorFullCandles.length }}</span>
+          <span class="status-divider">•</span>
+          <span class="status-pnl mono font-bold" [class.green]="emulatorRealizedPnl >= 0" [class.red]="emulatorRealizedPnl < 0">
+            Realized P&L: {{ emulatorRealizedPnl >= 0 ? '+' : '' }}₹{{ emulatorRealizedPnl | number:'1.2-2' }}
           </span>
-          <span *ngIf="testAssetType !== 'FNO'">
-            Morning Win: <strong>{{ backtestResult.timingAnalytics.morningSessionWinRate }}%</strong> • 
-            Afternoon Win: <strong>{{ backtestResult.timingAnalytics.afternoonSessionWinRate }}%</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. INSTANT STRATEGY BACKTEST PANEL -->
+    <div *ngIf="testingModeTab === 'BACKTEST'" class="backtest-panel-container">
+      <div class="strip-header">
+        <div class="strip-title">
+          <span class="icon">📊</span>
+          <span class="title-bold">INSTANT STRATEGY BACKTEST ENGINE</span>
+        </div>
+
+        <div class="asset-type-pill-group">
+          <button class="btn-asset-toggle" [class.active]="testAssetType === 'FNO'" (click)="testAssetType = 'FNO'">
+            ⚡ F&O Options (CE/PE Sizing)
+          </button>
+          <button class="btn-asset-toggle" [class.active]="testAssetType === 'EQUITY'" (click)="testAssetType = 'EQUITY'">
+            📈 Equity Stocks
+          </button>
+        </div>
+
+        <div class="presets-row">
+          <span class="preset-label">Quick Presets:</span>
+          <button class="btn-preset-date highlight-preset" (click)="setPresetDateRange('DATE_20')">20th Date</button>
+          <button class="btn-preset-date" (click)="setPresetDateRange('LAST_MONTH_25')">25th Date</button>
+          <button class="btn-preset-date" (click)="setPresetDateRange('LAST_7_DAYS')">Last 7 Days</button>
+          <button class="btn-preset-date" (click)="setPresetDateRange('LAST_30_DAYS')">Last 30 Days</button>
+        </div>
+      </div>
+
+      <div class="strip-body">
+        <div *ngIf="testAssetType === 'FNO'" class="date-input-group fno-highlight-group">
+          <label>UNDERLYING:</label>
+          <select [(ngModel)]="fnoUnderlying" class="fno-underlying-select">
+            <option value="NIFTY">NIFTY 50 (Lot: 25)</option>
+            <option value="BANKNIFTY">BANKNIFTY (Lot: 15)</option>
+            <option value="FINNIFTY">FINNIFTY (Lot: 25)</option>
+          </select>
+        </div>
+
+        <div class="date-input-group">
+          <label>START DATE:</label>
+          <input type="date" [(ngModel)]="testStartDate" class="date-picker-input" />
+        </div>
+
+        <div class="date-input-group">
+          <label>END DATE:</label>
+          <input type="date" [(ngModel)]="testEndDate" class="date-picker-input" />
+        </div>
+
+        <div class="date-input-group">
+          <label>INTERVAL:</label>
+          <select [(ngModel)]="testInterval" class="interval-select">
+            <option value="1m">1m</option>
+            <option value="5m">5m</option>
+            <option value="15m">15m</option>
+            <option value="1h">1h</option>
+            <option value="1d">1d</option>
+          </select>
+        </div>
+
+        <div class="date-input-group">
+          <label>MONEY LIMIT (₹):</label>
+          <input type="number" [(ngModel)]="testCapital" class="capital-input-mini" placeholder="e.g. 50000" />
+        </div>
+
+        <button class="btn-run-backtest" [disabled]="isRunningBacktest" (click)="runHistoricalTest()">
+          <span *ngIf="!isRunningBacktest">
+            {{ testAssetType === 'FNO' ? '🚀 Run F&O Options Test (' + fnoUnderlying + ' CE/PE)' : '🚀 Run Test on ' + selectedSymbol }}
           </span>
+          <span *ngIf="isRunningBacktest">⏳ Simulating Strategy...</span>
+        </button>
+
+        <!-- Excel Export Buttons -->
+        <button class="btn-export-excel" [disabled]="!chartCandles.length" (click)="exportHistoricalCandlesToExcel()" title="Export Historical OHLCV Candles to Excel CSV">
+          📊 Export Candles (Excel)
+        </button>
+
+        <button *ngIf="isBacktestMode && backtestResult && backtestResult.trades.length" class="btn-export-excel trades-btn" (click)="exportBacktestTradesToExcel()" title="Export Simulated Trades and Performance to Excel CSV">
+          📥 Export Trades (Excel)
+        </button>
+
+        <button *ngIf="isBacktestMode" class="btn-reset-live" (click)="resetToLiveMarketFeed()">
+          ↺ Reset to Realtime Live Feed
+        </button>
+      </div>
+
+      <!-- Backtest Performance Results Strip -->
+      <div *ngIf="backtestResult" class="backtest-results-panel">
+        <div class="res-card pnl-card" [class.positive]="backtestResult.netProfitLoss >= 0" [class.negative]="backtestResult.netProfitLoss < 0">
+          <span class="res-label">NET PROFIT / LOSS</span>
+          <span class="res-val mono">{{ backtestResult.netProfitLoss >= 0 ? '+' : '' }}₹{{ backtestResult.netProfitLoss | number:'1.2-2' }}</span>
+          <span class="res-sub">({{ backtestResult.netProfitLossPercent >= 0 ? '+' : '' }}{{ backtestResult.netProfitLossPercent }}%)</span>
+        </div>
+
+        <div class="res-card">
+          <span class="res-label">WIN RATE</span>
+          <span class="res-val mono">{{ backtestResult.winRate }}%</span>
+          <span class="res-sub">{{ backtestResult.winningTrades }} Wins / {{ backtestResult.losingTrades }} Losses</span>
+        </div>
+
+        <div class="res-card">
+          <span class="res-label">TOTAL TRADES</span>
+          <span class="res-val mono">{{ backtestResult.totalTrades }}</span>
+          <span class="res-sub">Across {{ backtestResult.totalCandles }} Real Candles</span>
+        </div>
+
+        <div class="res-card">
+          <span class="res-label">MAX DRAWDOWN</span>
+          <span class="res-val mono red">-{{ backtestResult.maxDrawdownPercent }}%</span>
+          <span class="res-sub">Peak to Trough Risk</span>
+        </div>
+
+        <div class="res-card">
+          <span class="res-label">CAPITAL GROWTH</span>
+          <span class="res-val mono">₹{{ backtestResult.finalCapital | number:'1.0-0' }}</span>
+          <span class="res-sub">Started ₹{{ backtestResult.initialCapital | number:'1.0-0' }}</span>
+        </div>
+      </div>
+
+      <!-- Optimal Buy / Sell Timing & Action Advisory Bar -->
+      <div *ngIf="backtestResult && backtestResult.timingAnalytics" class="timing-advisory-panel">
+        <div class="timing-col timing-buy">
+          <div class="timing-tag">🕒 OPTIMAL BUY TIME WINDOW</div>
+          <div class="timing-value">{{ backtestResult.timingAnalytics.bestBuyTimeWindow }}</div>
+          <div class="timing-sub">Optimal entry session based on historical trend momentum</div>
+        </div>
+
+        <div class="timing-col timing-sell">
+          <div class="timing-tag">⏱️ OPTIMAL SELL / EXIT TIMING</div>
+          <div class="timing-value">{{ backtestResult.timingAnalytics.bestSellTimeGuidance }}</div>
+          <div class="timing-sub">Avg winning hold duration: <strong>{{ backtestResult.timingAnalytics.averageHoldDurationFormatted }}</strong></div>
+        </div>
+
+        <div class="timing-col timing-stance">
+          <div class="timing-tag">🎯 RECOMMENDED ACTION STANCE</div>
+          <div class="timing-value stance-highlight">{{ backtestResult.timingAnalytics.recommendedActionStance }}</div>
+          <div class="timing-sub">
+            <span *ngIf="testAssetType === 'FNO'">
+              CE Win: <strong>{{ backtestResult.timingAnalytics.ceWinRate }}%</strong> ({{ backtestResult.timingAnalytics.totalCeTrades }} trades) • 
+              PE Win: <strong>{{ backtestResult.timingAnalytics.peWinRate }}%</strong> ({{ backtestResult.timingAnalytics.totalPeTrades }} trades)
+            </span>
+            <span *ngIf="testAssetType !== 'FNO'">
+              Morning Win: <strong>{{ backtestResult.timingAnalytics.morningSessionWinRate }}%</strong> • 
+              Afternoon Win: <strong>{{ backtestResult.timingAnalytics.afternoonSessionWinRate }}%</strong>
+            </span>
+          </div>
         </div>
       </div>
     </div>
@@ -245,6 +369,112 @@
       <!-- Center Column: Candlestick Chart & Bottom Tabs -->
       <section class="grid-col main-col">
         <div class="chart-section">
+          <!-- Floating Emulator Toast Banner -->
+          <div *ngIf="emulatorNotification" class="emulator-toast-banner">
+            <span class="toast-dot"></span>
+            <span class="toast-text">{{ emulatorNotification }}</span>
+          </div>
+
+          <!-- Active Position Real-Time Live Tracker Bar -->
+          <div *ngIf="activeTrade" class="active-trade-tracker-bar">
+            <div class="tracker-left">
+              <span class="tracker-live-pulse"></span>
+              <span class="tracker-label">ACTIVE POSITION:</span>
+              <span class="tracker-action" [class.ce]="activeTrade.action === 'BUY_CE'" [class.pe]="activeTrade.action === 'BUY_PE'">
+                {{ activeTrade.action }}
+              </span>
+              <span class="tracker-contract font-bold">{{ activeTrade.contractOrSymbol }}</span>
+              <span class="tracker-qty mono">({{ activeTrade.quantity }} Qty)</span>
+              <span class="tracker-entry mono">Entry: ₹{{ activeTrade.entryPrice | number:'1.2-2' }}</span>
+              <span class="tracker-cur mono">Current: ₹{{ activeTrade.currentPrice | number:'1.2-2' }}</span>
+            </div>
+
+            <div class="tracker-middle">
+              <div class="tracker-pnl" [class.positive]="activeTrade.currentPnl >= 0" [class.negative]="activeTrade.currentPnl < 0">
+                <span class="lbl">LIVE P&L:</span>
+                <span class="val mono font-bold">{{ activeTrade.currentPnl >= 0 ? '+' : '' }}₹{{ activeTrade.currentPnl | number:'1.2-2' }} ({{ activeTrade.currentPnlPercent >= 0 ? '+' : '' }}{{ activeTrade.currentPnlPercent }}%)</span>
+              </div>
+              <div class="tracker-guards">
+                <span class="sl-tag mono">5% SL: ₹{{ activeTrade.stopLossPrice | number:'1.2-2' }}</span>
+                <span class="tgt-tag mono">Target: ₹{{ activeTrade.targetPrice | number:'1.2-2' }}</span>
+              </div>
+            </div>
+
+            <div class="tracker-right">
+              <button class="btn-manual-squareoff" (click)="autoSellActiveTrade('Manual User Square-off')">
+                ⚡ Square Off Now
+              </button>
+            </div>
+          </div>
+
+          <!-- Interactive Real-Time Purchase Recommendation Alert Card / Modal -->
+          <div *ngIf="pendingAlert" class="emulator-alert-overlay">
+            <div class="emulator-alert-card" [class.border-call]="pendingAlert.action === 'BUY_CE'" [class.border-put]="pendingAlert.action === 'BUY_PE'">
+              <div class="alert-top-bar">
+                <div class="alert-title-wrap">
+                  <span class="alert-pulse-dot"></span>
+                  <span class="alert-title">⚡ AI BUY RECOMMENDATION ALERT</span>
+                  <span class="alert-sub">Prime Technical Setup Detected in Real-time Replay</span>
+                </div>
+                <div class="alert-badge" [class.mode-live]="emulatorTradingMode === 'LIVE'" [class.mode-test]="emulatorTradingMode === 'TEST'">
+                  {{ emulatorTradingMode === 'LIVE' ? '🔴 LIVE REAL CAPITAL' : '🧪 TEST PAPER MODE' }}
+                </div>
+              </div>
+
+              <div class="alert-body-grid">
+                <!-- Action & Contract -->
+                <div class="alert-col-action">
+                  <div class="action-banner-pill" [class.call]="pendingAlert.action === 'BUY_CE'" [class.put]="pendingAlert.action === 'BUY_PE'" [class.stock]="pendingAlert.action === 'BUY_STOCK'">
+                    <span *ngIf="pendingAlert.action === 'BUY_CE'">🚀 BUY CALL (CE)</span>
+                    <span *ngIf="pendingAlert.action === 'BUY_PE'">🔻 BUY PUT (PE)</span>
+                    <span *ngIf="pendingAlert.action === 'BUY_STOCK'">📈 BUY (LONG) STOCK</span>
+                  </div>
+                  <div class="alert-contract-name">{{ pendingAlert.contractOrSymbol }}</div>
+                  <div class="alert-time-tag">Suitable Time: <strong>{{ pendingAlert.candleTime }}</strong></div>
+                </div>
+
+                <!-- Expected Profit & Loss -->
+                <div class="alert-col-levels">
+                  <div class="level-chip entry-chip">
+                    <span class="lbl">ENTRY PRICE</span>
+                    <span class="val mono">₹{{ pendingAlert.entryPrice | number:'1.2-2' }}</span>
+                  </div>
+                  <div class="level-chip sl-chip">
+                    <span class="lbl">STRICT 5% STOP-LOSS</span>
+                    <span class="val mono red">₹{{ pendingAlert.stopLossPrice | number:'1.2-2' }}</span>
+                    <span class="sub red">Expected Loss: -₹{{ pendingAlert.expectedLossAmount | number:'1.0-0' }} (-5.0%)</span>
+                  </div>
+                  <div class="level-chip tgt-chip">
+                    <span class="lbl">TARGET PROFIT (+15%)</span>
+                    <span class="val mono green">₹{{ pendingAlert.targetPrice | number:'1.2-2' }}</span>
+                    <span class="sub green">Expected Gain: +₹{{ pendingAlert.expectedProfitAmount | number:'1.0-0' }} (+15.0%)</span>
+                  </div>
+                </div>
+
+                <!-- Allocation & Position Sizing -->
+                <div class="alert-col-sizing">
+                  <div class="sizing-chip">
+                    <span class="lbl">POSITION SIZING</span>
+                    <span class="val mono">{{ pendingAlert.quantity }} Qty ({{ pendingAlert.lots }} Lot{{ pendingAlert.lots > 1 ? 's' : '' }})</span>
+                    <span class="sub">Capital Limit: ₹{{ testCapital | number:'1.0-0' }}</span>
+                  </div>
+                  <div class="alert-actions-group">
+                    <button class="btn-alert-approve" [class.btn-live-approve]="emulatorTradingMode === 'LIVE'" (click)="approveAlert(pendingAlert)">
+                      ✅ APPROVE & BUY NOW ({{ emulatorTradingMode === 'LIVE' ? 'LIVE ORDER' : 'TEST VIRTUAL' }})
+                    </button>
+                    <button class="btn-alert-skip" (click)="dismissAlert()">
+                      ❌ Skip Trade
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="alert-rationale-row">
+                <span>💡 <strong>Technical Rationale:</strong> {{ pendingAlert.rationale }}</span>
+              </div>
+            </div>
+          </div>
+
           <app-chart 
             [symbol]="selectedSymbol"
             [quote]="quotes.get(selectedSymbol)"
@@ -322,7 +552,72 @@
           </div>
         </div>
 
-        <div class="bottom-split-section" *ngIf="!isBacktestMode">
+        <!-- Real-Time Emulator Executed Trades Log Table -->
+        <div *ngIf="isEmulatorMode && emulatorTrades.length > 0" class="backtest-trades-section emulator-trades-section">
+          <div class="section-title-bar">
+            <span>🎮 EMULATOR REALTIME EXECUTED TRADES ({{ emulatorTrades.length }} Trades • Realized P&L: {{ emulatorRealizedPnl >= 0 ? '+' : '' }}₹{{ emulatorRealizedPnl | number:'1.2-2' }})</span>
+            <span class="mode-indicator" [class.live]="emulatorTradingMode === 'LIVE'">
+              Mode: {{ emulatorTradingMode === 'LIVE' ? '🔴 Live Money (Angel One)' : '🧪 Test Mode (Virtual)' }}
+            </span>
+          </div>
+          <div class="trades-table-wrapper">
+            <table class="trades-table">
+              <thead>
+                <tr>
+                  <th>SUITABLE BUY TIME (ENTRY)</th>
+                  <th>SUITABLE SELL TIME (EXIT)</th>
+                  <th>ACTION & CONTRACT</th>
+                  <th>ENTRY ➔ EXIT PRICE</th>
+                  <th>QTY</th>
+                  <th>P&L (₹)</th>
+                  <th>RETURN (%)</th>
+                  <th>SELL TRIGGER / REASON</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let t of emulatorTrades">
+                  <td>
+                    <div class="trade-time-main mono">{{ t.entryTime }}</div>
+                    <div class="trade-time-sub">{{ t.suitableBuyTime || 'Signal Entry' }}</div>
+                  </td>
+                  <td>
+                    <div class="trade-time-main mono">{{ t.exitTime }}</div>
+                    <div class="duration-badge">⏱️ {{ t.durationFormatted || 'Intraday' }}</div>
+                  </td>
+                  <td>
+                    <div class="action-tag-pill" [class.ce]="t.action === 'BUY_CE' || t.side.includes('CE')" [class.pe]="t.action === 'BUY_PE' || t.side.includes('PE')" [class.equity]="t.instrumentType === 'EQUITY' || (!t.side.includes('CE') && !t.side.includes('PE'))">
+                      <span *ngIf="t.action === 'BUY_CE' || t.side.includes('CE')">🚀 BUY CALL (CE)</span>
+                      <span *ngIf="t.action === 'BUY_PE' || t.side.includes('PE')">🔻 BUY PUT (PE)</span>
+                      <span *ngIf="t.instrumentType === 'EQUITY' || (!t.side.includes('CE') && !t.side.includes('PE'))">📈 BUY (LONG)</span>
+                    </div>
+                    <div class="contract-sub-label">{{ t.contractOrSymbol || t.side }}</div>
+                  </td>
+                  <td>
+                    <div class="price-flow mono">
+                      <span class="p-entry">₹{{ t.entryPrice | number:'1.2-2' }}</span>
+                      <span class="p-arrow">➔</span>
+                      <span class="p-exit">₹{{ t.exitPrice | number:'1.2-2' }}</span>
+                    </div>
+                  </td>
+                  <td class="mono font-bold">{{ t.quantity }}</td>
+                  <td class="mono font-bold" [class.green]="t.profitLoss >= 0" [class.red]="t.profitLoss < 0">
+                    {{ t.profitLoss >= 0 ? '+' : '' }}₹{{ t.profitLoss | number:'1.2-2' }}
+                  </td>
+                  <td class="mono font-bold" [class.green]="t.profitLossPercent >= 0" [class.red]="t.profitLossPercent < 0">
+                    {{ t.profitLossPercent >= 0 ? '+' : '' }}{{ t.profitLossPercent }}%
+                  </td>
+                  <td class="exit-reason-text">
+                    <span class="exit-badge" [class.green-border]="t.profitLoss >= 0" [class.red-border]="t.profitLoss < 0">
+                      {{ t.exitReason }}
+                    </span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="bottom-split-section" *ngIf="!isBacktestMode && !isEmulatorMode">
           <div class="bottom-pane">
             <app-positions 
               [positions]="positions"

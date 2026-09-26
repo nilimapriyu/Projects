@@ -308,4 +308,43 @@ export interface FnoBacktestRequest {
   strategyType?: string;
 }
 
+export interface EmulatorAlert {
+  action: 'BUY_CE' | 'BUY_PE' | 'BUY_STOCK';
+  contractOrSymbol: string;
+  underlyingOrStock: string;
+  isFno: boolean;
+  entryPrice: number;
+  stopLossPrice: number; // 5% SL
+  targetPrice: number;
+  stopLossPercent: number; // 5.0
+  targetProfitPercent: number;
+  expectedLossAmount: number;
+  expectedProfitAmount: number;
+  quantity: number;
+  lots: number;
+  lotSize: number;
+  candleTime: string;
+  rationale: string;
+  timestamp: string;
+}
+
+export interface EmulatorActiveTrade {
+  action: 'BUY_CE' | 'BUY_PE' | 'BUY_STOCK';
+  contractOrSymbol: string;
+  underlyingOrStock: string;
+  isFno: boolean;
+  entryPrice: number;
+  spotEntryPrice: number;
+  currentPrice: number;
+  stopLossPrice: number; // 5% SL
+  targetPrice: number;
+  quantity: number;
+  lots: number;
+  entryTime: string;
+  currentPnl: number;
+  currentPnlPercent: number;
+  mode: 'TEST' | 'LIVE';
+}
+
+
 

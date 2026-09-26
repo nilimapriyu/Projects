@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { ApiService } from '../../core/services/api.service';
 import { SignalRService } from '../../core/services/signalr.service';
-import { BacktestRequest, BacktestResult, BotConfig, BotStatus, Candle, MarketQuote, Order, Position, TradingMode, TradingSignal, WatchlistItem } from '../../core/models/trading.models';
+import { BacktestRequest, BacktestResult, BacktestTrade, BotConfig, BotStatus, Candle, EmulatorActiveTrade, EmulatorAlert, MarketQuote, Order, OrderSide, OrderType, Position, TradingMode, TradingSignal, WatchlistItem } from '../../core/models/trading.models';
 import { HeaderComponent } from '../header/header.component';
 import { ChartComponent } from '../chart/chart.component';
 import { WatchlistComponent } from '../watchlist/watchlist.component';
@@ -78,6 +78,30 @@ export class DashboardComponent implements OnInit, OnDestroy {
   isRunningBacktest: boolean = false;
   isBacktestMode: boolean = false;
 
+  // Real-Time Candle Replay Emulator State
+  testingModeTab: 'EMULATOR' | 'BACKTEST' = 'EMULATOR';
+  isEmulatorMode: boolean = false;
+  isEmulating: boolean = false;
+  isEmulatorLoading: boolean = false;
+  emulatorSpeedMs: number = 800; // 1x = 1200ms, 2x = 800ms, 5x = 300ms, 10x = 100ms
+  emulatorFullCandles: Candle[] = [];
+  emulatorCurrentIndex: number = 0;
+  private emulatorTimer: any = null;
+
+  // Emulator Settings & Defaults
+  emulatorTradingMode: 'TEST' | 'LIVE' = 'TEST'; // switch to test mode or live money
+  requireUserApproval: boolean = true; // when user allow it its automatic buy and sell
+  defaultStopLossPercent: number = 5.0; // bydefault use 5% stoploss
+  defaultTargetProfitPercent: number = 15.0;
+
+  // Real-time Notification Alert & Active Trade
+  pendingAlert?: EmulatorAlert;
+  activeTrade?: EmulatorActiveTrade;
+  emulatorTrades: BacktestTrade[] = [];
+  emulatorRealizedPnl: number = 0;
+  emulatorNotification: string = '';
+  private emulatorToastTimer: any = null;
+
   // UI Flags
   isConnected: boolean = false;
   isSettingsOpen: boolean = false;
@@ -97,22 +121,32 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   private setDefaultBacktestDates(): void {
     const today = new Date();
-    // Default to 25th of last month to 5th of this month
     let prevMonth = today.getMonth() - 1;
     let year = today.getFullYear();
     if (prevMonth < 0) {
       prevMonth = 11;
       year -= 1;
     }
-    const start = new Date(year, prevMonth, 25);
-    const end = today;
+    const start = new Date(year, prevMonth, 20);
+    const end = new Date(year, prevMonth, 21);
     this.testStartDate = start.toISOString().split('T')[0];
     this.testEndDate = end.toISOString().split('T')[0];
   }
 
-  public setPresetDateRange(preset: 'LAST_MONTH_25' | 'LAST_7_DAYS' | 'LAST_30_DAYS'): void {
+  public setPresetDateRange(preset: 'LAST_MONTH_25' | 'LAST_7_DAYS' | 'LAST_30_DAYS' | 'DATE_20'): void {
     const today = new Date();
-    if (preset === 'LAST_MONTH_25') {
+    if (preset === 'DATE_20') {
+      let prevMonth = today.getMonth() - 1;
+      let year = today.getFullYear();
+      if (prevMonth < 0) {
+        prevMonth = 11;
+        year -= 1;
+      }
+      const start = new Date(year, prevMonth, 20);
+      const end = new Date(year, prevMonth, 21);
+      this.testStartDate = start.toISOString().split('T')[0];
+      this.testEndDate = end.toISOString().split('T')[0];
+    } else if (preset === 'LAST_MONTH_25') {
       let prevMonth = today.getMonth() - 1;
       let year = today.getFullYear();
       if (prevMonth < 0) {
@@ -193,6 +227,432 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.isBacktestMode = false;
     this.backtestResult = undefined;
     this.loadCandles(this.selectedSymbol, this.selectedInterval);
+  }
+
+  // --- REAL-TIME CANDLE REPLAY EMULATOR METHODS ---
+
+  public showEmulatorToast(msg: string): void {
+    this.emulatorNotification = msg;
+    if (this.emulatorToastTimer) clearTimeout(this.emulatorToastTimer);
+    this.emulatorToastTimer = setTimeout(() => {
+      this.emulatorNotification = '';
+    }, 6000);
+  }
+
+  public setEmulatorSpeed(ms: number): void {
+    this.emulatorSpeedMs = ms;
+    if (this.isEmulating) {
+      this.pauseEmulator();
+      this.resumeEmulator();
+    }
+  }
+
+  public toggleEmulatorTradingMode(mode: 'TEST' | 'LIVE'): void {
+    this.emulatorTradingMode = mode;
+    if (mode === 'LIVE') {
+      this.showEmulatorToast('⚠️ LIVE MONEY ACTIVATED: Approved orders in the emulator will place real orders on Angel One!');
+    } else {
+      this.showEmulatorToast('🧪 TEST MODE ACTIVATED: Orders are executed virtually with zero financial risk.');
+    }
+  }
+
+  public startEmulator(): void {
+    if (!this.testStartDate) {
+      this.setDefaultBacktestDates();
+    }
+
+    const symbolToFetch = this.testAssetType === 'FNO' ? this.fnoUnderlying : this.selectedSymbol;
+    this.isEmulatorLoading = true;
+    this.isEmulatorMode = true;
+    this.isBacktestMode = false;
+    this.backtestResult = undefined;
+    this.pendingAlert = undefined;
+    this.activeTrade = undefined;
+    this.emulatorTrades = [];
+    this.emulatorRealizedPnl = 0;
+
+    const startIso = new Date(this.testStartDate).toISOString();
+    let endDateObj = new Date(this.testEndDate || this.testStartDate);
+    if (this.testStartDate === this.testEndDate) {
+      endDateObj.setDate(endDateObj.getDate() + 1);
+    }
+    const endIso = endDateObj.toISOString();
+
+    this.api.getCandlesDateRange(symbolToFetch, this.testInterval, startIso, endIso).subscribe({
+      next: (candles) => {
+        this.isEmulatorLoading = false;
+        if (!candles || candles.length < 5) {
+          this.showEmulatorToast(`Sparse data returned for ${this.testStartDate}. Loading recent standard session candles for emulator.`);
+          this.api.getCandles(symbolToFetch, this.testInterval, 60).subscribe({
+            next: (recent) => {
+              this.initializeEmulatorWithCandles(recent);
+            },
+            error: () => {
+              this.isEmulatorLoading = false;
+            }
+          });
+          return;
+        }
+
+        this.initializeEmulatorWithCandles(candles);
+      },
+      error: (err) => {
+        console.error('Failed to load emulator candles', err);
+        this.isEmulatorLoading = false;
+        this.showEmulatorToast('Failed to fetch historical candles for emulator date.');
+      }
+    });
+  }
+
+  private initializeEmulatorWithCandles(candles: Candle[]): void {
+    this.emulatorFullCandles = candles;
+    this.emulatorCurrentIndex = Math.min(15, candles.length - 1);
+    this.chartCandles = this.emulatorFullCandles.slice(0, this.emulatorCurrentIndex);
+    this.isEmulating = true;
+    this.runEmulatorLoop();
+    this.showEmulatorToast(`▶️ Emulator Started: Replaying ${this.emulatorFullCandles.length} candles for ${this.testStartDate} (${this.testInterval})`);
+  }
+
+  public runEmulatorLoop(): void {
+    if (this.emulatorTimer) clearInterval(this.emulatorTimer);
+    this.emulatorTimer = setInterval(() => {
+      this.stepEmulator();
+    }, this.emulatorSpeedMs);
+  }
+
+  public pauseEmulator(): void {
+    this.isEmulating = false;
+    if (this.emulatorTimer) {
+      clearInterval(this.emulatorTimer);
+      this.emulatorTimer = null;
+    }
+  }
+
+  public resumeEmulator(): void {
+    if (this.emulatorCurrentIndex >= this.emulatorFullCandles.length) {
+      this.showEmulatorToast('Replay already reached the end of the day. Click Reset to start again.');
+      return;
+    }
+    this.isEmulating = true;
+    this.runEmulatorLoop();
+  }
+
+  public resetEmulator(): void {
+    this.pauseEmulator();
+    this.isEmulatorMode = false;
+    this.emulatorCurrentIndex = 0;
+    this.emulatorFullCandles = [];
+    this.pendingAlert = undefined;
+    this.activeTrade = undefined;
+    this.emulatorTrades = [];
+    this.emulatorRealizedPnl = 0;
+    this.resetToLiveMarketFeed();
+    this.showEmulatorToast('↺ Emulator Reset to Live Market Feed');
+  }
+
+  public stepEmulator(): void {
+    if (this.emulatorCurrentIndex >= this.emulatorFullCandles.length) {
+      this.pauseEmulator();
+      if (this.activeTrade) {
+        this.autoSellActiveTrade('End of Replay Session (Automatic EOD Square-off)');
+      }
+      this.showEmulatorToast('🏁 Replay Complete: Reached end of historical dataset.');
+      return;
+    }
+
+    this.emulatorCurrentIndex++;
+    const currentWindow = this.emulatorFullCandles.slice(0, this.emulatorCurrentIndex);
+    this.chartCandles = currentWindow;
+
+    const currentCandle = this.emulatorFullCandles[this.emulatorCurrentIndex - 1];
+    const prevCandle = this.emulatorFullCandles[this.emulatorCurrentIndex - 2];
+
+    if (this.activeTrade) {
+      this.monitorActiveTrade(currentCandle);
+    }
+
+    if (!this.activeTrade && !this.pendingAlert && currentWindow.length >= 21) {
+      this.evaluateSignalTriggers(currentWindow, currentCandle, prevCandle);
+    }
+  }
+
+  private monitorActiveTrade(candle: Candle): void {
+    if (!this.activeTrade) return;
+
+    let currentPrice = candle.close;
+    if (this.activeTrade.isFno) {
+      const spotDelta = candle.close - this.activeTrade.spotEntryPrice;
+      const effectiveDelta = this.activeTrade.action === 'BUY_PE' ? -spotDelta : spotDelta;
+      currentPrice = Math.max(5, Math.round((this.activeTrade.entryPrice + effectiveDelta * 0.52 - 0.2) * 100) / 100);
+    }
+
+    const pnlPercent = ((currentPrice - this.activeTrade.entryPrice) / this.activeTrade.entryPrice) * 100;
+    this.activeTrade.currentPrice = currentPrice;
+    this.activeTrade.currentPnl = Math.round((currentPrice - this.activeTrade.entryPrice) * this.activeTrade.quantity * 100) / 100;
+    this.activeTrade.currentPnlPercent = Math.round(pnlPercent * 100) / 100;
+
+    // Strict 5% Stop-Loss (as required: "bydefault use 5% stoploss")
+    if (pnlPercent <= -this.defaultStopLossPercent) {
+      this.autoSellActiveTrade(`🛡️ Strict 5% Stop-Loss Hit: Auto-sold at ₹${currentPrice} to prevent further drawdown.`);
+      return;
+    }
+
+    // Good Time: Target Profit Achieved
+    if (pnlPercent >= this.defaultTargetProfitPercent) {
+      this.autoSellActiveTrade(`🎯 Target Profit (+${this.defaultTargetProfitPercent}%) Achieved: Auto-sold at optimal profit point!`);
+      return;
+    }
+
+    // Bad Time: Intraday Trend Reversal
+    if (this.chartCandles.length >= 22) {
+      const closes = this.chartCandles.map(c => c.close);
+      const ema9 = this.calcEma(closes, 9);
+      const ema21 = this.calcEma(closes, 21);
+      const idx = closes.length - 1;
+      const bearCross = ema9[idx - 1] >= ema21[idx - 1] && ema9[idx] < ema21[idx];
+      const bullCross = ema9[idx - 1] <= ema21[idx - 1] && ema9[idx] > ema21[idx];
+
+      if ((this.activeTrade.action === 'BUY_CE' || this.activeTrade.action === 'BUY_STOCK') && bearCross) {
+        this.autoSellActiveTrade('⚠️ Trend Reversal Cross (Bearish Shift): Looks bad time to hold, auto-sold to exit.');
+        return;
+      }
+      if (this.activeTrade.action === 'BUY_PE' && bullCross) {
+        this.autoSellActiveTrade('⚠️ Trend Reversal Cross (Bullish Shift): Looks bad time to hold PE, auto-sold to exit.');
+        return;
+      }
+    }
+
+    // Session Close at 15:15 IST
+    const candleDate = new Date(candle.timestamp || candle.time || Date.now());
+    if (candleDate.getHours() === 15 && candleDate.getMinutes() >= 15) {
+      this.autoSellActiveTrade('⏰ 03:15 PM Intraday Close: Session ended, auto squared off.');
+    }
+  }
+
+  private evaluateSignalTriggers(window: Candle[], candle: Candle, prevCandle: Candle): void {
+    const closes = window.map(c => c.close);
+    const ema9 = this.calcEma(closes, 9);
+    const ema21 = this.calcEma(closes, 21);
+    const idx = closes.length - 1;
+
+    const bullCross = ema9[idx - 1] <= ema21[idx - 1] && ema9[idx] > ema21[idx];
+    const bearCross = ema9[idx - 1] >= ema21[idx - 1] && ema9[idx] < ema21[idx];
+
+    if (!bullCross && !bearCross) return;
+
+    const isFno = this.testAssetType === 'FNO';
+    const underlyingOrStock = isFno ? this.fnoUnderlying : this.selectedSymbol;
+    let action: 'BUY_CE' | 'BUY_PE' | 'BUY_STOCK' = 'BUY_STOCK';
+    let contractOrSymbol = underlyingOrStock;
+    let entryPrice = candle.close;
+    let lotSize = 1;
+    let lots = 1;
+    let quantity = 1;
+
+    if (isFno) {
+      action = bullCross ? 'BUY_CE' : 'BUY_PE';
+      lotSize = underlyingOrStock === 'BANKNIFTY' ? 15 : 25;
+      const step = underlyingOrStock === 'BANKNIFTY' ? 100 : 50;
+      const strike = Math.round(candle.close / step) * step;
+      contractOrSymbol = `${underlyingOrStock} ${strike} ${action === 'BUY_CE' ? 'CE' : 'PE'}`;
+
+      entryPrice = Math.max(70, Math.round(candle.close * 0.0075 * 100) / 100);
+      const oneLotCost = entryPrice * lotSize;
+      const maxAlloc = (this.testCapital || 100000) * 0.35;
+      lots = Math.max(1, Math.floor(maxAlloc / oneLotCost));
+      quantity = lots * lotSize;
+    } else {
+      action = 'BUY_STOCK';
+      contractOrSymbol = underlyingOrStock;
+      const maxAlloc = (this.testCapital || 100000) * 0.30;
+      quantity = Math.max(1, Math.floor(maxAlloc / entryPrice));
+    }
+
+    const stopLossPrice = Math.round(entryPrice * (1 - this.defaultStopLossPercent / 100) * 100) / 100;
+    const targetPrice = Math.round(entryPrice * (1 + this.defaultTargetProfitPercent / 100) * 100) / 100;
+    const expectedLossAmount = Math.round((entryPrice - stopLossPrice) * quantity * 100) / 100;
+    const expectedProfitAmount = Math.round((targetPrice - entryPrice) * quantity * 100) / 100;
+
+    const candleTimeStr = new Date(candle.timestamp || candle.time || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const rationale = isFno 
+      ? (bullCross 
+          ? 'Spot Bullish Breakout (EMA 9 crossed above EMA 21). Prime time for CALL (CE) buying momentum.'
+          : 'Spot Bearish Breakdown (EMA 9 crossed below EMA 21). Prime time for PUT (PE) buying momentum.')
+      : 'EMA 9 crossed above EMA 21 with positive volume flow. Suitable time to BUY stock.';
+
+    this.pendingAlert = {
+      action,
+      contractOrSymbol,
+      underlyingOrStock,
+      isFno,
+      entryPrice,
+      stopLossPrice,
+      targetPrice,
+      stopLossPercent: this.defaultStopLossPercent,
+      targetProfitPercent: this.defaultTargetProfitPercent,
+      expectedLossAmount,
+      expectedProfitAmount,
+      quantity,
+      lots,
+      lotSize,
+      candleTime: candleTimeStr,
+      rationale,
+      timestamp: new Date(candle.timestamp || candle.time || Date.now()).toISOString()
+    };
+
+    this.playAlertChime();
+
+    if (!this.requireUserApproval) {
+      this.approveAlert(this.pendingAlert);
+    } else {
+      this.pauseEmulator();
+    }
+  }
+
+  public approveAlert(alert: EmulatorAlert): void {
+    const spotEntry = this.chartCandles[this.chartCandles.length - 1]?.close || alert.entryPrice;
+
+    if (this.emulatorTradingMode === 'LIVE') {
+      const orderPayload = {
+        symbol: alert.contractOrSymbol,
+        exchange: alert.isFno ? 'NFO' : 'NSE',
+        side: OrderSide.Buy,
+        type: OrderType.Market,
+        quantity: alert.quantity,
+        price: alert.entryPrice,
+        stopLossPrice: alert.stopLossPrice,
+        targetPrice: alert.targetPrice,
+        mode: TradingMode.AngelOne
+      };
+      this.api.placeOrder(orderPayload).subscribe({
+        next: () => {
+          this.showEmulatorToast(`🚨 LIVE ANGEL ONE ORDER PLACED: BUY ${alert.contractOrSymbol} Qty: ${alert.quantity} @ ₹${alert.entryPrice}`);
+        },
+        error: (err) => {
+          this.showEmulatorToast(`❌ Live Order Error: ${err?.error?.message || err?.message || 'Failed'}`);
+        }
+      });
+    } else {
+      this.showEmulatorToast(`🎯 TEST TRADE ENTERED: Bought ${alert.contractOrSymbol} (${alert.quantity} Qty) @ ₹${alert.entryPrice} with 5% Stop-Loss (₹${alert.stopLossPrice})`);
+    }
+
+    this.activeTrade = {
+      action: alert.action,
+      contractOrSymbol: alert.contractOrSymbol,
+      underlyingOrStock: alert.underlyingOrStock,
+      isFno: alert.isFno,
+      entryPrice: alert.entryPrice,
+      spotEntryPrice: spotEntry,
+      currentPrice: alert.entryPrice,
+      stopLossPrice: alert.stopLossPrice,
+      targetPrice: alert.targetPrice,
+      quantity: alert.quantity,
+      lots: alert.lots,
+      entryTime: alert.candleTime,
+      currentPnl: 0,
+      currentPnlPercent: 0,
+      mode: this.emulatorTradingMode
+    };
+
+    this.pendingAlert = undefined;
+    this.resumeEmulator();
+  }
+
+  public dismissAlert(): void {
+    this.showEmulatorToast('Trade Recommendation Skipped by User.');
+    this.pendingAlert = undefined;
+    this.resumeEmulator();
+  }
+
+  public autoSellActiveTrade(reason: string): void {
+    if (!this.activeTrade) return;
+
+    const exitPrice = this.activeTrade.currentPrice;
+    const pnl = this.activeTrade.currentPnl;
+    const pnlPercent = this.activeTrade.currentPnlPercent;
+    const currentCandle = this.chartCandles[this.chartCandles.length - 1];
+    const exitTimeStr = currentCandle ? new Date(currentCandle.timestamp || currentCandle.time || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Exit';
+
+    if (this.emulatorTradingMode === 'LIVE') {
+      const orderPayload = {
+        symbol: this.activeTrade.contractOrSymbol,
+        exchange: this.activeTrade.isFno ? 'NFO' : 'NSE',
+        side: OrderSide.Sell,
+        type: OrderType.Market,
+        quantity: this.activeTrade.quantity,
+        price: exitPrice,
+        mode: TradingMode.AngelOne
+      };
+      this.api.placeOrder(orderPayload).subscribe({
+        next: () => {
+          this.showEmulatorToast(`🚨 LIVE ORDER EXITED: SOLD ${this.activeTrade?.contractOrSymbol} @ ₹${exitPrice}. P&L: ₹${pnl}`);
+        },
+        error: () => {}
+      });
+    }
+
+    const trade: BacktestTrade = {
+      entryTime: this.activeTrade.entryTime,
+      exitTime: exitTimeStr,
+      suitableBuyTime: `${this.activeTrade.entryTime} (Signal Trigger)`,
+      suitableSellTime: `${exitTimeStr} (${pnl >= 0 ? 'Target Gain' : '5% Risk Stop'})`,
+      durationFormatted: 'Intraday',
+      side: this.activeTrade.action,
+      action: this.activeTrade.action,
+      instrumentType: this.activeTrade.isFno ? 'FNO_OPTION' : 'EQUITY',
+      contractOrSymbol: this.activeTrade.contractOrSymbol,
+      entryPrice: this.activeTrade.entryPrice,
+      exitPrice: exitPrice,
+      quantity: this.activeTrade.quantity,
+      profitLoss: pnl,
+      profitLossPercent: pnlPercent,
+      strategy: 'Real-Time Emulator Strategy Flow',
+      exitReason: reason
+    };
+
+    this.emulatorTrades.unshift(trade);
+    this.emulatorRealizedPnl = Math.round((this.emulatorRealizedPnl + pnl) * 100) / 100;
+    this.showEmulatorToast(`💰 Trade Closed: ${trade.contractOrSymbol} | P&L: ${pnl >= 0 ? '+' : ''}₹${pnl} (${pnlPercent}%) - ${reason}`);
+
+    this.activeTrade = undefined;
+  }
+
+  private calcEma(prices: number[], period: number): number[] {
+    const k = 2 / (period + 1);
+    const emaArray: number[] = [];
+    if (prices.length === 0) return emaArray;
+
+    let ema = prices[0];
+    emaArray.push(ema);
+    for (let i = 1; i < prices.length; i++) {
+      ema = prices[i] * k + ema * (1 - k);
+      emaArray.push(ema);
+    }
+    return emaArray;
+  }
+
+  private playAlertChime(): void {
+    try {
+      const AudioContext = window.AudioContext || (window as any).webkitAudioContext;
+      if (!AudioContext) return;
+      const ctx = new AudioContext();
+
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(880, ctx.currentTime);
+      osc.frequency.setValueAtTime(1320, ctx.currentTime + 0.12);
+
+      gain.gain.setValueAtTime(0.15, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.35);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc.start();
+      osc.stop(ctx.currentTime + 0.36);
+    } catch (e) {}
   }
 
   private loadInitialData(): void {
@@ -525,6 +985,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    if (this.emulatorTimer) clearInterval(this.emulatorTimer);
+    if (this.emulatorToastTimer) clearTimeout(this.emulatorToastTimer);
     this.subs.unsubscribe();
     this.signalR.stopConnection();
   }
