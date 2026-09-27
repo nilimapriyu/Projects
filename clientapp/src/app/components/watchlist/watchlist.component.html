@@ -14,7 +14,7 @@
         (input)="onSearchInput()" 
         (focus)="onSearchInput()"
         (blur)="closeDropdown()"
-        placeholder="Search ANY NSE stock/index (e.g. TATA, SBIN, NIFTY)..." 
+        [placeholder]="'Search ANY ' + exchange + ' stock/index (e.g. ' + (exchange === 'BSE' ? 'SENSEX, RELIANCE' : 'NIFTY, RELIANCE') + ')...'" 
         class="search-input" />
       <span *ngIf="isSearching" class="spinner-mini"></span>
     </div>

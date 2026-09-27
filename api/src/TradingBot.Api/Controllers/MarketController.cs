@@ -18,14 +18,14 @@ public class MarketController : ControllerBase
     }
 
     [HttpGet("quote")]
-    public async Task<ActionResult<MarketQuoteDto>> GetQuote([FromQuery] string symbol)
+    public async Task<ActionResult<MarketQuoteDto>> GetQuote([FromQuery] string symbol, [FromQuery] string exchange = "NSE")
     {
         if (string.IsNullOrWhiteSpace(symbol))
         {
             return BadRequest(new { message = "Symbol is required." });
         }
 
-        var quote = await _marketData.GetRealQuoteAsync(symbol, "");
+        var quote = await _marketData.GetRealQuoteAsync(symbol, "", exchange);
         return Ok(quote);
     }
 
@@ -36,7 +36,8 @@ public class MarketController : ControllerBase
         [FromQuery] int count = 2000,
         [FromQuery] DateTime? startDate = null,
         [FromQuery] DateTime? endDate = null,
-        [FromQuery] long? beforeTimestamp = null)
+        [FromQuery] long? beforeTimestamp = null,
+        [FromQuery] string exchange = "NSE")
     {
         if (string.IsNullOrWhiteSpace(symbol))
         {
@@ -55,17 +56,17 @@ public class MarketController : ControllerBase
 
         if (beforeTimestamp.HasValue && beforeTimestamp.Value > 0)
         {
-            var older = await _marketData.GetOlderCandlesAsync(symbol, "", candleInterval, beforeTimestamp.Value, count);
+            var older = await _marketData.GetOlderCandlesAsync(symbol, "", candleInterval, beforeTimestamp.Value, count, exchange);
             return Ok(older);
         }
 
         if (startDate.HasValue && endDate.HasValue)
         {
-            var rangeCandles = await _marketData.GetHistoricalCandlesDateRangeAsync(symbol, "", candleInterval, startDate.Value, endDate.Value);
+            var rangeCandles = await _marketData.GetHistoricalCandlesDateRangeAsync(symbol, "", candleInterval, startDate.Value, endDate.Value, exchange);
             return Ok(rangeCandles);
         }
 
-        var candles = await _marketData.GetRealHistoricalCandlesAsync(symbol, "", candleInterval, count);
+        var candles = await _marketData.GetRealHistoricalCandlesAsync(symbol, "", candleInterval, count, exchange);
         return Ok(candles);
     }
 
@@ -74,7 +75,8 @@ public class MarketController : ControllerBase
         [FromQuery] string symbol,
         [FromQuery] string interval = "5m",
         [FromQuery] long beforeTimestamp = 0,
-        [FromQuery] int count = 500)
+        [FromQuery] int count = 500,
+        [FromQuery] string exchange = "NSE")
     {
         if (string.IsNullOrWhiteSpace(symbol) || beforeTimestamp <= 0)
         {
@@ -91,14 +93,14 @@ public class MarketController : ControllerBase
             _ => CandleInterval.FiveMinutes
         };
 
-        var older = await _marketData.GetOlderCandlesAsync(symbol, "", candleInterval, beforeTimestamp, count);
+        var older = await _marketData.GetOlderCandlesAsync(symbol, "", candleInterval, beforeTimestamp, count, exchange);
         return Ok(older);
     }
 
     [HttpGet("search")]
-    public async Task<ActionResult<List<MarketSearchDto>>> Search([FromQuery] string query = "")
+    public async Task<ActionResult<List<MarketSearchDto>>> Search([FromQuery] string query = "", [FromQuery] string exchange = "ALL")
     {
-        var results = await _marketData.SearchInstrumentsAsync(query);
+        var results = await _marketData.SearchInstrumentsAsync(query, exchange);
         return Ok(results);
     }
 

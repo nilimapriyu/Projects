@@ -108,7 +108,7 @@ public class RealMarketDataService : IMarketDataService
         return "Market LIVE (NSE 09:15 - 15:30 IST)";
     }
 
-    private static string GetTickerSymbol(string symbol)
+    private static string GetTickerSymbol(string symbol, string exchange = "NSE")
     {
         var clean = symbol.Trim().ToUpperInvariant()
             .Replace(ThirdPartyApiConstants.RealMarketDataFeed.NseSuffix, "")
@@ -120,24 +120,34 @@ public class RealMarketDataService : IMarketDataService
             return ThirdPartyApiConstants.RealMarketDataFeed.BankNiftyTicker;
         if (clean == "INDIAVIX" || clean == "VIX")
             return ThirdPartyApiConstants.RealMarketDataFeed.IndiaVixTicker;
+        if (clean == "SENSEX" || clean == "BSE SENSEX")
+            return ThirdPartyApiConstants.RealMarketDataFeed.SensexTicker;
         if (clean.StartsWith("^"))
             return clean;
 
-        return $"{clean}{ThirdPartyApiConstants.RealMarketDataFeed.NseSuffix}";
+        var isBse = string.Equals(exchange, "BSE", StringComparison.OrdinalIgnoreCase) ||
+                    symbol.EndsWith(ThirdPartyApiConstants.RealMarketDataFeed.BseSuffix, StringComparison.OrdinalIgnoreCase);
+
+        return isBse 
+            ? $"{clean}{ThirdPartyApiConstants.RealMarketDataFeed.BseSuffix}" 
+            : $"{clean}{ThirdPartyApiConstants.RealMarketDataFeed.NseSuffix}";
     }
 
-    public async Task<MarketQuoteDto> GetRealQuoteAsync(string symbol, string token)
+    public async Task<MarketQuoteDto> GetRealQuoteAsync(string symbol, string token, string exchange = "NSE")
     {
         var cleanSymbol = symbol.Trim().ToUpperInvariant()
             .Replace(ThirdPartyApiConstants.RealMarketDataFeed.NseSuffix, "")
             .Replace(ThirdPartyApiConstants.RealMarketDataFeed.BseSuffix, "");
 
-        if (_quoteCache.TryGetValue(cleanSymbol, out var cached) && (DateTime.UtcNow - cached.CachedAt).TotalSeconds < 2)
+        var normExchange = string.Equals(exchange, "BSE", StringComparison.OrdinalIgnoreCase) ? "BSE" : "NSE";
+        var cacheKey = $"{cleanSymbol}_{normExchange}";
+
+        if (_quoteCache.TryGetValue(cacheKey, out var cached) && (DateTime.UtcNow - cached.CachedAt).TotalSeconds < 2)
         {
             return cached.Quote;
         }
 
-        var ticker = GetTickerSymbol(cleanSymbol);
+        var ticker = GetTickerSymbol(cleanSymbol, normExchange);
         var url = string.Format(ThirdPartyApiConstants.RealMarketDataFeed.ChartApiUrlTemplate, ticker, "5m", "1d");
 
         try
@@ -186,17 +196,17 @@ public class RealMarketDataService : IMarketDataService
                         MarketStatusText = GetMarketStatusText()
                     };
 
-                    _quoteCache[cleanSymbol] = (quote, DateTime.UtcNow);
+                    _quoteCache[cacheKey] = (quote, DateTime.UtcNow);
                     return quote;
                 }
             }
         }
         catch (Exception ex)
         {
-            _logger.LogWarning("Real exchange quote fetch failed for {Symbol}: {Message}", symbol, ex.Message);
+            _logger.LogWarning("Real exchange quote fetch failed for {Symbol} on {Exchange}: {Message}", symbol, normExchange, ex.Message);
         }
 
-        if (_quoteCache.TryGetValue(cleanSymbol, out var stale))
+        if (_quoteCache.TryGetValue(cacheKey, out var stale))
         {
             return stale.Quote;
         }
@@ -223,14 +233,15 @@ public class RealMarketDataService : IMarketDataService
         };
     }
 
-    public async Task<List<Candle>> GetRealHistoricalCandlesAsync(string symbol, string token, CandleInterval interval, int candleCount = 2000)
+    public async Task<List<Candle>> GetRealHistoricalCandlesAsync(string symbol, string token, CandleInterval interval, int candleCount = 2000, string exchange = "NSE")
     {
         var cleanSymbol = symbol.Trim().ToUpperInvariant()
             .Replace(ThirdPartyApiConstants.RealMarketDataFeed.NseSuffix, "")
             .Replace(ThirdPartyApiConstants.RealMarketDataFeed.BseSuffix, "");
-        var ticker = GetTickerSymbol(cleanSymbol);
+        var normExchange = string.Equals(exchange, "BSE", StringComparison.OrdinalIgnoreCase) ? "BSE" : "NSE";
+        var ticker = GetTickerSymbol(cleanSymbol, normExchange);
 
-        var cacheKey = $"{cleanSymbol}_{(int)interval}_{candleCount}";
+        var cacheKey = $"{cleanSymbol}_{normExchange}_{(int)interval}_{candleCount}";
         if (_candleCache.TryGetValue(cacheKey, out var cached) && (DateTime.UtcNow - cached.CachedAt).TotalMinutes < 2)
         {
             return cached.Candles;
@@ -277,12 +288,13 @@ public class RealMarketDataService : IMarketDataService
         return candles;
     }
 
-    public async Task<List<Candle>> GetOlderCandlesAsync(string symbol, string token, CandleInterval interval, long beforeTimestamp, int count = 500)
+    public async Task<List<Candle>> GetOlderCandlesAsync(string symbol, string token, CandleInterval interval, long beforeTimestamp, int count = 500, string exchange = "NSE")
     {
         var cleanSymbol = symbol.Trim().ToUpperInvariant()
             .Replace(ThirdPartyApiConstants.RealMarketDataFeed.NseSuffix, "")
             .Replace(ThirdPartyApiConstants.RealMarketDataFeed.BseSuffix, "");
-        var ticker = GetTickerSymbol(cleanSymbol);
+        var normExchange = string.Equals(exchange, "BSE", StringComparison.OrdinalIgnoreCase) ? "BSE" : "NSE";
+        var ticker = GetTickerSymbol(cleanSymbol, normExchange);
 
         var intervalStr = interval switch
         {
@@ -386,12 +398,13 @@ public class RealMarketDataService : IMarketDataService
         return continuation;
     }
 
-    public async Task<List<Candle>> GetHistoricalCandlesDateRangeAsync(string symbol, string token, CandleInterval interval, DateTime start, DateTime end)
+    public async Task<List<Candle>> GetHistoricalCandlesDateRangeAsync(string symbol, string token, CandleInterval interval, DateTime start, DateTime end, string exchange = "NSE")
     {
         var cleanSymbol = symbol.Trim().ToUpperInvariant()
             .Replace(ThirdPartyApiConstants.RealMarketDataFeed.NseSuffix, "")
             .Replace(ThirdPartyApiConstants.RealMarketDataFeed.BseSuffix, "");
-        var ticker = GetTickerSymbol(cleanSymbol);
+        var normExchange = string.Equals(exchange, "BSE", StringComparison.OrdinalIgnoreCase) ? "BSE" : "NSE";
+        var ticker = GetTickerSymbol(cleanSymbol, normExchange);
 
         var intervalStr = interval switch
         {
@@ -420,7 +433,7 @@ public class RealMarketDataService : IMarketDataService
         if (candles.Count == 0)
         {
             // If historical exact range fails, fallback to standard range
-            candles = await GetRealHistoricalCandlesAsync(cleanSymbol, token, interval, 120);
+            candles = await GetRealHistoricalCandlesAsync(cleanSymbol, token, interval, 120, normExchange);
         }
 
         return candles;
@@ -487,10 +500,28 @@ public class RealMarketDataService : IMarketDataService
         return candles;
     }
 
-    public async Task<List<MarketSearchDto>> SearchInstrumentsAsync(string query)
+    public async Task<List<MarketSearchDto>> SearchInstrumentsAsync(string query, string exchange = "ALL")
     {
+        var normExchange = string.IsNullOrWhiteSpace(exchange) ? "ALL" : exchange.Trim().ToUpperInvariant();
+
         if (string.IsNullOrWhiteSpace(query))
         {
+            if (normExchange == "BSE")
+            {
+                return KnownInstruments
+                    .Select(k => new MarketSearchDto
+                    {
+                        Symbol = k.Symbol,
+                        Name = k.Symbol == "SENSEX" ? k.Name : $"{k.Name} (BSE)",
+                        Exchange = "BSE",
+                        InstrumentType = k.InstrumentType,
+                        InstrumentToken = k.InstrumentToken,
+                        LastPrice = k.LastPrice,
+                        LotSize = k.LotSize
+                    })
+                    .Take(12)
+                    .ToList();
+            }
             return KnownInstruments.Take(12).ToList();
         }
 
@@ -499,16 +530,27 @@ public class RealMarketDataService : IMarketDataService
             .Where(k => k.Symbol.Contains(q, StringComparison.OrdinalIgnoreCase) ||
                         k.Name.Contains(q, StringComparison.OrdinalIgnoreCase))
             .Take(10)
+            .Select(k => normExchange == "BSE" ? new MarketSearchDto
+            {
+                Symbol = k.Symbol,
+                Name = k.Symbol == "SENSEX" ? k.Name : $"{k.Name} (BSE)",
+                Exchange = "BSE",
+                InstrumentType = k.InstrumentType,
+                InstrumentToken = k.InstrumentToken,
+                LastPrice = k.LastPrice,
+                LotSize = k.LotSize
+            } : k)
             .ToList();
 
         // If user typed a custom symbol not in catalog, allow direct searching
         if (!matches.Any(m => m.Symbol.Equals(q, StringComparison.OrdinalIgnoreCase)))
         {
+            var targetEx = normExchange == "BSE" ? "BSE" : "NSE";
             matches.Insert(0, new MarketSearchDto
             {
                 Symbol = q,
-                Name = $"{q} (NSE Equity)",
-                Exchange = "NSE",
+                Name = $"{q} ({targetEx} Equity)",
+                Exchange = targetEx,
                 InstrumentType = "EQUITY",
                 InstrumentToken = $"{Math.Abs(q.GetHashCode()) % 10000000}",
                 LastPrice = 500m,
@@ -519,7 +561,8 @@ public class RealMarketDataService : IMarketDataService
         // Populate latest cached or quick quote for top results
         foreach (var item in matches.Take(5))
         {
-            if (_quoteCache.TryGetValue(item.Symbol, out var cached))
+            var ck = $"{item.Symbol}_{item.Exchange}";
+            if (_quoteCache.TryGetValue(ck, out var cached) || _quoteCache.TryGetValue(item.Symbol, out cached))
             {
                 item.LastPrice = cached.Quote.LastPrice;
                 item.ChangePercent = cached.Quote.ChangePercent;

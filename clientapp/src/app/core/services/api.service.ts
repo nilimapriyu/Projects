@@ -56,28 +56,28 @@ export class ApiService {
     return this.http.post<{ message: string }>(`${this.baseUrl}/positions/${id}/close`, {});
   }
 
-  getCandles(symbol: string, interval: string = '5m', count: number = 2000): Observable<Candle[]> {
-    return this.http.get<Candle[]>(`${this.baseUrl}/market/candles?symbol=${encodeURIComponent(symbol)}&interval=${interval}&count=${count}`);
+  getCandles(symbol: string, interval: string = '5m', count: number = 2000, exchange: string = 'NSE'): Observable<Candle[]> {
+    return this.http.get<Candle[]>(`${this.baseUrl}/market/candles?symbol=${encodeURIComponent(symbol)}&interval=${interval}&count=${count}&exchange=${exchange}`);
   }
 
-  getOlderCandles(symbol: string, interval: string, beforeTimestamp: number, count: number = 500): Observable<Candle[]> {
-    return this.http.get<Candle[]>(`${this.baseUrl}/market/candles/older?symbol=${encodeURIComponent(symbol)}&interval=${interval}&beforeTimestamp=${beforeTimestamp}&count=${count}`);
+  getOlderCandles(symbol: string, interval: string, beforeTimestamp: number, count: number = 500, exchange: string = 'NSE'): Observable<Candle[]> {
+    return this.http.get<Candle[]>(`${this.baseUrl}/market/candles/older?symbol=${encodeURIComponent(symbol)}&interval=${interval}&beforeTimestamp=${beforeTimestamp}&count=${count}&exchange=${exchange}`);
   }
 
-  getCandlesDateRange(symbol: string, interval: string, startDate: string, endDate: string): Observable<Candle[]> {
-    return this.http.get<Candle[]>(`${this.baseUrl}/market/candles?symbol=${encodeURIComponent(symbol)}&interval=${interval}&startDate=${encodeURIComponent(startDate)}&endDate=${encodeURIComponent(endDate)}`);
+  getCandlesDateRange(symbol: string, interval: string, startDate: string, endDate: string, exchange: string = 'NSE'): Observable<Candle[]> {
+    return this.http.get<Candle[]>(`${this.baseUrl}/market/candles?symbol=${encodeURIComponent(symbol)}&interval=${interval}&startDate=${encodeURIComponent(startDate)}&endDate=${encodeURIComponent(endDate)}&exchange=${exchange}`);
   }
 
-  getQuote(symbol: string): Observable<MarketQuote> {
-    return this.http.get<MarketQuote>(`${this.baseUrl}/market/quote?symbol=${encodeURIComponent(symbol)}`);
+  getQuote(symbol: string, exchange: string = 'NSE'): Observable<MarketQuote> {
+    return this.http.get<MarketQuote>(`${this.baseUrl}/market/quote?symbol=${encodeURIComponent(symbol)}&exchange=${exchange}`);
   }
 
   getMarketStatus(): Observable<{ isMarketOpen: boolean; marketStatusText: string }> {
     return this.http.get<{ isMarketOpen: boolean; marketStatusText: string }>(`${this.baseUrl}/market/status`);
   }
 
-  searchInstruments(query: string = ''): Observable<MarketSearchItem[]> {
-    return this.http.get<MarketSearchItem[]>(`${this.baseUrl}/market/search?query=${encodeURIComponent(query)}`);
+  searchInstruments(query: string = '', exchange: string = 'ALL'): Observable<MarketSearchItem[]> {
+    return this.http.get<MarketSearchItem[]>(`${this.baseUrl}/market/search?query=${encodeURIComponent(query)}&exchange=${exchange}`);
   }
 
   getOptionChain(underlying: string = 'NIFTY', expiry?: string): Observable<OptionChainData> {

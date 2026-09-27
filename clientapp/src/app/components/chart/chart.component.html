@@ -7,7 +7,19 @@
         TRADINGVIEW CHART
       </span>
       <span class="sym-name">{{ symbol }}</span>
-      <span class="sym-exchange">{{ isFno ? 'NFO DERIVATIVES' : 'NSE EQ' }}</span>
+      <span class="sym-exchange">{{ isFno ? 'NFO DERIVATIVES' : (exchange + ' EQ') }}</span>
+      
+      <!-- Quick Exchange Switcher Button inside Chart Header -->
+      <button *ngIf="!isFno" 
+              type="button" 
+              class="chart-header-ex-toggle" 
+              (click)="toggleExchange()" 
+              [title]="'Click to switch stock to ' + (exchange === 'NSE' ? 'BSE' : 'NSE')">
+        <span class="ex-curr-tag">🏛️ {{ exchange }}</span>
+        <span class="swap-arrow">⇄</span>
+        <span class="switch-to-txt">Switch to {{ exchange === 'NSE' ? 'BSE' : 'NSE' }}</span>
+      </button>
+
       <span class="sym-price mono" *ngIf="quote">₹{{ quote.lastPrice | number:'1.2-2' }}</span>
       <span class="sym-change mono" *ngIf="quote" [class.green]="quote.change >= 0" [class.red]="quote.change < 0">
         {{ quote.change >= 0 ? '+' : '' }}₹{{ quote.change | number:'1.2-2' }} ({{ quote.changePercent }}%)

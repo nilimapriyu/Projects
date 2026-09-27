@@ -54,5 +54,6 @@ public static class ThirdPartyApiConstants
         public const string Nifty50Ticker = "^NSEI";
         public const string BankNiftyTicker = "^NSEBANK";
         public const string IndiaVixTicker = "^INDIAVIX";
+        public const string SensexTicker = "^BSESN";
     }
 }

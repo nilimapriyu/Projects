@@ -86,8 +86,37 @@
     <!-- Stocks Environment Bar -->
     <div class="stocks-top-bar">
       <div class="bar-left">
+        <!-- Exchange Switcher Group -->
+        <div class="exchange-switcher-control" title="Switch active stock exchange between NSE and BSE">
+          <div class="exchange-segmented-toggle">
+            <button 
+              type="button" 
+              class="ex-seg-btn" 
+              [class.active]="selectedExchange === 'NSE'"
+              (click)="setExchange('NSE')">
+              🏛️ NSE
+            </button>
+            <button 
+              type="button" 
+              class="ex-seg-btn" 
+              [class.active]="selectedExchange === 'BSE'"
+              (click)="setExchange('BSE')">
+              🏛️ BSE
+            </button>
+          </div>
+          <button 
+            type="button" 
+            class="btn-exchange-flip"
+            (click)="toggleExchange()"
+            [title]="'Instant switch to ' + (selectedExchange === 'NSE' ? 'BSE' : 'NSE')">
+            <span class="flip-icon">⇄</span>
+            <span class="flip-label">Switch to {{ selectedExchange === 'NSE' ? 'BSE' : 'NSE' }}</span>
+          </button>
+        </div>
+
         <div class="selected-stock-tag">
           <span class="sym-name">{{ selectedSymbol }}</span>
+          <span class="sym-exchange-pill" [class.bse]="selectedExchange === 'BSE'">{{ selectedExchange }}</span>
           <span class="sym-price mono" [class.green]="(quotes.get(selectedSymbol)?.changePercent ?? 0) >= 0" [class.red]="(quotes.get(selectedSymbol)?.changePercent ?? 0) < 0">
             ₹{{ quotes.get(selectedSymbol)?.lastPrice | number:'1.2-2' }}
             ({{ (quotes.get(selectedSymbol)?.changePercent ?? 0) >= 0 ? '+' : '' }}{{ quotes.get(selectedSymbol)?.changePercent }}%)
@@ -139,6 +168,7 @@
           [watchlist]="watchlist"
           [quotes]="quotes"
           [selectedSymbol]="selectedSymbol"
+          [exchange]="selectedExchange"
           (selectSymbol)="onSelectSymbol($event)"
           (addStock)="onAddStock($event)">
         </app-watchlist>
@@ -155,6 +185,8 @@
 
           <app-chart 
             [symbol]="selectedSymbol"
+            [exchange]="selectedExchange"
+            (exchangeChange)="setExchange($event)"
             [quote]="quotes.get(selectedSymbol)"
             [candles]="chartCandles"
             [isFno]="false"

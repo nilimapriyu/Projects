@@ -17,6 +17,7 @@ export class WatchlistComponent implements OnInit, OnDestroy {
   @Input() watchlist: WatchlistItem[] = [];
   @Input() quotes: Map<string, MarketQuote> = new Map();
   @Input() selectedSymbol: string = 'RELIANCE';
+  @Input() exchange: 'NSE' | 'BSE' = 'NSE';
 
   @Output() selectSymbol = new EventEmitter<string>();
   @Output() addStock = new EventEmitter<{ symbol: string; token: string }>();
@@ -37,7 +38,7 @@ export class WatchlistComponent implements OnInit, OnDestroy {
       distinctUntilChanged(),
       switchMap(query => {
         this.isSearching = true;
-        return this.apiService.searchInstruments(query);
+        return this.apiService.searchInstruments(query, this.exchange);
       })
     ).subscribe({
       next: (results) => {

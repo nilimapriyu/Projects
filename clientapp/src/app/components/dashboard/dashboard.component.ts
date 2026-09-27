@@ -68,6 +68,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   TradingMode = TradingMode;
   stocksTradingMode: 'TEST' | 'LIVE' = 'TEST';
   isDarkMode: boolean = true;
+  selectedExchange: 'NSE' | 'BSE' = 'NSE';
   quickStockSymbols: string[] = ['RELIANCE', 'TCS', 'INFY', 'HDFCBANK', 'ICICIBANK', 'SBIN', 'TATAMOTORS', 'BHARTIARTL'];
 
   // Historical Hover Details State
@@ -779,8 +780,32 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   selectedInterval: string = '5m';
 
+  public toggleExchange(): void {
+    this.setExchange(this.selectedExchange === 'NSE' ? 'BSE' : 'NSE');
+  }
+
+  public setExchange(ex: 'NSE' | 'BSE'): void {
+    if (this.selectedExchange === ex) return;
+    this.selectedExchange = ex;
+    this.showEmulatorToast(`🏛️ Switched to ${ex} (${ex === 'NSE' ? 'National Stock Exchange' : 'Bombay Stock Exchange'})`);
+    this.loadQuote(this.selectedSymbol);
+    this.loadCandles(this.selectedSymbol, this.selectedInterval);
+  }
+
+  public loadQuote(symbol: string): void {
+    this.api.getQuote(symbol, this.selectedExchange).subscribe({
+      next: (q) => {
+        if (q && q.lastPrice > 0) {
+          this.quotes.set(symbol, q);
+        }
+      },
+      error: () => {}
+    });
+  }
+
   public onSelectSymbol(symbol: string): void {
     this.selectedSymbol = symbol;
+    this.loadQuote(symbol);
     if (this.isBacktestMode) {
       this.runHistoricalTest();
     } else {
@@ -802,7 +827,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   public loadCandles(symbol: string, interval: string = this.selectedInterval): void {
     // Default load 1 month data for any stock and any segment (up to 2000 candles)
-    this.api.getCandles(symbol, interval, 2000).subscribe({
+    this.api.getCandles(symbol, interval, 2000, this.selectedExchange).subscribe({
       next: (candles) => {
         this.chartCandles = candles;
       },
@@ -814,7 +839,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     if (this.isLoadingOlderCandles || this.isBacktestMode || this.isEmulatorMode) return;
     this.isLoadingOlderCandles = true;
 
-    this.api.getOlderCandles(this.selectedSymbol, this.selectedInterval, event.earliestTimestamp, 500).subscribe({
+    this.api.getOlderCandles(this.selectedSymbol, this.selectedInterval, event.earliestTimestamp, 500, this.selectedExchange).subscribe({
       next: (older) => {
         this.isLoadingOlderCandles = false;
         if (older && older.length > 0) {
@@ -889,7 +914,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   public onAddStock(stock: { symbol: string; token: string }): void {
     this.api.addWatchlistStock({
       symbol: stock.symbol,
-      exchange: 'NSE',
+      exchange: this.selectedExchange,
       instrumentToken: stock.token
     }).subscribe({
       next: (item) => {
@@ -1131,7 +1156,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
     this.api.placeOrder({
       symbol: suggestion.contractOrSymbol,
-      exchange: isFno ? 'NFO' : 'NSE',
+      exchange: isFno ? 'NFO' : this.selectedExchange,
       side: OrderSide.Buy,
       type: OrderType.Market,
       quantity: qty,
@@ -1157,7 +1182,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
     this.api.placeOrder({
       symbol: suggestion.contractOrSymbol,
-      exchange: isFno ? 'NFO' : 'NSE',
+      exchange: isFno ? 'NFO' : this.selectedExchange,
       side: OrderSide.Sell,
       type: OrderType.Market,
       quantity: qty,

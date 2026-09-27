@@ -31,6 +31,7 @@ export class ChartComponent implements AfterViewInit, OnChanges, OnDestroy {
   @ViewChild('chartContainer', { static: false }) chartContainer?: ElementRef;
 
   @Input() symbol: string = 'RELIANCE';
+  @Input() exchange: 'NSE' | 'BSE' = 'NSE';
   @Input() quote?: MarketQuote;
   @Input() candles: Candle[] = [];
   @Input() isFno: boolean = false;
@@ -44,6 +45,7 @@ export class ChartComponent implements AfterViewInit, OnChanges, OnDestroy {
   @Input() isDarkMode: boolean = true;
   @Input() isLoadingOlderData: boolean = false;
 
+  @Output() exchangeChange = new EventEmitter<'NSE' | 'BSE'>();
   @Output() intervalChange = new EventEmitter<string>();
   @Output() buyExecuted = new EventEmitter<ChartAiSuggestion>();
   @Output() sellExecuted = new EventEmitter<ChartAiSuggestion>();
@@ -68,8 +70,13 @@ export class ChartComponent implements AfterViewInit, OnChanges, OnDestroy {
   private resizeObserver?: ResizeObserver;
 
   get tradingViewUrl(): string {
-    const formatted = THIRD_PARTY_APIS.TRADINGVIEW.formatSymbol(this.symbol);
+    const formatted = THIRD_PARTY_APIS.TRADINGVIEW.formatSymbol(this.symbol, this.exchange);
     return `https://www.tradingview.com/chart/?symbol=${encodeURIComponent(formatted)}`;
+  }
+
+  public toggleExchange(): void {
+    const next = this.exchange === 'NSE' ? 'BSE' : 'NSE';
+    this.exchangeChange.emit(next);
   }
 
   ngAfterViewInit(): void {
