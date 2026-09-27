@@ -18,6 +18,24 @@
     </div>
 
     <div class="fno-controls">
+      <!-- Live / Test Mode Switch -->
+      <div class="mode-toggle-group">
+        <button 
+          type="button"
+          class="mode-pill-btn" 
+          [class.active]="tradingMode === 'TEST'"
+          (click)="toggleTradingMode('TEST')">
+          🧪 Test Mode
+        </button>
+        <button 
+          type="button"
+          class="mode-pill-btn mode-live" 
+          [class.active]="tradingMode === 'LIVE'"
+          (click)="toggleTradingMode('LIVE')">
+          🔴 Live Money
+        </button>
+      </div>
+
       <div class="control-box">
         <label>EXPIRY</label>
         <select [(ngModel)]="selectedExpiry" (change)="onExpiryChange()" class="fno-select">
@@ -335,6 +353,7 @@
           [quote]="activeChartQuote"
           [candles]="activeChartCandles"
           [isFno]="true"
+          [isDarkMode]="isDarkMode"
           [optionContract]="activeChartContract"
           [underlyingSymbol]="selectedUnderlying"
           [strikePrice]="activeChartStrike"

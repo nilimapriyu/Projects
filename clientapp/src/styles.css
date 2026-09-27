@@ -1,7 +1,61 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
 
 * {
   box-sizing: border-box;
+}
+
+:root, body.theme-dark {
+  --bg-app: #060911;
+  --bg-header: #0a0f1d;
+  --bg-card: #0d1527;
+  --bg-card-sub: #111a30;
+  --bg-elevated: #16223d;
+  --border-color: #1e293b;
+  --border-subtle: #172236;
+  --border-glow: rgba(56, 189, 248, 0.4);
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+  --text-dim: #64748b;
+  --accent-blue: #38bdf8;
+  --accent-blue-hover: #7dd3fc;
+  --accent-green: #10b981;
+  --accent-green-bg: rgba(16, 185, 129, 0.15);
+  --accent-red: #ef4444;
+  --accent-red-bg: rgba(239, 68, 68, 0.15);
+  --accent-yellow: #fbbf24;
+  --accent-purple: #a855f7;
+  --chart-bg: #090d16;
+  --chart-text: #94a3b8;
+  --chart-grid: #172033;
+  --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.5);
+  --shadow-popover: 0 12px 36px rgba(0, 0, 0, 0.85);
+}
+
+body.theme-light {
+  --bg-app: #f1f5f9;
+  --bg-header: #ffffff;
+  --bg-card: #ffffff;
+  --bg-card-sub: #f8fafc;
+  --bg-elevated: #e2e8f0;
+  --border-color: #cbd5e1;
+  --border-subtle: #e2e8f0;
+  --border-glow: rgba(2, 132, 199, 0.35);
+  --text-main: #0f172a;
+  --text-muted: #475569;
+  --text-dim: #94a3b8;
+  --accent-blue: #0284c7;
+  --accent-blue-hover: #0369a1;
+  --accent-green: #059669;
+  --accent-green-bg: rgba(5, 150, 105, 0.12);
+  --accent-red: #dc2626;
+  --accent-red-bg: rgba(220, 38, 38, 0.12);
+  --accent-yellow: #d97706;
+  --accent-purple: #7c3aed;
+  --chart-bg: #ffffff;
+  --chart-text: #475569;
+  --chart-grid: #f1f5f9;
+  --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.08);
+  --shadow-popover: 0 10px 30px rgba(0, 0, 0, 0.18);
 }
 
 body, html {
@@ -9,11 +63,12 @@ body, html {
   padding: 0;
   width: 100%;
   height: 100%;
-  background: #020617;
-  color: #f8fafc;
+  background: var(--bg-app);
+  color: var(--text-main);
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   overflow: hidden;
   user-select: none;
+  transition: background-color 0.25s ease, color 0.25s ease;
 }
 
 /* Custom Scrollbars */
@@ -23,14 +78,14 @@ body, html {
 }
 
 ::-webkit-scrollbar-track {
-  background: #0f172a;
+  background: var(--bg-card);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #334155;
+  background: var(--border-color);
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #475569;
+  background: var(--text-dim);
 }

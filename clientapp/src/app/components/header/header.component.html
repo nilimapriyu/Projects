@@ -14,7 +14,7 @@
     <div class="metric-item">
       <span class="m-label">ENVIRONMENT</span>
       <span class="m-val mode-text" [class.live]="status?.mode === TradingMode.AngelOne" [class.testing]="status?.mode === TradingMode.Paper">
-        {{ status?.mode === TradingMode.AngelOne ? '🔴 LIVE DATA' : '🧪 TESTING ENV' }}
+        {{ status?.mode === TradingMode.AngelOne ? '🔴 LIVE MONEY' : '🧪 TESTING ENV' }}
       </span>
     </div>
     <div class="metric-item">
@@ -42,6 +42,12 @@
   </div>
 
   <div class="controls-bar">
+    <!-- Theme Toggle Switcher -->
+    <button class="btn-theme-toggle" (click)="toggleTheme()" [title]="isDarkMode ? 'Switch to Light Theme' : 'Switch to Dark Theme'">
+      <span class="theme-icon">{{ isDarkMode ? '🌙' : '☀️' }}</span>
+      <span class="theme-text">{{ isDarkMode ? 'Dark' : 'Light' }}</span>
+    </button>
+
     <button class="btn-toggle" [class.running]="status?.isActive" (click)="onToggleBot()">
       {{ status?.isActive ? '⏹ PAUSE BOT' : '▶ START BOT' }}
     </button>

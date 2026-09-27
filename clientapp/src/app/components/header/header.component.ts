@@ -12,11 +12,13 @@ import { BotStatus, TradingMode } from '../../core/models/trading.models';
 export class HeaderComponent {
   @Input() status?: BotStatus;
   @Input() isConnected: boolean = false;
+  @Input() isDarkMode: boolean = true;
 
   @Output() toggleBot = new EventEmitter<void>();
   @Output() toggleMode = new EventEmitter<TradingMode>();
   @Output() squareOffAll = new EventEmitter<void>();
   @Output() openSettings = new EventEmitter<void>();
+  @Output() themeChange = new EventEmitter<boolean>();
 
   TradingMode = TradingMode;
 
@@ -34,5 +36,9 @@ export class HeaderComponent {
 
   onOpenSettings(): void {
     this.openSettings.emit();
+  }
+
+  toggleTheme(): void {
+    this.themeChange.emit(!this.isDarkMode);
   }
 }

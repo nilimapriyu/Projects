@@ -3,8 +3,9 @@
   justify-content: space-between;
   align-items: center;
   padding: 10px 20px;
-  background: #0f172a;
-  border-bottom: 1px solid #1e293b;
+  background: var(--bg-header, #0f172a);
+  border-bottom: 1px solid var(--border-color, #1e293b);
+  transition: background-color 0.25s ease, border-color 0.25s ease;
 }
 
 .brand {
@@ -28,18 +29,18 @@
 
 .brand-title {
   font-size: 1.15rem;
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: 0.5px;
-  color: #f8fafc;
+  color: var(--text-main, #f8fafc);
 }
 
 .brand-ai {
-  color: #38bdf8;
+  color: var(--accent-blue, #38bdf8);
 }
 
 .market-tag {
-  background: #1e293b;
-  color: #94a3b8;
+  background: var(--bg-elevated, #1e293b);
+  color: var(--text-muted, #94a3b8);
   font-size: 0.7rem;
   padding: 2px 6px;
   border-radius: 4px;
@@ -58,7 +59,7 @@
 .market-status-pill.open {
   background: rgba(16, 185, 129, 0.15);
   border: 1px solid rgba(16, 185, 129, 0.3);
-  color: #34d399;
+  color: #10b981;
 }
 .market-status-pill.open .status-dot {
   width: 6px;
@@ -72,7 +73,7 @@
 .market-status-pill.closed {
   background: rgba(239, 68, 68, 0.15);
   border: 1px solid rgba(239, 68, 68, 0.3);
-  color: #f87171;
+  color: #ef4444;
 }
 .market-status-pill.closed .status-dot {
   width: 6px;
@@ -89,7 +90,8 @@
 
 .metrics-bar {
   display: flex;
-  gap: 20px;
+  gap: 18px;
+  align-items: center;
 }
 
 .metric-item {
@@ -98,23 +100,36 @@
 }
 
 .m-label {
-  font-size: 0.65rem;
-  color: #64748b;
+  font-size: 0.62rem;
+  font-weight: 600;
+  color: var(--text-dim, #64748b);
   letter-spacing: 0.5px;
 }
 
 .m-val {
-  font-size: 0.95rem;
-  font-weight: 600;
-  color: #f1f5f9;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-main, #f1f5f9);
 }
 
 .mode-text {
-  font-size: 0.8rem;
-  font-weight: 700;
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 4px;
 }
-.mode-text.live { color: #f87171; }
-.mode-text.testing { color: #60a5fa; }
+
+.mode-text.live {
+  background: rgba(239, 68, 68, 0.15);
+  color: #ef4444;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.mode-text.testing {
+  background: rgba(56, 189, 248, 0.15);
+  color: #38bdf8;
+  border: 1px solid rgba(56, 189, 248, 0.3);
+}
 
 .green { color: #10b981 !important; }
 .red { color: #ef4444 !important; }
@@ -123,7 +138,7 @@
 
 .highlight-metric {
   background: rgba(251, 191, 36, 0.1);
-  padding: 2px 8px;
+  padding: 3px 8px;
   border-radius: 6px;
   border: 1px solid rgba(251, 191, 36, 0.3);
   transition: all 0.2s ease;
@@ -139,19 +154,49 @@
   gap: 10px;
 }
 
+/* Theme Switcher Button */
+.btn-theme-toggle {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--bg-elevated, #1e293b);
+  border: 1px solid var(--border-color, #334155);
+  color: var(--text-main, #f8fafc);
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.75rem;
+  font-weight: 700;
+  transition: all 0.2s ease;
+}
+
+.btn-theme-toggle:hover {
+  background: var(--bg-card-sub, #334155);
+  border-color: var(--accent-blue, #38bdf8);
+  transform: translateY(-1px);
+}
+
 .btn-toggle {
   background: #16a34a;
   color: #fff;
   border: none;
   padding: 6px 12px;
   border-radius: 6px;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
   font-size: 0.75rem;
+  transition: all 0.15s ease;
+}
+
+.btn-toggle:hover {
+  background: #22c55e;
 }
 
 .btn-toggle.running {
   background: #ea580c;
+}
+.btn-toggle.running:hover {
+  background: #f97316;
 }
 
 .btn-panic {
@@ -160,17 +205,28 @@
   border: none;
   padding: 6px 12px;
   border-radius: 6px;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
   font-size: 0.75rem;
+  transition: all 0.15s ease;
+}
+
+.btn-panic:hover {
+  background: #ef4444;
 }
 
 .btn-settings {
-  background: #334155;
-  color: #e2e8f0;
-  border: none;
+  background: var(--bg-elevated, #334155);
+  color: var(--text-main, #e2e8f0);
+  border: 1px solid var(--border-color, #475569);
   padding: 6px 12px;
   border-radius: 6px;
   cursor: pointer;
   font-size: 0.75rem;
+  font-weight: 700;
+  transition: all 0.15s ease;
+}
+
+.btn-settings:hover {
+  background: var(--border-color, #475569);
 }

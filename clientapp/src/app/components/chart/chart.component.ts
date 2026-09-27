@@ -41,6 +41,7 @@ export class ChartComponent implements AfterViewInit, OnChanges, OnDestroy {
   @Input() showBuySellSuggestions: boolean = true;
   @Input() defaultStopLossPercent: number = 5.0;
   @Input() defaultTargetPercent: number = 15.0;
+  @Input() isDarkMode: boolean = true;
 
   @Output() intervalChange = new EventEmitter<string>();
   @Output() buyExecuted = new EventEmitter<ChartAiSuggestion>();
@@ -73,6 +74,33 @@ export class ChartComponent implements AfterViewInit, OnChanges, OnDestroy {
     if (changes['candles'] && this.candleSeries && this.candles.length > 0) {
       this.updateChartData();
     }
+    if (changes['isDarkMode'] && this.chart) {
+      this.applyChartTheme();
+    }
+  }
+
+  public applyChartTheme(): void {
+    if (!this.chart) return;
+    this.chart.applyOptions({
+      layout: {
+        background: { color: this.isDarkMode ? '#090d16' : '#ffffff' },
+        textColor: this.isDarkMode ? '#94a3b8' : '#475569',
+      },
+      grid: {
+        vertLines: { color: this.isDarkMode ? '#172033' : '#f1f5f9' },
+        horzLines: { color: this.isDarkMode ? '#172033' : '#f1f5f9' },
+      },
+      crosshair: {
+        vertLine: { color: this.isDarkMode ? '#475569' : '#cbd5e1' },
+        horzLine: { color: this.isDarkMode ? '#475569' : '#cbd5e1' },
+      },
+      timeScale: {
+        borderColor: this.isDarkMode ? '#1e293b' : '#e2e8f0'
+      },
+      rightPriceScale: {
+        borderColor: this.isDarkMode ? '#1e293b' : '#e2e8f0'
+      }
+    });
   }
 
   private initChart(): void {
@@ -82,24 +110,24 @@ export class ChartComponent implements AfterViewInit, OnChanges, OnDestroy {
 
     this.chart = createChart(container, {
       layout: {
-        background: { color: '#090d16' },
-        textColor: '#94a3b8',
+        background: { color: this.isDarkMode ? '#090d16' : '#ffffff' },
+        textColor: this.isDarkMode ? '#94a3b8' : '#475569',
       },
       grid: {
-        vertLines: { color: '#172033' },
-        horzLines: { color: '#172033' },
+        vertLines: { color: this.isDarkMode ? '#172033' : '#f1f5f9' },
+        horzLines: { color: this.isDarkMode ? '#172033' : '#f1f5f9' },
       },
       crosshair: {
-        vertLine: { color: '#475569', width: 1, style: 2 },
-        horzLine: { color: '#475569', width: 1, style: 2 },
+        vertLine: { color: this.isDarkMode ? '#475569' : '#cbd5e1', width: 1, style: 2 },
+        horzLine: { color: this.isDarkMode ? '#475569' : '#cbd5e1', width: 1, style: 2 },
       },
       timeScale: {
         timeVisible: true,
         secondsVisible: false,
-        borderColor: '#1e293b'
+        borderColor: this.isDarkMode ? '#1e293b' : '#e2e8f0'
       },
       rightPriceScale: {
-        borderColor: '#1e293b',
+        borderColor: this.isDarkMode ? '#1e293b' : '#e2e8f0',
         autoScale: true,
       },
       autoSize: true

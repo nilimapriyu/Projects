@@ -3,10 +3,11 @@
   flex-direction: column;
   height: 100%;
   width: 100%;
-  background: #090d16;
+  background: var(--bg-card, #090d16);
   border-radius: 8px;
-  border: 1px solid #1e293b;
+  border: 1px solid var(--border-color, #1e293b);
   overflow: hidden;
+  transition: background-color 0.25s ease, border-color 0.25s ease;
 }
 
 .chart-header {
@@ -14,9 +15,10 @@
   justify-content: space-between;
   align-items: center;
   padding: 8px 14px;
-  background: #0d1322;
-  border-bottom: 1px solid #1e293b;
+  background: var(--bg-card-sub, #0d1322);
+  border-bottom: 1px solid var(--border-color, #1e293b);
   flex-shrink: 0;
+  transition: background-color 0.25s ease, border-color 0.25s ease;
 }
 
 .symbol-info {
@@ -31,7 +33,7 @@
   gap: 5px;
   background: rgba(37, 99, 235, 0.18);
   border: 1px solid rgba(59, 130, 246, 0.4);
-  color: #60a5fa;
+  color: var(--accent-blue, #60a5fa);
   font-size: 0.68rem;
   font-weight: 700;
   padding: 3px 8px;
@@ -41,13 +43,13 @@
 
 .sym-name {
   font-size: 1.05rem;
-  font-weight: 700;
-  color: #f8fafc;
+  font-weight: 800;
+  color: var(--text-main, #f8fafc);
 }
 
 .sym-exchange {
-  background: #1e293b;
-  color: #64748b;
+  background: var(--bg-elevated, #1e293b);
+  color: var(--text-dim, #64748b);
   font-size: 0.68rem;
   font-weight: 600;
   padding: 2px 6px;
@@ -56,13 +58,13 @@
 
 .sym-price {
   font-size: 1.05rem;
-  font-weight: 600;
-  color: #f1f5f9;
+  font-weight: 700;
+  color: var(--text-main, #f1f5f9);
 }
 
 .sym-change {
   font-size: 0.8rem;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .chart-actions {
@@ -73,15 +75,16 @@
 
 .interval-selector {
   display: flex;
-  background: #1e293b;
+  background: var(--bg-elevated, #1e293b);
   border-radius: 6px;
   padding: 2px;
+  border: 1px solid var(--border-subtle, #334155);
 }
 
 .interval-selector button {
   background: transparent;
   border: none;
-  color: #94a3b8;
+  color: var(--text-muted, #94a3b8);
   padding: 4px 8px;
   font-size: 0.72rem;
   font-weight: 600;
@@ -91,12 +94,13 @@
 }
 
 .interval-selector button:hover {
-  color: #f1f5f9;
+  color: var(--text-main, #f1f5f9);
 }
 
 .interval-selector button.active {
-  background: #38bdf8;
+  background: var(--accent-blue, #38bdf8);
   color: #0f172a;
+  font-weight: 700;
 }
 
 .guarantee-pill {
@@ -105,7 +109,7 @@
   gap: 6px;
   background: rgba(16, 185, 129, 0.1);
   border: 1px solid rgba(16, 185, 129, 0.3);
-  color: #34d399;
+  color: var(--accent-green, #10b981);
   font-size: 0.7rem;
   font-weight: 600;
   padding: 3px 8px;
@@ -116,8 +120,8 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #10b981;
-  box-shadow: 0 0 6px #10b981;
+  background: var(--accent-green, #10b981);
+  box-shadow: 0 0 6px var(--accent-green, #10b981);
 }
 
 .tv-external-link {
@@ -126,7 +130,7 @@
   padding: 4px 10px;
   background: rgba(59, 130, 246, 0.15);
   border: 1px solid rgba(59, 130, 246, 0.35);
-  color: #93c5fd;
+  color: var(--accent-blue, #93c5fd);
   text-decoration: none;
   font-size: 0.72rem;
   font-weight: 600;
@@ -136,8 +140,7 @@
 
 .tv-external-link:hover {
   background: rgba(59, 130, 246, 0.3);
-  color: #ffffff;
-  border-color: #60a5fa;
+  color: var(--text-main, #ffffff);
 }
 
 .chart-canvas-wrapper {
@@ -145,18 +148,19 @@
   width: 100%;
   height: 100%;
   min-height: 380px;
-  background: #090d16;
+  background: var(--chart-bg, #090d16);
+  transition: background-color 0.25s ease;
 }
 
-.green { color: #10b981 !important; }
-.red { color: #ef4444 !important; }
+.green { color: var(--accent-green, #10b981) !important; }
+.red { color: var(--accent-red, #ef4444) !important; }
 .mono { font-family: 'JetBrains Mono', 'Fira Code', monospace; }
 
 /* AI Signals Toggle Button */
 .btn-toggle-signals {
-  background: #1e293b;
-  border: 1px solid #334155;
-  color: #94a3b8;
+  background: var(--bg-elevated, #1e293b);
+  border: 1px solid var(--border-color, #334155);
+  color: var(--text-muted, #94a3b8);
   font-size: 0.72rem;
   font-weight: 600;
   padding: 4px 10px;
@@ -169,14 +173,14 @@
 }
 
 .btn-toggle-signals:hover {
-  color: #f8fafc;
-  border-color: #64748b;
+  color: var(--text-main, #f8fafc);
+  border-color: var(--text-dim, #64748b);
 }
 
 .btn-toggle-signals.active {
   background: rgba(16, 185, 129, 0.18);
-  border-color: #10b981;
-  color: #34d399;
+  border-color: var(--accent-green, #10b981);
+  color: var(--accent-green, #10b981);
 }
 
 /* AI Buy/Sell Suggestion Banner on Chart */
@@ -187,7 +191,7 @@
   padding: 7px 14px;
   flex-wrap: wrap;
   gap: 10px;
-  border-bottom: 1px solid #1e293b;
+  border-bottom: 1px solid var(--border-color, #1e293b);
   animation: bannerFadeIn 0.25s ease;
 }
 
@@ -197,18 +201,18 @@
 }
 
 .banner-buy {
-  background: linear-gradient(90deg, rgba(16, 185, 129, 0.18) 0%, rgba(15, 23, 42, 0.95) 100%);
-  border-left: 4px solid #10b981;
+  background: linear-gradient(90deg, rgba(16, 185, 129, 0.18) 0%, var(--bg-card-sub, rgba(15, 23, 42, 0.95)) 100%);
+  border-left: 4px solid var(--accent-green, #10b981);
 }
 
 .banner-sell {
-  background: linear-gradient(90deg, rgba(239, 68, 68, 0.18) 0%, rgba(15, 23, 42, 0.95) 100%);
-  border-left: 4px solid #ef4444;
+  background: linear-gradient(90deg, rgba(239, 68, 68, 0.18) 0%, var(--bg-card-sub, rgba(15, 23, 42, 0.95)) 100%);
+  border-left: 4px solid var(--accent-red, #ef4444);
 }
 
 .banner-hold {
-  background: linear-gradient(90deg, rgba(245, 158, 11, 0.18) 0%, rgba(15, 23, 42, 0.95) 100%);
-  border-left: 4px solid #f59e0b;
+  background: linear-gradient(90deg, rgba(245, 158, 11, 0.18) 0%, var(--bg-card-sub, rgba(15, 23, 42, 0.95)) 100%);
+  border-left: 4px solid var(--accent-yellow, #f59e0b);
 }
 
 .banner-badge {
@@ -230,9 +234,9 @@
   100% { transform: scale(0.9); opacity: 0.7; }
 }
 
-.banner-buy .pulse-indicator { background: #10b981; box-shadow: 0 0 8px #10b981; }
-.banner-sell .pulse-indicator { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
-.banner-hold .pulse-indicator { background: #f59e0b; box-shadow: 0 0 8px #f59e0b; }
+.banner-buy .pulse-indicator { background: var(--accent-green, #10b981); box-shadow: 0 0 8px var(--accent-green, #10b981); }
+.banner-sell .pulse-indicator { background: var(--accent-red, #ef4444); box-shadow: 0 0 8px var(--accent-red, #ef4444); }
+.banner-hold .pulse-indicator { background: var(--accent-yellow, #f59e0b); box-shadow: 0 0 8px var(--accent-yellow, #f59e0b); }
 
 .action-text {
   font-weight: 800;
@@ -240,9 +244,9 @@
   letter-spacing: 0.4px;
 }
 
-.banner-buy .action-text { color: #34d399; }
-.banner-sell .action-text { color: #f87171; }
-.banner-hold .action-text { color: #fbbf24; }
+.banner-buy .action-text { color: var(--accent-green, #10b981); }
+.banner-sell .action-text { color: var(--accent-red, #ef4444); }
+.banner-hold .action-text { color: var(--accent-yellow, #fbbf24); }
 
 .conf-pill {
   font-size: 0.65rem;
@@ -250,7 +254,7 @@
   padding: 2px 7px;
   border-radius: 4px;
   background: rgba(255, 255, 255, 0.08);
-  color: #e2e8f0;
+  color: var(--text-main, #e2e8f0);
 }
 
 .banner-levels {
@@ -264,15 +268,15 @@
   display: flex;
   align-items: center;
   gap: 5px;
-  background: rgba(15, 23, 42, 0.7);
+  background: var(--bg-elevated, rgba(15, 23, 42, 0.7));
   padding: 3px 8px;
   border-radius: 4px;
-  border: 1px solid #1e293b;
+  border: 1px solid var(--border-color, #1e293b);
   font-size: 0.72rem;
 }
 
 .level-chip .lbl {
-  color: #94a3b8;
+  color: var(--text-dim, #94a3b8);
   font-weight: 600;
   font-size: 0.64rem;
 }
@@ -329,10 +333,10 @@
   justify-content: space-between;
   align-items: center;
   padding: 4px 14px;
-  background: #090e1a;
-  border-bottom: 1px solid #172033;
+  background: var(--bg-card, #090e1a);
+  border-bottom: 1px solid var(--border-color, #172033);
   font-size: 0.69rem;
-  color: #cbd5e1;
+  color: var(--text-muted, #cbd5e1);
   gap: 12px;
   flex-wrap: wrap;
 }
@@ -342,7 +346,7 @@
 }
 
 .markers-badge {
-  color: #94a3b8;
+  color: var(--text-dim, #94a3b8);
   white-space: nowrap;
   font-size: 0.68rem;
 }

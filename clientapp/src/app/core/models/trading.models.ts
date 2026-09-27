@@ -225,6 +225,8 @@ export interface BacktestTrade {
   contractOrSymbol?: string;
   entryPrice: number;
   exitPrice: number;
+  targetPrice?: number;
+  stopLossPrice?: number;
   quantity: number;
   profitLoss: number;
   profitLossPercent: number;

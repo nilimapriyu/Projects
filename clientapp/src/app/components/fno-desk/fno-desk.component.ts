@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Subscription, interval } from 'rxjs';
@@ -24,6 +24,8 @@ import { ChartComponent } from '../chart/chart.component';
   styleUrls: ['./fno-desk.component.css']
 })
 export class FnoDeskComponent implements OnInit, OnDestroy {
+  @Input() isDarkMode: boolean = true;
+
   underlyings: { symbol: string; name: string; lotSize: number }[] = [
     { symbol: 'NIFTY', name: 'Nifty 50', lotSize: 25 },
     { symbol: 'BANKNIFTY', name: 'Bank Nifty', lotSize: 15 },
@@ -38,6 +40,9 @@ export class FnoDeskComponent implements OnInit, OnDestroy {
   optionChain?: OptionChainData;
   isLoading: boolean = false;
   lotsToTrade: number = 1;
+
+  // Environment Mode: Test (Virtual) vs Live Money (Angel One)
+  tradingMode: 'TEST' | 'LIVE' = 'TEST';
 
   // AI F&O Advisory Suggestion & Money Limit
   userCapitalLimit: number = 100000;
@@ -163,6 +168,15 @@ export class FnoDeskComponent implements OnInit, OnDestroy {
     return { text: 'STRONG BEARISH', cssClass: 'pcr-bear-strong' };
   }
 
+  toggleTradingMode(mode?: 'TEST' | 'LIVE'): void {
+    if (mode) {
+      this.tradingMode = mode;
+    } else {
+      this.tradingMode = this.tradingMode === 'TEST' ? 'LIVE' : 'TEST';
+    }
+    this.showToast(this.tradingMode === 'LIVE' ? '🚨 SWITCHED TO LIVE MONEY MODE (Angel One Real Trading)' : '🧪 Switched to Test Mode (Virtual Paper Money)');
+  }
+
   executeAiSuggestedTrade(): void {
     if (!this.aiSuggestion) return;
 
@@ -175,12 +189,13 @@ export class FnoDeskComponent implements OnInit, OnDestroy {
       price: this.aiSuggestion.recommendedEntryPrice,
       stopLossPrice: this.aiSuggestion.stopLoss,
       targetPrice: this.aiSuggestion.target1,
-      mode: TradingMode.Paper
+      mode: this.tradingMode === 'LIVE' ? TradingMode.AngelOne : TradingMode.Paper
     };
 
     this.apiService.placeOrder(payload).subscribe({
       next: () => {
-        this.showToast(`🎯 AI F&O ORDER EXECUTED: BUY ${this.aiSuggestion?.recommendedContract} (${this.aiSuggestion?.recommendedLots} Lots / ${this.aiSuggestion?.totalQuantity} Qty) @ ₹${this.aiSuggestion?.recommendedEntryPrice}. Total Invested: ₹${this.aiSuggestion?.totalCapitalRequired} (Limit: ₹${this.aiSuggestion?.userCapitalLimit})`);
+        const modeLabel = this.tradingMode === 'LIVE' ? '🚨 LIVE ANGEL ONE ORDER' : '🎯 TEST PAPER ORDER';
+        this.showToast(`${modeLabel}: BUY ${this.aiSuggestion?.recommendedContract} (${this.aiSuggestion?.recommendedLots} Lots / ${this.aiSuggestion?.totalQuantity} Qty) @ ₹${this.aiSuggestion?.recommendedEntryPrice}. Total Invested: ₹${this.aiSuggestion?.totalCapitalRequired}`);
       },
       error: (err) => {
         const errorMsg = err?.error?.message || err?.message || 'Order failed';
@@ -202,14 +217,15 @@ export class FnoDeskComponent implements OnInit, OnDestroy {
       type: OrderType.Market,
       quantity: totalQty,
       price: contract.ltp,
-      stopLossPrice: Math.round(contract.ltp * 0.7 * 100) / 100,
-      targetPrice: Math.round(contract.ltp * 1.5 * 100) / 100,
-      mode: TradingMode.Paper
+      stopLossPrice: Math.round(contract.ltp * 0.95 * 100) / 100, // 5% default stop loss
+      targetPrice: Math.round(contract.ltp * 1.15 * 100) / 100, // 15% target
+      mode: this.tradingMode === 'LIVE' ? TradingMode.AngelOne : TradingMode.Paper
     };
 
     this.apiService.placeOrder(orderPayload).subscribe({
       next: () => {
-        this.showToast(`✅ Executed BUY ${contract.contractSymbol} (${totalQty} Qty / ${this.lotsToTrade} Lots) @ ₹${contract.ltp} (Value: ₹${Math.round(estValue)})`);
+        const modeLabel = this.tradingMode === 'LIVE' ? '🚨 LIVE ANGEL ONE BUY' : '✅ TEST PAPER BUY';
+        this.showToast(`${modeLabel}: ${contract.contractSymbol} (${totalQty} Qty / ${this.lotsToTrade} Lots) @ ₹${contract.ltp} (Value: ₹${Math.round(estValue)}) with 5% Stop-loss`);
       },
       error: (err) => {
         const errorMsg = err?.error?.message || err?.message || 'Order failed';
@@ -225,6 +241,7 @@ export class FnoDeskComponent implements OnInit, OnDestroy {
 
     const lotSize = this.optionChain.lotSize || 25;
     const qty = lotSize * this.lotsToTrade;
+    const mode = this.tradingMode === 'LIVE' ? TradingMode.AngelOne : TradingMode.Paper;
 
     if (strategyName === 'BULL_CALL_SPREAD') {
       this.apiService.placeOrder({
@@ -234,7 +251,7 @@ export class FnoDeskComponent implements OnInit, OnDestroy {
         type: OrderType.Market,
         quantity: qty,
         price: atmRow.call.ltp,
-        mode: TradingMode.Paper
+        mode
       }).subscribe();
 
       this.showToast(`⚡ Deployed Bull Call Spread: Bought ${atmRow.call.contractSymbol} (${qty} Qty)`);
@@ -246,7 +263,7 @@ export class FnoDeskComponent implements OnInit, OnDestroy {
         type: OrderType.Market,
         quantity: qty,
         price: atmRow.put.ltp,
-        mode: TradingMode.Paper
+        mode
       }).subscribe();
 
       this.showToast(`⚡ Deployed Bear Put Spread: Bought ${atmRow.put.contractSymbol} (${qty} Qty)`);
@@ -262,7 +279,7 @@ export class FnoDeskComponent implements OnInit, OnDestroy {
           type: OrderType.Market,
           quantity: qty,
           price: otmRow.call.ltp,
-          mode: TradingMode.Paper
+          mode
         }).subscribe();
         this.showToast(`🚀 Hero-Zero Play: Bought ${otmRow.call.contractSymbol} @ ₹${otmRow.call.ltp}`);
       }

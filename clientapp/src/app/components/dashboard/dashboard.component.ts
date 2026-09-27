@@ -63,9 +63,16 @@ export class DashboardComponent implements OnInit, OnDestroy {
   positions: Position[] = [];
   chartCandles: Candle[] = [];
 
-  // Active Navigation Tab: 'live' | 'testing' | 'fno' | 'transactions'
-  activeTab: 'live' | 'testing' | 'fno' | 'transactions' = 'testing';
+  // Active Navigation Tab: 4 Clean Tabs ('stocks' | 'fno' | 'emulator' | 'historical') + 'transactions'
+  activeTab: 'stocks' | 'fno' | 'emulator' | 'historical' | 'transactions' = 'stocks';
   TradingMode = TradingMode;
+  stocksTradingMode: 'TEST' | 'LIVE' = 'TEST';
+  isDarkMode: boolean = true;
+  quickStockSymbols: string[] = ['RELIANCE', 'TCS', 'INFY', 'HDFCBANK', 'ICICIBANK', 'SBIN', 'TATAMOTORS', 'BHARTIARTL'];
+
+  // Historical Hover Details State
+  hoveredTrade: BacktestTrade | null = null;
+  hoverPos = { x: 0, y: 0 };
 
   // Historical Date Range & Backtest Controls
   testAssetType: 'FNO' | 'EQUITY' = 'FNO';
@@ -114,6 +121,14 @@ export class DashboardComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
+    const savedTheme = localStorage.getItem('tradepulse_theme');
+    if (savedTheme) {
+      this.isDarkMode = savedTheme === 'dark';
+    } else {
+      this.isDarkMode = true;
+    }
+    document.body.className = this.isDarkMode ? 'theme-dark' : 'theme-light';
+
     this.setDefaultBacktestDates();
     this.loadInitialData();
     this.initSignalR();
@@ -662,9 +677,9 @@ export class DashboardComponent implements OnInit, OnDestroy {
       next: (s) => {
         this.status = s;
         if (s.mode === TradingMode.AngelOne) {
-          this.activeTab = 'live';
-        } else if (this.activeTab !== 'transactions' && this.activeTab !== 'fno') {
-          this.activeTab = 'testing';
+          this.stocksTradingMode = 'LIVE';
+        } else {
+          this.stocksTradingMode = 'TEST';
         }
       },
       error: () => {}
@@ -792,13 +807,48 @@ export class DashboardComponent implements OnInit, OnDestroy {
     });
   }
 
-  public selectTab(tab: 'live' | 'testing' | 'fno' | 'transactions'): void {
+  public selectTab(tab: 'stocks' | 'fno' | 'emulator' | 'historical' | 'transactions'): void {
     this.activeTab = tab;
-    if (tab === 'live' && this.status?.mode !== TradingMode.AngelOne) {
-      this.onToggleMode(TradingMode.AngelOne);
-    } else if (tab === 'testing' && this.status?.mode !== TradingMode.Paper) {
-      this.onToggleMode(TradingMode.Paper);
+  }
+
+  public toggleStocksTradingMode(mode?: 'TEST' | 'LIVE'): void {
+    if (mode) {
+      this.stocksTradingMode = mode;
+    } else {
+      this.stocksTradingMode = this.stocksTradingMode === 'TEST' ? 'LIVE' : 'TEST';
     }
+    const targetMode = this.stocksTradingMode === 'LIVE' ? TradingMode.AngelOne : TradingMode.Paper;
+    this.onToggleMode(targetMode);
+  }
+
+  public onThemeChange(isDark: boolean): void {
+    this.isDarkMode = isDark;
+    localStorage.setItem('tradepulse_theme', isDark ? 'dark' : 'light');
+    document.body.className = isDark ? 'theme-dark' : 'theme-light';
+    if (this.chartComponent) {
+      this.chartComponent.applyChartTheme();
+    }
+  }
+
+  public onTradeHover(trade: BacktestTrade, event: MouseEvent): void {
+    this.hoveredTrade = trade;
+    this.hoverPos = {
+      x: event.clientX,
+      y: event.clientY
+    };
+  }
+
+  public onTradeMouseMove(event: MouseEvent): void {
+    if (this.hoveredTrade) {
+      this.hoverPos = {
+        x: event.clientX,
+        y: event.clientY
+      };
+    }
+  }
+
+  public onTradeLeave(): void {
+    this.hoveredTrade = null;
   }
 
   public onAddStock(stock: { symbol: string; token: string }): void {
@@ -893,102 +943,156 @@ export class DashboardComponent implements OnInit, OnDestroy {
     URL.revokeObjectURL(url);
   }
 
-  public exportBacktestTradesToExcel(): void {
-    if (!this.backtestResult || !this.backtestResult.trades || this.backtestResult.trades.length === 0) {
-      alert('No backtest trade records available to export.');
+  public exportHistoricalTradesToExcel(): void {
+    const tradesToExport = (this.backtestResult?.trades && this.backtestResult.trades.length > 0) 
+      ? this.backtestResult.trades 
+      : this.emulatorTrades;
+
+    if (!tradesToExport || tradesToExport.length === 0) {
+      alert('No historical trade records available to export. Run a historical test or emulator first.');
       return;
     }
 
     const headers = [
       'Trade #',
-      'Asset Class',
+      'Segment',
       'Contract / Symbol',
-      'Action (CE / PE / STOCK)',
-      'Suitable Buy Time (Entry)',
-      'Buy Trigger Rationale',
-      'Suitable Sell Time (Exit)',
-      'Exit Trigger / Sell Reason',
-      'Hold Duration',
+      'Action Signal',
+      'Entry Date (IST)',
+      'Entry Time (IST)',
+      'Exit Date (IST)',
+      'Exit Time (IST)',
+      'Holding Duration',
+      'Quantity',
       'Entry Price (INR)',
       'Exit Price (INR)',
-      'Quantity',
-      'Net P&L (INR)',
+      'Target Price (INR)',
+      'Stop Loss Price (INR)',
+      'Expected Profit (INR)',
+      'Expected Loss (INR)',
+      'Realized P&L (INR)',
       'Return (%)',
-      'Strategy'
+      'Trade Outcome',
+      'Entry Technical Rationale',
+      'Exit Trigger Reason',
+      'Strategy Used'
     ];
 
-    const targetName = this.testAssetType === 'FNO' ? this.fnoUnderlying : this.selectedSymbol;
+    const rows = tradesToExport.map((t, idx) => {
+      const isFno = t.instrumentType === 'FNO_OPTION' || (t.contractOrSymbol && (t.contractOrSymbol.includes('CE') || t.contractOrSymbol.includes('PE')));
+      const segment = isFno ? 'F&O Options' : 'Equity Stock';
+      
+      let actionLabel = t.action || t.side || 'BUY';
+      if (actionLabel === 'BUY_CE' || (actionLabel === 'BUY' && t.contractOrSymbol?.includes('CE'))) actionLabel = 'BUY CALL (CE)';
+      else if (actionLabel === 'BUY_PE' || (actionLabel === 'BUY' && t.contractOrSymbol?.includes('PE'))) actionLabel = 'BUY PUT (PE)';
+      else if (actionLabel === 'SELL_CE' || (actionLabel === 'SELL' && t.contractOrSymbol?.includes('CE'))) actionLabel = 'SELL CALL (CE)';
+      else if (actionLabel === 'SELL_PE' || (actionLabel === 'SELL' && t.contractOrSymbol?.includes('PE'))) actionLabel = 'SELL PUT (PE)';
+      else if (actionLabel === 'BUY_STOCK' || actionLabel === 'BUY') actionLabel = 'BUY STOCK';
+      else if (actionLabel === 'SELL_STOCK' || actionLabel === 'SELL') actionLabel = 'SELL STOCK';
 
-    const rows = this.backtestResult.trades.map((t, idx) => {
-      const assetType = t.instrumentType || (this.testAssetType === 'FNO' ? 'FNO_OPTION' : 'EQUITY');
-      const actionName = t.action || t.side;
-      const contract = t.contractOrSymbol || targetName;
-      const buyTime = t.suitableBuyTime || new Date(t.entryTime).toLocaleTimeString();
-      const sellTime = t.suitableSellTime || new Date(t.exitTime).toLocaleTimeString();
-      const duration = t.durationFormatted || `${t.durationMinutes || 0}m`;
-      const buyRationale = (t.buyTriggerRationale || 'Technical Trend Crossover').replace(/"/g, '""');
-      const exitReason = (t.exitReason || 'Exit Signal').replace(/"/g, '""');
-      const strategy = (t.strategy || 'TradePulse Strategy').replace(/"/g, '""');
+      const entryDateObj = t.entryTime ? new Date(t.entryTime) : new Date();
+      const exitDateObj = t.exitTime ? new Date(t.exitTime) : new Date();
+
+      const entryDateStr = entryDateObj.toLocaleDateString('en-GB');
+      const entryTimeStr = entryDateObj.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const exitDateStr = exitDateObj.toLocaleDateString('en-GB');
+      const exitTimeStr = exitDateObj.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+      const durationStr = t.durationFormatted || `${t.durationMinutes || 0} mins`;
+      const entryPrice = Math.round((t.entryPrice || 0) * 100) / 100;
+      const exitPrice = Math.round((t.exitPrice || 0) * 100) / 100;
+      const stopLossPrice = Math.round((t.stopLossPrice || entryPrice * 0.95) * 100) / 100;
+      const targetPrice = Math.round((t.targetPrice || entryPrice * 1.15) * 100) / 100;
+      const quantity = t.quantity || 1;
+
+      const expectedLoss = Math.round((entryPrice - stopLossPrice) * quantity * 100) / 100;
+      const expectedProfit = Math.round((targetPrice - entryPrice) * quantity * 100) / 100;
+      const pnl = Math.round((t.profitLoss || 0) * 100) / 100;
+      const pnlPercent = Math.round((t.profitLossPercent || 0) * 100) / 100;
+      const outcome = pnl >= 0 ? 'PROFIT' : 'LOSS';
+
+      const rationale = (t.buyTriggerRationale || 'Technical Trend Momentum Breakout').replace(/"/g, '""');
+      const exitReason = (t.exitReason || 'Signal Target/Reversal').replace(/"/g, '""');
+      const strategy = (t.strategy || 'TradePulse SuperTrend & EMA Strategy').replace(/"/g, '""');
+      const contract = (t.contractOrSymbol || (this.testAssetType === 'FNO' ? this.fnoUnderlying : this.selectedSymbol)).replace(/"/g, '""');
 
       return [
         idx + 1,
-        `"${assetType}"`,
+        `"${segment}"`,
         `"${contract}"`,
-        `"${actionName}"`,
-        `"${new Date(t.entryTime).toISOString()} [${buyTime}]"`,
-        `"${buyRationale}"`,
-        `"${new Date(t.exitTime).toISOString()} [${sellTime}]"`,
+        `"${actionLabel}"`,
+        `"${entryDateStr}"`,
+        `"${entryTimeStr}"`,
+        `"${exitDateStr}"`,
+        `"${exitTimeStr}"`,
+        `"${durationStr}"`,
+        quantity,
+        entryPrice.toFixed(2),
+        exitPrice.toFixed(2),
+        targetPrice.toFixed(2),
+        stopLossPrice.toFixed(2),
+        expectedProfit.toFixed(2),
+        expectedLoss.toFixed(2),
+        pnl.toFixed(2),
+        pnlPercent.toFixed(2) + '%',
+        `"${outcome}"`,
+        `"${rationale}"`,
         `"${exitReason}"`,
-        `"${duration}"`,
-        t.entryPrice,
-        t.exitPrice,
-        t.quantity,
-        t.profitLoss,
-        t.profitLossPercent,
         `"${strategy}"`
       ].join(',');
     });
 
-    const summaryRows = [
+    const totalTrades = tradesToExport.length;
+    const wins = tradesToExport.filter(t => t.profitLoss > 0).length;
+    const losses = tradesToExport.filter(t => t.profitLoss <= 0).length;
+    const totalPnl = Math.round(tradesToExport.reduce((acc, t) => acc + (t.profitLoss || 0), 0) * 100) / 100;
+    const winRate = totalTrades > 0 ? Math.round((wins / totalTrades) * 10000) / 100 : 0;
+    const initialCap = this.backtestResult?.initialCapital || this.testCapital || 100000;
+    const finalCap = Math.round((initialCap + totalPnl) * 100) / 100;
+    const retPercent = Math.round((totalPnl / initialCap) * 10000) / 100;
+
+    const summarySection = [
       '',
-      '--- PERFORMANCE & OPTIMAL TIMING SUMMARY ---',
-      `"Asset Class","${this.testAssetType === 'FNO' ? 'F&O Options' : 'Equity Stock'}"`,
-      `"Instrument","${targetName}"`,
-      `"Interval","${this.testInterval}"`,
-      `"Start Date","${this.testStartDate}"`,
-      `"End Date","${this.testEndDate}"`,
-      `"Initial Capital (INR)",${this.backtestResult.initialCapital}`,
-      `"Final Capital (INR)",${this.backtestResult.finalCapital}`,
-      `"Net Profit/Loss (INR)",${this.backtestResult.netProfitLoss}`,
-      `"Return (%)",${this.backtestResult.netProfitLossPercent}%`,
-      `"Win Rate (%)",${this.backtestResult.winRate}%`,
-      `"Total Trades",${this.backtestResult.totalTrades}`,
-      `"Winning Trades",${this.backtestResult.winningTrades}`,
-      `"Losing Trades",${this.backtestResult.losingTrades}`,
-      `"Max Drawdown (%)",${this.backtestResult.maxDrawdownPercent}%`,
-      `"Optimal Buy Time Window","${(this.backtestResult.timingAnalytics?.bestBuyTimeWindow || '').replace(/"/g, '""')}"`,
-      `"Optimal Sell Guidance","${(this.backtestResult.timingAnalytics?.bestSellTimeGuidance || '').replace(/"/g, '""')}"`,
-      `"Recommended Action Stance","${(this.backtestResult.timingAnalytics?.recommendedActionStance || '').replace(/"/g, '""')}"`,
-      `"Avg Winning Hold Duration","${this.backtestResult.timingAnalytics?.averageHoldDurationFormatted || '30m'}"`
+      '--- PERFORMANCE & RISK SUMMARY REPORT ---',
+      `"Report Generated","${new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })} (IST)"`,
+      `"Analysis Segment","${this.testAssetType === 'FNO' ? 'F&O Options Desk' : 'Equity Stock'}"`,
+      `"Target Instrument","${this.testAssetType === 'FNO' ? this.fnoUnderlying : this.selectedSymbol}"`,
+      `"Timeframe Interval","${this.testInterval}"`,
+      `"Historical Period","${this.testStartDate} to ${this.testEndDate}"`,
+      `"Initial Allocated Capital (INR)",${initialCap.toFixed(2)}`,
+      `"Final Ending Capital (INR)",${finalCap.toFixed(2)}`,
+      `"Total Net Profit / Loss (INR)",${totalPnl.toFixed(2)}`,
+      `"Overall Return On Investment (%)",${retPercent.toFixed(2)}%`,
+      `"Total Executed Trades",${totalTrades}`,
+      `"Profitable Trades (Wins)",${wins}`,
+      `"Losing Trades",${losses}`,
+      `"Win Rate (%)",${winRate.toFixed(2)}%`,
+      `"Strict Stop Loss Rule","5.0% Stop Loss Enforced"`,
+      `"Profit Target Rule","15.0% Target Profit"`
     ];
 
-    const csvContent = '\uFEFF' + [headers.join(','), ...rows, ...summaryRows].join('\r\n');
+    const csvContent = '\uFEFF' + [headers.join(','), ...rows, ...summarySection].join('\r\n');
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.setAttribute('download', `${targetName}_Historical_Trades_Report_${this.testStartDate}_to_${this.testEndDate}.csv`);
+    const targetSymbol = this.testAssetType === 'FNO' ? this.fnoUnderlying : this.selectedSymbol;
+    link.setAttribute('download', `TradePulse_${targetSymbol}_Historical_Report_${this.testStartDate || 'export'}_to_${this.testEndDate || 'recent'}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
   }
 
+  public exportBacktestTradesToExcel(): void {
+    this.exportHistoricalTradesToExcel();
+  }
+
   public onChartBuyExecuted(suggestion: ChartAiSuggestion): void {
     const capitalLimit = this.config?.maxCapitalPerTrade || this.testCapital || 25000;
     const qty = Math.max(1, Math.floor(capitalLimit / Math.max(1, suggestion.entryPrice)));
     const isFno = suggestion.contractOrSymbol.includes('CE') || suggestion.contractOrSymbol.includes('PE') || suggestion.contractOrSymbol.includes('NIFTY');
-    const isLive = this.status?.mode === TradingMode.AngelOne || this.activeTab === 'live' || this.emulatorTradingMode === 'LIVE';
+    const isLive = this.status?.mode === TradingMode.AngelOne || (this.activeTab === 'stocks' && this.stocksTradingMode === 'LIVE') || (this.activeTab === 'emulator' && this.emulatorTradingMode === 'LIVE');
 
     this.api.placeOrder({
       symbol: suggestion.contractOrSymbol,
@@ -1014,7 +1118,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     const capitalLimit = this.config?.maxCapitalPerTrade || this.testCapital || 25000;
     const qty = Math.max(1, Math.floor(capitalLimit / Math.max(1, suggestion.entryPrice)));
     const isFno = suggestion.contractOrSymbol.includes('CE') || suggestion.contractOrSymbol.includes('PE') || suggestion.contractOrSymbol.includes('NIFTY');
-    const isLive = this.status?.mode === TradingMode.AngelOne || this.activeTab === 'live' || this.emulatorTradingMode === 'LIVE';
+    const isLive = this.status?.mode === TradingMode.AngelOne || (this.activeTab === 'stocks' && this.stocksTradingMode === 'LIVE') || (this.activeTab === 'emulator' && this.emulatorTradingMode === 'LIVE');
 
     this.api.placeOrder({
       symbol: suggestion.contractOrSymbol,
