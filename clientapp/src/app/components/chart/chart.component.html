@@ -36,6 +36,11 @@
         <button [class.active]="activeInterval === '1d'" (click)="setInterval('1d')">1D</button>
       </div>
 
+      <!-- Quick Zoom to Current Day Button -->
+      <button type="button" class="btn-zoom-today" (click)="resetZoomToToday()" title="Zoom directly to Current Day trading session (pan left to view full 1 month history)">
+        🎯 Today
+      </button>
+
       <!-- Signals Overlay Toggle -->
       <button class="btn-toggle-signals" [class.active]="showSignalsOverlay" (click)="toggleSignalsOverlay()" title="Toggle Buy/Sell AI Suggestions on chart">
         🔔 Signals: {{ showSignalsOverlay ? 'ON' : 'OFF' }}

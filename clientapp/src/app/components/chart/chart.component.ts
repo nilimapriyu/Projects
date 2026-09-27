@@ -84,6 +84,12 @@ export class ChartComponent implements AfterViewInit, OnChanges, OnDestroy {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
+    if (changes['symbol'] || changes['exchange']) {
+      this.isAutoPagingOlder = false;
+      this.lastLogicalRangeBeforeLoad = null;
+      this.isLoadingOlderData = false;
+    }
+
     if (changes['candles'] && this.candleSeries && this.candles.length > 0) {
       const prevCandles: Candle[] = changes['candles'].previousValue || [];
       const prevCount = prevCandles.length;
@@ -91,7 +97,7 @@ export class ChartComponent implements AfterViewInit, OnChanges, OnDestroy {
       const wasLoadingOlder = this.isAutoPagingOlder;
       const prevRange = this.lastLogicalRangeBeforeLoad;
 
-      this.updateChartData();
+      this.updateChartData(wasLoadingOlder);
 
       if (wasLoadingOlder && prevRange && currentCount > prevCount && this.chart) {
         const barsAdded = currentCount - prevCount;
@@ -250,7 +256,20 @@ export class ChartComponent implements AfterViewInit, OnChanges, OnDestroy {
     return Math.floor(new Date(raw || Date.now()).getTime() / 1000) as Time;
   }
 
-  private updateChartData(): void {
+  public resetZoomToToday(): void {
+    if (!this.candleSeries || this.candles.length === 0) return;
+    const sorted = [...this.candles].sort((a, b) => Number(this.getCandleTime(a)) - Number(this.getCandleTime(b)));
+    const candleData: CandlestickData<Time>[] = sorted.map(c => ({
+      time: this.getCandleTime(c),
+      open: Number(c.open),
+      high: Number(c.high),
+      low: Number(c.low),
+      close: Number(c.close)
+    }));
+    this.zoomToCurrentDay(candleData);
+  }
+
+  private updateChartData(isOlderPrepend: boolean = false): void {
     if (!this.candleSeries || this.candles.length === 0) return;
 
     // Convert and sort candles chronologically
@@ -317,7 +336,75 @@ export class ChartComponent implements AfterViewInit, OnChanges, OnDestroy {
       this.clearPriceLines();
     }
 
-    this.chart?.timeScale().fitContent();
+    // Initial zoom focused on the Current Day only (while full 1-mo historical data is ready to the left)
+    if (!isOlderPrepend) {
+      this.zoomToCurrentDay(uniqueCandles);
+    }
+  }
+
+  private zoomToCurrentDay(uniqueCandles: CandlestickData<Time>[]): void {
+    if (!this.chart || uniqueCandles.length === 0) return;
+
+    const totalBars = uniqueCandles.length;
+    const lastBar = uniqueCandles[totalBars - 1];
+    const lastSec = typeof lastBar.time === 'number' 
+      ? lastBar.time 
+      : Math.floor(new Date(lastBar.time as string).getTime() / 1000);
+
+    // Format latest bar date in IST (en-CA produces YYYY-MM-DD reliably)
+    const lastDateStr = new Date(lastSec * 1000).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+
+    // Count how many consecutive candles from the end belong to this latest trading day
+    let currentDayStartIndex = 0;
+    for (let i = totalBars - 1; i >= 0; i--) {
+      const cTime = uniqueCandles[i].time;
+      const cSec = typeof cTime === 'number' ? cTime : Math.floor(new Date(cTime as string).getTime() / 1000);
+      const cDateStr = new Date(cSec * 1000).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+      if (cDateStr !== lastDateStr) {
+        currentDayStartIndex = i + 1;
+        break;
+      }
+    }
+
+    const currentDayBars = totalBars - currentDayStartIndex;
+
+    // Determine optimal visible bars: zoomed to current day, with a minimum of 40-75 bars for comfortable candle width
+    let targetVisibleBars: number;
+    if (this.activeInterval === '1m') {
+      targetVisibleBars = Math.max(currentDayBars, 90);
+    } else if (this.activeInterval === '5m') {
+      // 1 full trading day is 75 bars at 5m (09:15 - 15:30 IST)
+      targetVisibleBars = Math.max(currentDayBars, 75);
+    } else if (this.activeInterval === '15m') {
+      // 1 full trading day is 25 bars at 15m
+      targetVisibleBars = Math.max(currentDayBars, 35);
+    } else if (this.activeInterval === '1h') {
+      targetVisibleBars = Math.max(currentDayBars * 3, 30);
+    } else if (this.activeInterval === '1d') {
+      targetVisibleBars = Math.min(totalBars, 30);
+    } else {
+      targetVisibleBars = Math.max(currentDayBars, 65);
+    }
+
+    targetVisibleBars = Math.min(totalBars, targetVisibleBars);
+
+    const rightOffset = 4; // 4-bar breathing space on right side
+    const fromIndex = Math.max(0, totalBars - targetVisibleBars);
+    const toIndex = totalBars - 1 + rightOffset;
+
+    const setRange = () => {
+      try {
+        this.chart?.timeScale().setVisibleLogicalRange({
+          from: fromIndex,
+          to: toIndex
+        });
+      } catch (e) {
+        this.chart?.timeScale().scrollToRealTime();
+      }
+    };
+
+    setRange();
+    requestAnimationFrame(() => setRange());
   }
 
   private calculateEma(candles: CandlestickData<Time>[], period: number): LineData<Time>[] {
