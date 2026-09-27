@@ -338,9 +338,12 @@ export class FnoDeskComponent implements OnInit, OnDestroy {
     this.fetchModalCandles();
   }
 
+  isLoadingOlderCandles: boolean = false;
+
   private fetchModalCandles(): void {
     this.isChartLoading = true;
-    this.apiService.getCandles(this.selectedUnderlying, this.chartInterval, 100).subscribe({
+    // Default load 1 month data for F&O underlying (up to 2000 candles)
+    this.apiService.getCandles(this.selectedUnderlying, this.chartInterval, 2000).subscribe({
       next: (candles) => {
         this.rawSpotCandles = candles;
         this.updateChartCandles();
@@ -349,6 +352,37 @@ export class FnoDeskComponent implements OnInit, OnDestroy {
       error: (err) => {
         console.error('Failed to load candles for chart modal', err);
         this.isChartLoading = false;
+      }
+    });
+  }
+
+  onScrollLeftReached(event: { earliestTimestamp: number; earliestDate: string }): void {
+    if (this.isLoadingOlderCandles || !this.selectedUnderlying) return;
+    this.isLoadingOlderCandles = true;
+
+    this.apiService.getOlderCandles(this.selectedUnderlying, this.chartInterval, event.earliestTimestamp, 500).subscribe({
+      next: (older) => {
+        this.isLoadingOlderCandles = false;
+        if (older && older.length > 0) {
+          const existingTimes = new Set(this.rawSpotCandles.map(c => {
+            const t = c.timestamp || c.time;
+            return typeof t === 'number' ? (t > 1e11 ? Math.floor(t / 1000) : t) : Math.floor(new Date(t || Date.now()).getTime() / 1000);
+          }));
+
+          const freshOlder = older.filter(c => {
+            const t = c.timestamp || c.time;
+            const sec = typeof t === 'number' ? (t > 1e11 ? Math.floor(t / 1000) : t) : Math.floor(new Date(t || Date.now()).getTime() / 1000);
+            return !existingTimes.has(sec);
+          });
+
+          if (freshOlder.length > 0) {
+            this.rawSpotCandles = [...freshOlder, ...this.rawSpotCandles];
+            this.updateChartCandles();
+          }
+        }
+      },
+      error: () => {
+        this.isLoadingOlderCandles = false;
       }
     });
   }

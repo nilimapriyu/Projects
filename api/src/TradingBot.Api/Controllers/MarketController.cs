@@ -33,9 +33,10 @@ public class MarketController : ControllerBase
     public async Task<ActionResult<List<Candle>>> GetCandles(
         [FromQuery] string symbol, 
         [FromQuery] string interval = "5m", 
-        [FromQuery] int count = 100,
+        [FromQuery] int count = 2000,
         [FromQuery] DateTime? startDate = null,
-        [FromQuery] DateTime? endDate = null)
+        [FromQuery] DateTime? endDate = null,
+        [FromQuery] long? beforeTimestamp = null)
     {
         if (string.IsNullOrWhiteSpace(symbol))
         {
@@ -52,6 +53,12 @@ public class MarketController : ControllerBase
             _ => CandleInterval.FiveMinutes
         };
 
+        if (beforeTimestamp.HasValue && beforeTimestamp.Value > 0)
+        {
+            var older = await _marketData.GetOlderCandlesAsync(symbol, "", candleInterval, beforeTimestamp.Value, count);
+            return Ok(older);
+        }
+
         if (startDate.HasValue && endDate.HasValue)
         {
             var rangeCandles = await _marketData.GetHistoricalCandlesDateRangeAsync(symbol, "", candleInterval, startDate.Value, endDate.Value);
@@ -60,6 +67,32 @@ public class MarketController : ControllerBase
 
         var candles = await _marketData.GetRealHistoricalCandlesAsync(symbol, "", candleInterval, count);
         return Ok(candles);
+    }
+
+    [HttpGet("candles/older")]
+    public async Task<ActionResult<List<Candle>>> GetOlderCandles(
+        [FromQuery] string symbol,
+        [FromQuery] string interval = "5m",
+        [FromQuery] long beforeTimestamp = 0,
+        [FromQuery] int count = 500)
+    {
+        if (string.IsNullOrWhiteSpace(symbol) || beforeTimestamp <= 0)
+        {
+            return BadRequest(new { message = "Symbol and valid beforeTimestamp are required." });
+        }
+
+        var candleInterval = interval.ToLower() switch
+        {
+            "1m" => CandleInterval.OneMinute,
+            "5m" => CandleInterval.FiveMinutes,
+            "15m" => CandleInterval.FifteenMinutes,
+            "1h" => CandleInterval.OneHour,
+            "1d" => CandleInterval.OneDay,
+            _ => CandleInterval.FiveMinutes
+        };
+
+        var older = await _marketData.GetOlderCandlesAsync(symbol, "", candleInterval, beforeTimestamp, count);
+        return Ok(older);
     }
 
     [HttpGet("search")]

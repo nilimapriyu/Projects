@@ -159,10 +159,12 @@
             [candles]="chartCandles"
             [isFno]="false"
             [isDarkMode]="isDarkMode"
+            [isLoadingOlderData]="isLoadingOlderCandles"
             [showBuySellSuggestions]="true"
             (intervalChange)="onIntervalChange($event)"
             (buyExecuted)="onChartBuyExecuted($event)"
-            (sellExecuted)="onChartSellExecuted($event)">
+            (sellExecuted)="onChartSellExecuted($event)"
+            (scrollLeftReached)="onScrollLeftReached($event)">
           </app-chart>
         </div>
 
@@ -667,10 +669,12 @@
           [candles]="chartCandles"
           [isFno]="testAssetType === 'FNO'"
           [isDarkMode]="isDarkMode"
+          [isLoadingOlderData]="isLoadingOlderCandles"
           [showBuySellSuggestions]="true"
           (intervalChange)="onIntervalChange($event)"
           (buyExecuted)="onChartBuyExecuted($event)"
-          (sellExecuted)="onChartSellExecuted($event)">
+          (sellExecuted)="onChartSellExecuted($event)"
+          (scrollLeftReached)="onScrollLeftReached($event)">
         </app-chart>
       </div>
 

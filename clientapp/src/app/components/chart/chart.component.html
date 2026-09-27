@@ -89,6 +89,12 @@
     <span class="markers-badge">📌 Candlestick signals: 🟢 <strong>BUY (▲)</strong> & 🔴 <strong>SELL (▼)</strong></span>
   </div>
 
+  <!-- Floating Infinite Scroll Loading Badge -->
+  <div *ngIf="isLoadingOlderData" class="loading-older-indicator">
+    <span class="spinner-mini"></span>
+    <span>Loading older historical candles (scroll back)...</span>
+  </div>
+
   <!-- Main Chart Canvas -->
   <div class="chart-canvas-wrapper" #chartContainer></div>
 </div>

@@ -354,6 +354,7 @@
           [candles]="activeChartCandles"
           [isFno]="true"
           [isDarkMode]="isDarkMode"
+          [isLoadingOlderData]="isLoadingOlderCandles"
           [optionContract]="activeChartContract"
           [underlyingSymbol]="selectedUnderlying"
           [strikePrice]="activeChartStrike"
@@ -361,7 +362,8 @@
           [showBuySellSuggestions]="true"
           (intervalChange)="onChartModalIntervalChange($event)"
           (buyExecuted)="onChartBuyExecuted($event)"
-          (sellExecuted)="onChartSellExecuted($event)">
+          (sellExecuted)="onChartSellExecuted($event)"
+          (scrollLeftReached)="onScrollLeftReached($event)">
         </app-chart>
       </div>
     </div>

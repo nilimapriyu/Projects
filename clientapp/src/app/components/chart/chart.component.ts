@@ -42,14 +42,20 @@ export class ChartComponent implements AfterViewInit, OnChanges, OnDestroy {
   @Input() defaultStopLossPercent: number = 5.0;
   @Input() defaultTargetPercent: number = 15.0;
   @Input() isDarkMode: boolean = true;
+  @Input() isLoadingOlderData: boolean = false;
 
   @Output() intervalChange = new EventEmitter<string>();
   @Output() buyExecuted = new EventEmitter<ChartAiSuggestion>();
   @Output() sellExecuted = new EventEmitter<ChartAiSuggestion>();
+  @Output() scrollLeftReached = new EventEmitter<{ earliestTimestamp: number; earliestDate: string }>();
 
   public activeInterval: string = '5m';
   public showSignalsOverlay: boolean = true;
   public aiSuggestion?: ChartAiSuggestion;
+  public canLoadOlderData: boolean = true;
+
+  private isAutoPagingOlder: boolean = false;
+  private lastLogicalRangeBeforeLoad: any = null;
 
   private chart?: IChartApi;
   private candleSeries?: ISeriesApi<'Candlestick'>;
@@ -72,7 +78,29 @@ export class ChartComponent implements AfterViewInit, OnChanges, OnDestroy {
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['candles'] && this.candleSeries && this.candles.length > 0) {
+      const prevCandles: Candle[] = changes['candles'].previousValue || [];
+      const prevCount = prevCandles.length;
+      const currentCount = this.candles.length;
+      const wasLoadingOlder = this.isAutoPagingOlder;
+      const prevRange = this.lastLogicalRangeBeforeLoad;
+
       this.updateChartData();
+
+      if (wasLoadingOlder && prevRange && currentCount > prevCount && this.chart) {
+        const barsAdded = currentCount - prevCount;
+        if (barsAdded > 0) {
+          try {
+            this.chart.timeScale().setVisibleLogicalRange({
+              from: prevRange.from + barsAdded,
+              to: prevRange.to + barsAdded
+            });
+          } catch (e) {}
+        }
+      }
+
+      this.isAutoPagingOlder = false;
+      this.isLoadingOlderData = false;
+      this.lastLogicalRangeBeforeLoad = null;
     }
     if (changes['isDarkMode'] && this.chart) {
       this.applyChartTheme();
@@ -174,6 +202,11 @@ export class ChartComponent implements AfterViewInit, OnChanges, OnDestroy {
       this.updateChartData();
     }
 
+    // Subscribe to chart scrolling / panning for infinite historical data backfill
+    this.chart.timeScale().subscribeVisibleLogicalRangeChange(range => {
+      this.onVisibleLogicalRangeChange(range);
+    });
+
     // Handle responsive container resize
     this.resizeObserver = new ResizeObserver(entries => {
       if (entries.length > 0 && this.chart) {
@@ -182,6 +215,24 @@ export class ChartComponent implements AfterViewInit, OnChanges, OnDestroy {
       }
     });
     this.resizeObserver.observe(container);
+  }
+
+  private onVisibleLogicalRangeChange(range: any): void {
+    if (!range || this.isLoadingOlderData || this.isAutoPagingOlder || !this.canLoadOlderData || this.candles.length === 0) return;
+
+    // When the user has scrolled near or to the earliest bar (range.from < 8)
+    if (range.from < 8) {
+      const earliestTime = Number(this.getCandleTime(this.candles[0]));
+      if (earliestTime > 0) {
+        this.isLoadingOlderData = true;
+        this.isAutoPagingOlder = true;
+        this.lastLogicalRangeBeforeLoad = this.chart?.timeScale().getVisibleLogicalRange() || range;
+        this.scrollLeftReached.emit({
+          earliestTimestamp: earliestTime,
+          earliestDate: new Date(earliestTime * 1000).toISOString()
+        });
+      }
+    }
   }
 
   private getCandleTime(c: Candle): Time {

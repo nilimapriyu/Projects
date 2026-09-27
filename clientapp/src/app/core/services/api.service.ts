@@ -56,8 +56,12 @@ export class ApiService {
     return this.http.post<{ message: string }>(`${this.baseUrl}/positions/${id}/close`, {});
   }
 
-  getCandles(symbol: string, interval: string = '5m', count: number = 100): Observable<Candle[]> {
+  getCandles(symbol: string, interval: string = '5m', count: number = 2000): Observable<Candle[]> {
     return this.http.get<Candle[]>(`${this.baseUrl}/market/candles?symbol=${encodeURIComponent(symbol)}&interval=${interval}&count=${count}`);
+  }
+
+  getOlderCandles(symbol: string, interval: string, beforeTimestamp: number, count: number = 500): Observable<Candle[]> {
+    return this.http.get<Candle[]>(`${this.baseUrl}/market/candles/older?symbol=${encodeURIComponent(symbol)}&interval=${interval}&beforeTimestamp=${beforeTimestamp}&count=${count}`);
   }
 
   getCandlesDateRange(symbol: string, interval: string, startDate: string, endDate: string): Observable<Candle[]> {

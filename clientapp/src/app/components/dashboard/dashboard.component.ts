@@ -798,12 +798,47 @@ export class DashboardComponent implements OnInit, OnDestroy {
     }
   }
 
+  isLoadingOlderCandles: boolean = false;
+
   public loadCandles(symbol: string, interval: string = this.selectedInterval): void {
-    this.api.getCandles(symbol, interval, 100).subscribe({
+    // Default load 1 month data for any stock and any segment (up to 2000 candles)
+    this.api.getCandles(symbol, interval, 2000).subscribe({
       next: (candles) => {
         this.chartCandles = candles;
       },
       error: () => {}
+    });
+  }
+
+  public onScrollLeftReached(event: { earliestTimestamp: number; earliestDate: string }): void {
+    if (this.isLoadingOlderCandles || this.isBacktestMode || this.isEmulatorMode) return;
+    this.isLoadingOlderCandles = true;
+
+    this.api.getOlderCandles(this.selectedSymbol, this.selectedInterval, event.earliestTimestamp, 500).subscribe({
+      next: (older) => {
+        this.isLoadingOlderCandles = false;
+        if (older && older.length > 0) {
+          const existingTimes = new Set(this.chartCandles.map(c => {
+            const t = c.timestamp || c.time;
+            return typeof t === 'number' ? (t > 1e11 ? Math.floor(t / 1000) : t) : Math.floor(new Date(t || Date.now()).getTime() / 1000);
+          }));
+
+          const freshOlder = older.filter(c => {
+            const t = c.timestamp || c.time;
+            const sec = typeof t === 'number' ? (t > 1e11 ? Math.floor(t / 1000) : t) : Math.floor(new Date(t || Date.now()).getTime() / 1000);
+            return !existingTimes.has(sec);
+          });
+
+          if (freshOlder.length > 0) {
+            // Prepend older candles chronologically
+            this.chartCandles = [...freshOlder, ...this.chartCandles];
+          }
+        }
+      },
+      error: (err) => {
+        console.warn('Failed to load older candles', err);
+        this.isLoadingOlderCandles = false;
+      }
     });
   }
 
