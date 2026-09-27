@@ -1578,10 +1578,28 @@
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
 }
 
-.mode-pill-btn.mode-live.active {
-  background: #ef4444;
-  color: #ffffff;
-  box-shadow: 0 0 8px rgba(239, 68, 68, 0.4);
+.global-env-indicator-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 6px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+}
+
+.global-env-indicator-pill.test {
+  background: rgba(56, 189, 248, 0.15);
+  color: #38bdf8;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+}
+
+.global-env-indicator-pill.live {
+  background: rgba(239, 68, 68, 0.2);
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.5);
+  animation: pulse-live-glow 2s infinite ease-in-out;
 }
 
 .capital-limit-badge {

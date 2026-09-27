@@ -22,8 +22,8 @@
         (click)="selectTab('stocks')">
         <span class="tab-icon">📈</span>
         <span class="tab-title">Equity Stocks Hub</span>
-        <span class="tab-badge" [class.live-badge]="stocksTradingMode === 'LIVE'" [class.test-badge]="stocksTradingMode === 'TEST'">
-          {{ stocksTradingMode === 'LIVE' ? '🔴 LIVE MONEY' : '🧪 TEST ENV' }}
+        <span class="tab-badge" [class.live-badge]="currentActiveMode === 'LIVE'" [class.test-badge]="currentActiveMode === 'TEST'">
+          {{ currentActiveMode === 'LIVE' ? '🔴 LIVE MONEY' : '🧪 TEST ENV' }}
         </span>
       </button>
 
@@ -149,22 +149,10 @@
       </div>
 
       <div class="bar-right">
-        <!-- Live vs Test Environment Toggle -->
-        <div class="mode-toggle-group" title="Toggle between Virtual Testing and Live Angel One Execution">
-          <button 
-            type="button"
-            class="mode-pill-btn" 
-            [class.active]="stocksTradingMode === 'TEST'"
-            (click)="stocksTradingMode !== 'TEST' && toggleStocksTradingMode('TEST')">
-            🧪 Testing Env (Paper)
-          </button>
-          <button 
-            type="button"
-            class="mode-pill-btn mode-live" 
-            [class.active]="stocksTradingMode === 'LIVE'"
-            (click)="stocksTradingMode !== 'LIVE' && toggleStocksTradingMode('LIVE')">
-            🔴 Live Money (Angel One)
-          </button>
+        <!-- Global Environment Indicator Pill -->
+        <div class="global-env-indicator-pill" [class.live]="currentActiveMode === 'LIVE'" [class.test]="currentActiveMode === 'TEST'" title="Global Environment controlled from top header">
+          <span class="pill-dot"></span>
+          <span class="pill-text">{{ currentActiveMode === 'LIVE' ? '🔴 LIVE MONEY' : '🧪 TEST ENV (PAPER)' }}</span>
         </div>
 
         <div class="capital-limit-badge">
@@ -239,7 +227,7 @@
   <!-- ============================================================== -->
   <ng-container *ngIf="activeTab === 'fno'">
     <div class="fno-tab-container">
-      <app-fno-desk [isDarkMode]="isDarkMode"></app-fno-desk>
+      <app-fno-desk [isDarkMode]="isDarkMode" [tradingMode]="currentActiveMode"></app-fno-desk>
     </div>
   </ng-container>
 
@@ -257,14 +245,10 @@
             <span class="title-sub">Simulate Candle-by-Candle Flow with AI Alerts & Auto-Execution</span>
           </div>
 
-          <!-- Mode Toggle: Test Mode vs Live Money -->
-          <div class="trading-mode-switch" title="Toggle between Test Virtual Money and Real Angel One Broker Orders">
-            <button class="btn-mode-pill" [class.active-test]="emulatorTradingMode === 'TEST'" (click)="toggleEmulatorTradingMode('TEST')">
-              🧪 Test Mode (Virtual Capital)
-            </button>
-            <button class="btn-mode-pill" [class.active-live]="emulatorTradingMode === 'LIVE'" (click)="toggleEmulatorTradingMode('LIVE')">
-              🔴 Live Money (Angel One API)
-            </button>
+          <!-- Global Environment Indicator Pill -->
+          <div class="global-env-indicator-pill" [class.live]="currentActiveMode === 'LIVE'" [class.test]="currentActiveMode === 'TEST'" title="Global Environment controlled from top header">
+            <span class="pill-dot"></span>
+            <span class="pill-text">{{ currentActiveMode === 'LIVE' ? '🔴 LIVE REAL CAPITAL' : '🧪 TEST VIRTUAL CAPITAL' }}</span>
           </div>
 
           <!-- Asset Class Switcher (F&O vs Equity) -->

@@ -130,8 +130,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   get currentActiveMode(): 'TEST' | 'LIVE' {
-    if (this.activeTab === 'stocks') return this.stocksTradingMode;
-    if (this.activeTab === 'emulator') return this.emulatorTradingMode;
     return this.status?.mode === TradingMode.AngelOne ? 'LIVE' : 'TEST';
   }
 
@@ -698,11 +696,9 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.api.getBotStatus().subscribe({
       next: (s) => {
         this.status = s;
-        if (s.mode === TradingMode.AngelOne) {
-          this.stocksTradingMode = 'LIVE';
-        } else {
-          this.stocksTradingMode = 'TEST';
-        }
+        const isLive = s.mode === TradingMode.AngelOne;
+        this.stocksTradingMode = isLive ? 'LIVE' : 'TEST';
+        this.emulatorTradingMode = isLive ? 'LIVE' : 'TEST';
       },
       error: () => {}
     });
@@ -795,7 +791,12 @@ export class DashboardComponent implements OnInit, OnDestroy {
     );
 
     this.subs.add(
-      this.signalR.botStatus$.subscribe(s => this.status = s)
+      this.signalR.botStatus$.subscribe(s => {
+        this.status = s;
+        const isLive = s.mode === TradingMode.AngelOne;
+        this.stocksTradingMode = isLive ? 'LIVE' : 'TEST';
+        this.emulatorTradingMode = isLive ? 'LIVE' : 'TEST';
+      })
     );
   }
 
@@ -957,9 +958,22 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   public onToggleMode(mode: TradingMode): void {
+    const isLive = mode === TradingMode.AngelOne;
+    if (isLive) {
+      const confirmLive = confirm('⚠️ SWITCH TO LIVE REAL MONEY ENVIRONMENT?\n\nReal orders will be placed with real funds through Angel One API with your configured capital limits.\n\nProceed to trade with LIVE MONEY?');
+      if (!confirmLive) return;
+    }
+
     this.api.updateBotConfig({ mode }).subscribe({
       next: () => {
         if (this.status) this.status.mode = mode;
+        this.stocksTradingMode = isLive ? 'LIVE' : 'TEST';
+        this.emulatorTradingMode = isLive ? 'LIVE' : 'TEST';
+        const modeLabel = isLive ? '🔴 LIVE REAL MONEY (Angel One)' : '🧪 TEST VIRTUAL ENV (Paper Trading)';
+        this.showEmulatorToast(`🌐 GLOBAL ENVIRONMENT SWITCHED: All features, tabs, orders, emulator, and AI trades are now operating in ${modeLabel}!`);
+      },
+      error: (err) => {
+        this.showEmulatorToast(`❌ Failed to switch global environment: ${err?.error?.message || err?.message || 'Error'}`);
       }
     });
   }

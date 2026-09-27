@@ -85,6 +85,30 @@
   gap: 12px;
 }
 
+.fno-global-env-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+}
+
+.fno-global-env-pill.test {
+  background: rgba(56, 189, 248, 0.15);
+  color: #38bdf8;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+}
+
+.fno-global-env-pill.live {
+  background: rgba(239, 68, 68, 0.2);
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.5);
+  animation: pulse-live-glow 2s infinite ease-in-out;
+}
+
 .mode-toggle-group {
   display: flex;
   background: #1e293b;

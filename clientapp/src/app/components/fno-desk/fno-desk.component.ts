@@ -41,8 +41,8 @@ export class FnoDeskComponent implements OnInit, OnDestroy {
   isLoading: boolean = false;
   lotsToTrade: number = 1;
 
-  // Environment Mode: Test (Virtual) vs Live Money (Angel One)
-  tradingMode: 'TEST' | 'LIVE' = 'TEST';
+  // Environment Mode: Test (Virtual) vs Live Money (Angel One) - controlled globally from top header
+  @Input() tradingMode: 'TEST' | 'LIVE' = 'TEST';
 
   // AI F&O Advisory Suggestion & Money Limit
   userCapitalLimit: number = 100000;

@@ -18,22 +18,9 @@
     </div>
 
     <div class="fno-controls">
-      <!-- Live / Test Mode Switch -->
-      <div class="mode-toggle-group">
-        <button 
-          type="button"
-          class="mode-pill-btn" 
-          [class.active]="tradingMode === 'TEST'"
-          (click)="toggleTradingMode('TEST')">
-          🧪 Test Mode
-        </button>
-        <button 
-          type="button"
-          class="mode-pill-btn mode-live" 
-          [class.active]="tradingMode === 'LIVE'"
-          (click)="toggleTradingMode('LIVE')">
-          🔴 Live Money
-        </button>
+      <!-- Global Environment Status Pill -->
+      <div class="fno-global-env-pill" [class.live]="tradingMode === 'LIVE'" [class.test]="tradingMode === 'TEST'" title="Global Environment controlled from top header">
+        <span class="pill-text">{{ tradingMode === 'LIVE' ? '🔴 LIVE REAL CAPITAL' : '🧪 TEST VIRTUAL PAPER' }}</span>
       </div>
 
       <div class="control-box">
