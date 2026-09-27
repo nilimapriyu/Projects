@@ -2,22 +2,22 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 4px 10px;
+  padding: 5px 12px;
   background: var(--bg-header, #0f172a);
   border-bottom: 1px solid var(--border-color, #1e293b);
   transition: background-color 0.25s ease, border-color 0.25s ease;
-  min-height: 32px;
+  min-height: 35px;
 }
 
 .brand {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
 }
 
 .pulse-indicator {
-  width: 8px;
-  height: 8px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
   background: #ef4444;
   box-shadow: 0 0 6px #ef4444;
@@ -29,7 +29,7 @@
 }
 
 .brand-title {
-  font-size: 0.95rem;
+  font-size: 1rem;
   font-weight: 800;
   letter-spacing: 0.5px;
   color: var(--text-main, #f8fafc);
@@ -42,8 +42,8 @@
 .market-tag {
   background: var(--bg-elevated, #1e293b);
   color: var(--text-muted, #94a3b8);
-  font-size: 0.7rem;
-  padding: 2px 6px;
+  font-size: 0.72rem;
+  padding: 2px 7px;
   border-radius: 4px;
 }
 
@@ -51,9 +51,9 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 3px 8px;
+  padding: 3px 9px;
   border-radius: 12px;
-  font-size: 0.7rem;
+  font-size: 0.72rem;
   font-weight: 700;
 }
 
@@ -63,8 +63,8 @@
   color: #10b981;
 }
 .market-status-pill.open .status-dot {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   background: #10b981;
   box-shadow: 0 0 6px #10b981;
@@ -77,8 +77,8 @@
   color: #ef4444;
 }
 .market-status-pill.closed .status-dot {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   background: #ef4444;
 }
@@ -91,7 +91,7 @@
 
 .metrics-bar {
   display: flex;
-  gap: 8px;
+  gap: 10px;
   align-items: center;
 }
 
@@ -101,14 +101,14 @@
 }
 
 .m-label {
-  font-size: 0.58rem;
+  font-size: 0.6rem;
   font-weight: 600;
   color: var(--text-dim, #64748b);
   letter-spacing: 0.5px;
 }
 
 .m-val {
-  font-size: 0.78rem;
+  font-size: 0.82rem;
   font-weight: 700;
   color: var(--text-main, #f1f5f9);
 }
@@ -125,7 +125,7 @@
   background: var(--bg-elevated, #1e293b);
   border: 1px solid var(--border-color, #334155);
   border-radius: 5px;
-  padding: 1px;
+  padding: 2px;
   gap: 2px;
   box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.2);
 }
@@ -133,13 +133,13 @@
 .seg-mode-btn {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 2px 5px;
+  gap: 5px;
+  padding: 2px 7px;
   border-radius: 4px;
   border: 1px solid transparent;
   background: transparent;
   color: var(--text-muted, #94a3b8);
-  font-size: 0.62rem;
+  font-size: 0.65rem;
   font-weight: 700;
   cursor: pointer;
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
@@ -200,14 +200,14 @@
 .btn-ai-copilot {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #d946ef 100%);
   color: #ffffff;
   border: 1px solid rgba(255, 255, 255, 0.25);
-  padding: 2px 8px;
+  padding: 3px 9px;
   border-radius: 4px;
   cursor: pointer;
-  font-size: 0.65rem;
+  font-size: 0.68rem;
   font-weight: 800;
   letter-spacing: 0.3px;
   box-shadow: 0 0 8px rgba(139, 92, 246, 0.4);
@@ -227,7 +227,7 @@
 }
 
 .ai-sparkle {
-  font-size: 0.85rem;
+  font-size: 0.88rem;
   animation: sparkle-pulse 2s infinite ease-in-out;
 }
 
@@ -238,8 +238,8 @@
 .ai-live-tag {
   background: rgba(0, 0, 0, 0.3);
   color: #38bdf8;
-  font-size: 0.58rem;
-  padding: 1px 4px;
+  font-size: 0.6rem;
+  padding: 1px 5px;
   border-radius: 3px;
   font-weight: 800;
   border: 1px solid rgba(56, 189, 248, 0.4);
@@ -254,14 +254,14 @@
 .btn-theme-toggle {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
   background: var(--bg-elevated, #1e293b);
   border: 1px solid var(--border-color, #334155);
   color: var(--text-main, #f8fafc);
-  padding: 2px 7px;
+  padding: 3px 8px;
   border-radius: 4px;
   cursor: pointer;
-  font-size: 0.65rem;
+  font-size: 0.68rem;
   font-weight: 700;
   transition: all 0.2s ease;
 }
@@ -276,11 +276,11 @@
   background: #16a34a;
   color: #fff;
   border: none;
-  padding: 2px 7px;
+  padding: 3px 8px;
   border-radius: 4px;
   font-weight: 700;
   cursor: pointer;
-  font-size: 0.65rem;
+  font-size: 0.68rem;
   transition: all 0.15s ease;
 }
 
@@ -299,11 +299,11 @@
   background: #dc2626;
   color: #fff;
   border: none;
-  padding: 2px 7px;
+  padding: 3px 8px;
   border-radius: 4px;
   font-weight: 700;
   cursor: pointer;
-  font-size: 0.65rem;
+  font-size: 0.68rem;
   transition: all 0.15s ease;
 }
 
@@ -315,10 +315,10 @@
   background: var(--bg-elevated, #334155);
   color: var(--text-main, #e2e8f0);
   border: 1px solid var(--border-color, #475569);
-  padding: 2px 7px;
+  padding: 3px 8px;
   border-radius: 4px;
   cursor: pointer;
-  font-size: 0.65rem;
+  font-size: 0.68rem;
   font-weight: 700;
   transition: all 0.15s ease;
 }

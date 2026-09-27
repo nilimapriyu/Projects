@@ -12,30 +12,30 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 4px 8px;
+  padding: 5px 10px;
   background: #131c31;
   border-bottom: 1px solid #1e293b;
 }
 
 .card-title {
-  font-size: 0.72rem;
+  font-size: 0.74rem;
   font-weight: 700;
   color: #94a3b8;
   letter-spacing: 0.5px;
 }
 
 .badge-count {
-  font-size: 0.62rem;
+  font-size: 0.64rem;
   background: #1e293b;
   color: #38bdf8;
-  padding: 1px 5px;
+  padding: 2px 6px;
   border-radius: 4px;
   font-weight: 600;
 }
 
 .search-box-container {
   position: relative;
-  padding: 4px 6px;
+  padding: 5px 8px;
   background: #131d33;
   border-bottom: 1px solid #1e293b;
 }
@@ -184,7 +184,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 4px 8px;
+  padding: 5px 10px;
   border-bottom: 1px solid #172033;
   cursor: pointer;
   transition: background 0.15s ease;

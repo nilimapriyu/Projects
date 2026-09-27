@@ -12,13 +12,13 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 4px 8px;
+  padding: 5px 10px;
   background: #131c31;
   border-bottom: 1px solid #1e293b;
 }
 
 .card-title {
-  font-size: 0.72rem;
+  font-size: 0.74rem;
   font-weight: 700;
   color: #94a3b8;
   letter-spacing: 0.5px;
@@ -27,9 +27,9 @@
 .count-tag {
   background: #1e293b;
   color: #38bdf8;
-  font-size: 0.65rem;
-  padding: 1px 5px;
-  border-radius: 3px;
+  font-size: 0.68rem;
+  padding: 2px 6px;
+  border-radius: 4px;
 }
 
 .table-container {
@@ -40,38 +40,38 @@
 .data-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.72rem;
+  font-size: 0.74rem;
   text-align: left;
 }
 
 .data-table th {
-  padding: 3px 6px;
+  padding: 4px 7px;
   background: #172033;
   color: #64748b;
-  font-size: 0.65rem;
+  font-size: 0.67rem;
   font-weight: 600;
 }
 
 .data-table td {
-  padding: 3px 6px;
+  padding: 4px 7px;
   border-bottom: 1px solid #1e293b;
   color: #f1f5f9;
 }
 
 .side-tag {
-  font-size: 0.62rem;
+  font-size: 0.64rem;
   font-weight: 700;
-  padding: 1px 5px;
-  border-radius: 3px;
+  padding: 2px 6px;
+  border-radius: 4px;
 }
 
 .side-tag.buy { background: rgba(16, 185, 129, 0.2); color: #10b981; }
 .side-tag.sell { background: rgba(239, 68, 68, 0.2); color: #ef4444; }
 
 .status-tag {
-  font-size: 0.62rem;
-  padding: 1px 5px;
-  border-radius: 3px;
+  font-size: 0.64rem;
+  padding: 2px 6px;
+  border-radius: 4px;
   background: #334155;
   color: #94a3b8;
 }
@@ -82,11 +82,11 @@
 }
 
 .mode-tag {
-  font-size: 0.62rem;
+  font-size: 0.64rem;
   background: #1e293b;
   color: #94a3b8;
-  padding: 1px 5px;
-  border-radius: 3px;
+  padding: 2px 6px;
+  border-radius: 4px;
 }
 
 .text-muted { color: #64748b; }

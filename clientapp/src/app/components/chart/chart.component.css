@@ -14,7 +14,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 3px 8px;
+  padding: 4px 10px;
   background: var(--bg-card-sub, #0d1322);
   border-bottom: 1px solid var(--border-color, #1e293b);
   flex-shrink: 0;

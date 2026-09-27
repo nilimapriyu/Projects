@@ -9,13 +9,13 @@
 }
 
 .card-header {
-  padding: 4px 8px;
+  padding: 5px 10px;
   background: #131c31;
   border-bottom: 1px solid #1e293b;
 }
 
 .card-title {
-  font-size: 0.72rem;
+  font-size: 0.74rem;
   font-weight: 700;
   color: #94a3b8;
   letter-spacing: 0.5px;
@@ -29,29 +29,29 @@
 .data-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.72rem;
+  font-size: 0.74rem;
   text-align: left;
 }
 
 .data-table th {
-  padding: 3px 6px;
+  padding: 4px 7px;
   background: #172033;
   color: #64748b;
-  font-size: 0.65rem;
+  font-size: 0.67rem;
   font-weight: 600;
 }
 
 .data-table td {
-  padding: 3px 6px;
+  padding: 4px 7px;
   border-bottom: 1px solid #1e293b;
   color: #f1f5f9;
 }
 
 .side-tag {
-  font-size: 0.62rem;
+  font-size: 0.64rem;
   font-weight: 700;
-  padding: 1px 5px;
-  border-radius: 3px;
+  padding: 2px 6px;
+  border-radius: 4px;
 }
 
 .side-tag.buy { background: rgba(16, 185, 129, 0.2); color: #10b981; }
@@ -61,10 +61,10 @@
   background: #ef4444;
   color: #fff;
   border: none;
-  padding: 2px 6px;
-  border-radius: 3px;
+  padding: 2px 7px;
+  border-radius: 4px;
   font-weight: 600;
-  font-size: 0.62rem;
+  font-size: 0.64rem;
   cursor: pointer;
 }
 

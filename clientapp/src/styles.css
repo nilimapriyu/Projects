@@ -5,7 +5,7 @@
 }
 
 :root {
-  font-size: 11px; /* Ultra-compact trading terminal scale: 20% smaller than previous 13px */
+  font-size: 12px; /* Pro trading terminal scale: 10% increase from 11px for optimal balance of density and legibility */
 }
 
 :root, body.theme-dark {
