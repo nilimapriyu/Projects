@@ -363,5 +363,76 @@ export interface ChartAiSuggestion {
   triggerTime?: string;
 }
 
+export interface AiMarketOutlook {
+  marketStance: 'BULLISH' | 'BEARISH' | 'BYPASS';
+  stanceConfidence: number;
+  stanceSummary: string;
+  keyRecommendation: string;
+  niftyPrice: number;
+  niftyChange: number;
+  niftyChangePercent: number;
+  niftyTrend: string;
+  bankNiftyPrice: number;
+  bankNiftyChange: number;
+  bankNiftyChangePercent: number;
+  bankNiftyTrend: string;
+  indiaVix: number;
+  vixRiskLevel: 'LOW' | 'MODERATE' | 'HIGH';
+  pcrRatio: number;
+  isMarketOpen: boolean;
+  marketStatusText: string;
+  timestamp: string;
+}
+
+export interface AiContextTradeAlert {
+  contextType: 'FNO' | 'STOCK';
+  symbolOrContract: string;
+  underlying: string;
+  action: 'BUY_CE' | 'BUY_PE' | 'BUY_STOCK' | 'SELL_STOCK' | 'HOLD';
+  actionLabel: string;
+  strikePrice: number;
+  optionType: 'CE' | 'PE' | 'EQUITY';
+  entryPrice: number;
+  stopLossPrice: number;
+  targetPrice: number;
+  stopLossPercent: number;
+  targetPercent: number;
+  expectedProfit: number;
+  expectedLoss: number;
+  riskRewardRatio: string;
+  riskLevel: 'LOW' | 'MODERATE' | 'HIGH';
+  recommendedQuantity: number;
+  totalCapitalRequired: number;
+  confidenceScore: number;
+  technicalRationale: string;
+  autoExitRule: string;
+  generatedAt: string;
+}
+
+export interface AiChatRequest {
+  message: string;
+  activeTab: string;
+  currentSymbol: string;
+  exchange: string;
+  currentPrice: number;
+  capitalLimit: number;
+}
+
+export interface AiChatResponse {
+  reply: string;
+  marketOutlook?: AiMarketOutlook;
+  suggestedTrade?: AiContextTradeAlert;
+  suggestedFollowups: string[];
+  timestamp: string;
+}
+
+export interface AiChatMessage {
+  sender: 'ai' | 'user';
+  text: string;
+  timestamp: Date;
+  tradeAlert?: AiContextTradeAlert;
+  followups?: string[];
+}
+
 
 

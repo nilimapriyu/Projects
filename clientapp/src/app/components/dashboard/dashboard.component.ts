@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { ApiService } from '../../core/services/api.service';
 import { SignalRService } from '../../core/services/signalr.service';
-import { BacktestRequest, BacktestResult, BacktestTrade, BotConfig, BotStatus, Candle, ChartAiSuggestion, EmulatorActiveTrade, EmulatorAlert, MarketQuote, Order, OrderSide, OrderType, Position, TradingMode, TradingSignal, WatchlistItem } from '../../core/models/trading.models';
+import { BacktestRequest, BacktestResult, BacktestTrade, BotConfig, BotStatus, Candle, ChartAiSuggestion, EmulatorActiveTrade, EmulatorAlert, MarketQuote, Order, OrderSide, OrderType, Position, TradingMode, TradingSignal, WatchlistItem, AiContextTradeAlert } from '../../core/models/trading.models';
 import { HeaderComponent } from '../header/header.component';
 import { ChartComponent } from '../chart/chart.component';
 import { WatchlistComponent } from '../watchlist/watchlist.component';
@@ -14,6 +14,7 @@ import { OrdersComponent } from '../orders/orders.component';
 import { SettingsModalComponent } from '../settings-modal/settings-modal.component';
 import { TransactionsComponent } from '../transactions/transactions.component';
 import { FnoDeskComponent } from '../fno-desk/fno-desk.component';
+import { AiCopilotComponent } from '../ai-copilot/ai-copilot.component';
 
 @Component({
   selector: 'app-dashboard',
@@ -29,7 +30,8 @@ import { FnoDeskComponent } from '../fno-desk/fno-desk.component';
     OrdersComponent,
     SettingsModalComponent,
     TransactionsComponent,
-    FnoDeskComponent
+    FnoDeskComponent,
+    AiCopilotComponent
   ],
   templateUrl: './dashboard.component.html',
   styleUrls: ['./dashboard.component.css']
@@ -113,6 +115,25 @@ export class DashboardComponent implements OnInit, OnDestroy {
   // UI Flags
   isConnected: boolean = false;
   isSettingsOpen: boolean = false;
+  isAiCopilotOpen: boolean = false;
+
+  get currentAiSymbol(): string {
+    if (this.activeTab === 'fno') {
+      return this.fnoUnderlying || 'NIFTY';
+    }
+    return this.selectedSymbol || 'RELIANCE';
+  }
+
+  get currentSelectedPrice(): number {
+    const sym = this.currentAiSymbol;
+    return this.quotes.get(sym)?.lastPrice || this.chartCandles[this.chartCandles.length - 1]?.close || 0;
+  }
+
+  get currentActiveMode(): 'TEST' | 'LIVE' {
+    if (this.activeTab === 'stocks') return this.stocksTradingMode;
+    if (this.activeTab === 'emulator') return this.emulatorTradingMode;
+    return this.status?.mode === TradingMode.AngelOne ? 'LIVE' : 'TEST';
+  }
 
   private subs = new Subscription();
 
@@ -1194,6 +1215,37 @@ export class DashboardComponent implements OnInit, OnDestroy {
       },
       error: (err) => {
         this.showEmulatorToast(`❌ Chart Exit Failed: ${err?.error?.message || err?.message || 'Failed'}`);
+      }
+    });
+  }
+
+  public handleAiExecuteTrade(alert: AiContextTradeAlert): void {
+    const isLive = this.currentActiveMode === 'LIVE' || this.status?.mode === TradingMode.AngelOne;
+    const isFno = alert.contextType === 'FNO' || alert.symbolOrContract.includes('CE') || alert.symbolOrContract.includes('PE') || alert.symbolOrContract.includes('NIFTY');
+    const exchange = isFno ? 'NFO' : this.selectedExchange;
+    const side = (alert.action === 'BUY_CE' || alert.action === 'BUY_PE' || alert.action === 'BUY_STOCK') 
+                 ? OrderSide.Buy 
+                 : OrderSide.Sell;
+
+    const orderPayload = {
+      symbol: alert.symbolOrContract,
+      exchange: exchange,
+      side: side,
+      type: OrderType.Market,
+      quantity: alert.recommendedQuantity || 1,
+      price: alert.entryPrice,
+      stopLossPrice: alert.stopLossPrice,
+      targetPrice: alert.targetPrice,
+      mode: isLive ? TradingMode.AngelOne : TradingMode.Paper
+    };
+
+    this.api.placeOrder(orderPayload).subscribe({
+      next: () => {
+        this.showEmulatorToast(`🚀 AI Trade Placed: ${alert.actionLabel} ${alert.symbolOrContract} Qty: ${alert.recommendedQuantity} @ ₹${alert.entryPrice}. 5% SL (₹${alert.stopLossPrice}) & Auto-Sell Guardian active!`);
+        this.loadInitialData();
+      },
+      error: (err) => {
+        this.showEmulatorToast(`❌ AI Trade Order Failed: ${err?.error?.message || err?.message || 'Error executing order'}`);
       }
     });
   }

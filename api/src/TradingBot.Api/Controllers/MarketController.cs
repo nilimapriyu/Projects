@@ -155,4 +155,34 @@ public class MarketController : ControllerBase
             marketStatusText = _marketData.GetMarketStatusText()
         });
     }
+
+    [HttpGet("ai/outlook")]
+    public async Task<ActionResult<AiMarketOutlookDto>> GetAiOutlook()
+    {
+        var outlook = await _marketData.GetAiMarketOutlookAsync();
+        return Ok(outlook);
+    }
+
+    [HttpGet("ai/alert")]
+    public async Task<ActionResult<AiContextTradeAlertDto>> GetAiTradeAlert(
+        [FromQuery] string symbol = "NIFTY",
+        [FromQuery] bool isFno = false,
+        [FromQuery] string exchange = "NSE",
+        [FromQuery] decimal capitalLimit = 100000m)
+    {
+        var alert = await _marketData.GetAiContextTradeAlertAsync(symbol, isFno, exchange, capitalLimit);
+        return Ok(alert);
+    }
+
+    [HttpPost("ai/chat")]
+    public async Task<ActionResult<AiChatResponseDto>> PostAiChat([FromBody] AiChatRequestDto request)
+    {
+        if (request == null)
+        {
+            return BadRequest(new { message = "Chat request body is required." });
+        }
+
+        var response = await _marketData.ProcessAiChatAsync(request);
+        return Ok(response);
+    }
 }

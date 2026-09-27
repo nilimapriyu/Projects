@@ -42,6 +42,13 @@
   </div>
 
   <div class="controls-bar">
+    <!-- AI Copilot Button -->
+    <button class="btn-ai-copilot" (click)="onOpenAiCopilot()" title="Open Interactive AI Copilot & Market Stance">
+      <span class="ai-sparkle">✨</span>
+      <span class="ai-btn-text">🤖 AI COPILOT</span>
+      <span class="ai-live-tag">LIVE</span>
+    </button>
+
     <!-- Theme Toggle Switcher -->
     <button class="btn-theme-toggle" (click)="toggleTheme()" [title]="isDarkMode ? 'Switch to Light Theme' : 'Switch to Dark Theme'">
       <span class="theme-icon">{{ isDarkMode ? '🌙' : '☀️' }}</span>

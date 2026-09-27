@@ -8,7 +8,8 @@
     (toggleBot)="onToggleBot()"
     (toggleMode)="onToggleMode($event)"
     (squareOffAll)="onSquareOffAll()"
-    (openSettings)="isSettingsOpen = true">
+    (openSettings)="isSettingsOpen = true"
+    (openAiCopilot)="isAiCopilotOpen = true">
   </app-header>
 
   <!-- 4 Clean Primary Tabs Navigation Bar -->
@@ -64,6 +65,18 @@
         <span class="tab-icon">📋</span>
         <span class="tab-title">Orders & Trades</span>
         <span class="tab-badge count-badge">{{ orders.length }}</span>
+      </button>
+
+      <!-- AI Copilot Tab Launcher -->
+      <button 
+        type="button"
+        class="tab-btn ai-copilot-tab-btn" 
+        [class.active]="isAiCopilotOpen"
+        (click)="isAiCopilotOpen = true"
+        title="Open TradePulse AI Copilot & Market Stance Analysis">
+        <span class="tab-icon">✨</span>
+        <span class="tab-title">AI Copilot</span>
+        <span class="tab-badge ai-badge-pill">BOT STANCE</span>
       </button>
     </div>
 
@@ -897,4 +910,25 @@
     (close)="isSettingsOpen = false"
     (save)="onSaveConfig($event)">
   </app-settings-modal>
+
+  <!-- Interactive AI Copilot Drawer -->
+  <app-ai-copilot
+    [isOpen]="isAiCopilotOpen"
+    [isDarkMode]="isDarkMode"
+    [activeTab]="activeTab"
+    [currentSymbol]="currentAiSymbol"
+    [currentExchange]="selectedExchange"
+    [currentPrice]="currentSelectedPrice"
+    [userCapitalLimit]="config.maxTotalCapitalLimit || 100000"
+    [tradingMode]="currentActiveMode"
+    (closeCopilot)="isAiCopilotOpen = false"
+    (executeTrade)="handleAiExecuteTrade($event)">
+  </app-ai-copilot>
+
+  <!-- Global Notification Toast Banner -->
+  <div *ngIf="emulatorNotification" class="global-toast-banner" [class.success]="!emulatorNotification.includes('❌')" [class.error]="emulatorNotification.includes('❌')">
+    <span class="toast-icon">{{ emulatorNotification.includes('❌') ? '⚠️' : '🔔' }}</span>
+    <span class="toast-msg">{{ emulatorNotification }}</span>
+    <button type="button" class="btn-close-toast" (click)="emulatorNotification = ''">✕</button>
+  </div>
 </div>

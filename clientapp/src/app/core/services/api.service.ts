@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { BacktestRequest, BacktestResult, BotConfig, BotStatus, Candle, FnoBacktestRequest, FnoSignal, MarketQuote, MarketSearchItem, OptionChainData, Order, Position, TradingSignal, WatchlistItem } from '../models/trading.models';
+import { BacktestRequest, BacktestResult, BotConfig, BotStatus, Candle, FnoBacktestRequest, FnoSignal, MarketQuote, MarketSearchItem, OptionChainData, Order, Position, TradingSignal, WatchlistItem, AiMarketOutlook, AiContextTradeAlert, AiChatRequest, AiChatResponse } from '../models/trading.models';
 import { THIRD_PARTY_APIS } from '../constants/third-party-api.constants';
 
 @Injectable({
@@ -97,5 +97,17 @@ export class ApiService {
 
   runFnoBacktest(request: FnoBacktestRequest): Observable<BacktestResult> {
     return this.http.post<BacktestResult>(`${this.baseUrl}/market/fno/backtest`, request);
+  }
+
+  getAiMarketOutlook(): Observable<AiMarketOutlook> {
+    return this.http.get<AiMarketOutlook>(`${this.baseUrl}/market/ai/outlook`);
+  }
+
+  getAiContextTradeAlert(symbol: string = 'NIFTY', isFno: boolean = false, exchange: string = 'NSE', capitalLimit: number = 100000): Observable<AiContextTradeAlert> {
+    return this.http.get<AiContextTradeAlert>(`${this.baseUrl}/market/ai/alert?symbol=${encodeURIComponent(symbol)}&isFno=${isFno}&exchange=${encodeURIComponent(exchange)}&capitalLimit=${capitalLimit}`);
+  }
+
+  sendAiChatMessage(request: AiChatRequest): Observable<AiChatResponse> {
+    return this.http.post<AiChatResponse>(`${this.baseUrl}/market/ai/chat`, request);
   }
 }

@@ -1793,3 +1793,98 @@
   color: #fca5a5;
 }
 
+/* AI Copilot Tab Button */
+.ai-copilot-tab-btn {
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.15) 0%, rgba(139, 92, 246, 0.2) 100%) !important;
+  border-color: rgba(139, 92, 246, 0.4) !important;
+  color: #c084fc !important;
+}
+
+.ai-copilot-tab-btn:hover {
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.3) 0%, rgba(139, 92, 246, 0.4) 100%) !important;
+  border-color: #a855f7 !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 12px rgba(168, 85, 247, 0.35);
+}
+
+.ai-copilot-tab-btn.active {
+  background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%) !important;
+  color: #ffffff !important;
+  border-color: #c084fc !important;
+  box-shadow: 0 0 16px rgba(139, 92, 246, 0.5) !important;
+}
+
+.ai-badge-pill {
+  background: rgba(168, 85, 247, 0.25) !important;
+  color: #e9d5ff !important;
+  border: 1px solid rgba(168, 85, 247, 0.5) !important;
+  font-weight: 800 !important;
+}
+
+/* Global Notification Toast Banner */
+.global-toast-banner {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  max-width: 480px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 18px;
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.6), 0 0 15px rgba(56, 189, 248, 0.2);
+  z-index: 9999;
+  animation: slide-up-toast 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.global-toast-banner.success {
+  border-color: rgba(16, 185, 129, 0.5);
+  background: linear-gradient(135deg, #064e3b 0%, #0f172a 70%);
+}
+
+.global-toast-banner.error {
+  border-color: rgba(239, 68, 68, 0.5);
+  background: linear-gradient(135deg, #7f1d1d 0%, #0f172a 70%);
+}
+
+.global-toast-banner .toast-icon {
+  font-size: 1.2rem;
+  flex-shrink: 0;
+}
+
+.global-toast-banner .toast-msg {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #f8fafc;
+  line-height: 1.4;
+  flex: 1;
+}
+
+.global-toast-banner .btn-close-toast {
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  font-size: 1rem;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 4px;
+  transition: color 0.15s ease;
+}
+
+.global-toast-banner .btn-close-toast:hover {
+  color: #ffffff;
+}
+
+@keyframes slide-up-toast {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+

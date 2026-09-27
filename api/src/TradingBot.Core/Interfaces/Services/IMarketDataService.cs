@@ -17,4 +17,7 @@ public interface IMarketDataService
     Task<BacktestResultDto> RunFnoHistoricalBacktestAsync(FnoBacktestRequestDto request);
     bool IsMarketOpen();
     string GetMarketStatusText();
+    Task<AiMarketOutlookDto> GetAiMarketOutlookAsync();
+    Task<AiContextTradeAlertDto> GetAiContextTradeAlertAsync(string symbol, bool isFno, string exchange = "NSE", decimal capitalLimit = 100000m);
+    Task<AiChatResponseDto> ProcessAiChatAsync(AiChatRequestDto request);
 }
