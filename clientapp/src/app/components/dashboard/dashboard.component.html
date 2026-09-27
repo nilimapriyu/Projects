@@ -9,7 +9,8 @@
     (toggleMode)="onToggleMode($event)"
     (squareOffAll)="onSquareOffAll()"
     (openSettings)="isSettingsOpen = true"
-    (openAiCopilot)="isAiCopilotOpen = true">
+    (openAiCopilot)="isAiCopilotOpen = true"
+    (openDocs)="isDocsOpen = true">
   </app-header>
 
   <!-- 4 Clean Primary Tabs Navigation Bar -->
@@ -908,6 +909,14 @@
     (closeCopilot)="isAiCopilotOpen = false"
     (executeTrade)="handleAiExecuteTrade($event)">
   </app-ai-copilot>
+
+  <!-- Interactive Documentation & System Manual Modal -->
+  <app-documentation-modal
+    *ngIf="isDocsOpen"
+    [isOpen]="isDocsOpen"
+    [isDarkMode]="isDarkMode"
+    (close)="isDocsOpen = false">
+  </app-documentation-modal>
 
   <!-- Global Notification Toast Banner -->
   <div *ngIf="emulatorNotification" class="global-toast-banner" [class.success]="!emulatorNotification.includes('❌')" [class.error]="emulatorNotification.includes('❌')">

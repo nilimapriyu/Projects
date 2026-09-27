@@ -15,6 +15,7 @@ import { SettingsModalComponent } from '../settings-modal/settings-modal.compone
 import { TransactionsComponent } from '../transactions/transactions.component';
 import { FnoDeskComponent } from '../fno-desk/fno-desk.component';
 import { AiCopilotComponent } from '../ai-copilot/ai-copilot.component';
+import { DocumentationModalComponent } from '../documentation-modal/documentation-modal.component';
 
 @Component({
   selector: 'app-dashboard',
@@ -31,7 +32,8 @@ import { AiCopilotComponent } from '../ai-copilot/ai-copilot.component';
     SettingsModalComponent,
     TransactionsComponent,
     FnoDeskComponent,
-    AiCopilotComponent
+    AiCopilotComponent,
+    DocumentationModalComponent
   ],
   templateUrl: './dashboard.component.html',
   styleUrls: ['./dashboard.component.css']
@@ -116,6 +118,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   isConnected: boolean = false;
   isSettingsOpen: boolean = false;
   isAiCopilotOpen: boolean = false;
+  isDocsOpen: boolean = false;
 
   get currentAiSymbol(): string {
     if (this.activeTab === 'fno') {

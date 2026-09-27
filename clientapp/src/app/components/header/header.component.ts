@@ -20,6 +20,7 @@ export class HeaderComponent {
   @Output() openSettings = new EventEmitter<void>();
   @Output() themeChange = new EventEmitter<boolean>();
   @Output() openAiCopilot = new EventEmitter<void>();
+  @Output() openDocs = new EventEmitter<void>();
 
   TradingMode = TradingMode;
 
@@ -41,6 +42,10 @@ export class HeaderComponent {
 
   onOpenAiCopilot(): void {
     this.openAiCopilot.emit();
+  }
+
+  onOpenDocs(): void {
+    this.openDocs.emit();
   }
 
   toggleTheme(): void {
