@@ -2,34 +2,34 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 6px 14px;
+  padding: 4px 10px;
   background: var(--bg-header, #0f172a);
   border-bottom: 1px solid var(--border-color, #1e293b);
   transition: background-color 0.25s ease, border-color 0.25s ease;
-  min-height: 40px;
+  min-height: 32px;
 }
 
 .brand {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .pulse-indicator {
-  width: 10px;
-  height: 10px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background: #ef4444;
-  box-shadow: 0 0 8px #ef4444;
+  box-shadow: 0 0 6px #ef4444;
 }
 
 .pulse-indicator.connected {
   background: #10b981;
-  box-shadow: 0 0 8px #10b981;
+  box-shadow: 0 0 6px #10b981;
 }
 
 .brand-title {
-  font-size: 1.15rem;
+  font-size: 0.95rem;
   font-weight: 800;
   letter-spacing: 0.5px;
   color: var(--text-main, #f8fafc);
@@ -91,7 +91,7 @@
 
 .metrics-bar {
   display: flex;
-  gap: 12px;
+  gap: 8px;
   align-items: center;
 }
 
@@ -101,14 +101,14 @@
 }
 
 .m-label {
-  font-size: 0.62rem;
+  font-size: 0.58rem;
   font-weight: 600;
   color: var(--text-dim, #64748b);
   letter-spacing: 0.5px;
 }
 
 .m-val {
-  font-size: 0.85rem;
+  font-size: 0.78rem;
   font-weight: 700;
   color: var(--text-main, #f1f5f9);
 }
@@ -116,7 +116,7 @@
 .global-env-metric {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
 }
 
 .header-mode-toggle-segmented {
@@ -124,8 +124,8 @@
   align-items: center;
   background: var(--bg-elevated, #1e293b);
   border: 1px solid var(--border-color, #334155);
-  border-radius: 6px;
-  padding: 2px;
+  border-radius: 5px;
+  padding: 1px;
   gap: 2px;
   box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.2);
 }
@@ -133,13 +133,13 @@
 .seg-mode-btn {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 3px 8px;
+  gap: 4px;
+  padding: 2px 5px;
   border-radius: 4px;
   border: 1px solid transparent;
   background: transparent;
   color: var(--text-muted, #94a3b8);
-  font-size: 0.68rem;
+  font-size: 0.62rem;
   font-weight: 700;
   cursor: pointer;
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
@@ -200,17 +200,17 @@
 .btn-ai-copilot {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #d946ef 100%);
   color: #ffffff;
   border: 1px solid rgba(255, 255, 255, 0.25);
-  padding: 4px 10px;
-  border-radius: 5px;
+  padding: 2px 8px;
+  border-radius: 4px;
   cursor: pointer;
-  font-size: 0.72rem;
+  font-size: 0.65rem;
   font-weight: 800;
   letter-spacing: 0.3px;
-  box-shadow: 0 0 10px rgba(139, 92, 246, 0.4);
+  box-shadow: 0 0 8px rgba(139, 92, 246, 0.4);
   transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
   position: relative;
   overflow: hidden;
@@ -254,14 +254,14 @@
 .btn-theme-toggle {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   background: var(--bg-elevated, #1e293b);
   border: 1px solid var(--border-color, #334155);
   color: var(--text-main, #f8fafc);
-  padding: 4px 10px;
-  border-radius: 5px;
+  padding: 2px 7px;
+  border-radius: 4px;
   cursor: pointer;
-  font-size: 0.72rem;
+  font-size: 0.65rem;
   font-weight: 700;
   transition: all 0.2s ease;
 }
@@ -276,11 +276,11 @@
   background: #16a34a;
   color: #fff;
   border: none;
-  padding: 4px 10px;
-  border-radius: 5px;
+  padding: 2px 7px;
+  border-radius: 4px;
   font-weight: 700;
   cursor: pointer;
-  font-size: 0.72rem;
+  font-size: 0.65rem;
   transition: all 0.15s ease;
 }
 
@@ -299,11 +299,11 @@
   background: #dc2626;
   color: #fff;
   border: none;
-  padding: 4px 10px;
-  border-radius: 5px;
+  padding: 2px 7px;
+  border-radius: 4px;
   font-weight: 700;
   cursor: pointer;
-  font-size: 0.72rem;
+  font-size: 0.65rem;
   transition: all 0.15s ease;
 }
 
@@ -315,10 +315,10 @@
   background: var(--bg-elevated, #334155);
   color: var(--text-main, #e2e8f0);
   border: 1px solid var(--border-color, #475569);
-  padding: 4px 10px;
-  border-radius: 5px;
+  padding: 2px 7px;
+  border-radius: 4px;
   cursor: pointer;
-  font-size: 0.72rem;
+  font-size: 0.65rem;
   font-weight: 700;
   transition: all 0.15s ease;
 }

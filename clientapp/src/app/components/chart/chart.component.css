@@ -14,7 +14,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 5px 10px;
+  padding: 3px 8px;
   background: var(--bg-card-sub, #0d1322);
   border-bottom: 1px solid var(--border-color, #1e293b);
   flex-shrink: 0;
@@ -24,25 +24,25 @@
 .symbol-info {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
 .tv-source-badge {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   background: rgba(37, 99, 235, 0.18);
   border: 1px solid rgba(59, 130, 246, 0.4);
   color: var(--accent-blue, #60a5fa);
-  font-size: 0.68rem;
+  font-size: 0.62rem;
   font-weight: 700;
-  padding: 2px 6px;
+  padding: 1px 5px;
   border-radius: 4px;
   letter-spacing: 0.03em;
 }
 
 .sym-name {
-  font-size: 0.95rem;
+  font-size: 0.88rem;
   font-weight: 800;
   color: var(--text-main, #f8fafc);
 }
@@ -50,22 +50,22 @@
 .sym-exchange {
   background: var(--bg-elevated, #1e293b);
   color: var(--text-dim, #64748b);
-  font-size: 0.68rem;
+  font-size: 0.62rem;
   font-weight: 600;
-  padding: 2px 6px;
+  padding: 1px 5px;
   border-radius: 4px;
 }
 
 .chart-header-ex-toggle {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   background: rgba(99, 102, 241, 0.12);
   border: 1px solid rgba(99, 102, 241, 0.35);
   color: var(--accent-blue, #818cf8);
-  padding: 3px 8px;
-  border-radius: 5px;
-  font-size: 0.72rem;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.66rem;
   font-weight: 700;
   cursor: pointer;
   transition: all 0.2s ease;

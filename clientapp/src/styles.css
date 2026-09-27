@@ -5,7 +5,7 @@
 }
 
 :root {
-  font-size: 13px; /* Compact 80% scale base: 1rem = 13px instead of default 16px */
+  font-size: 11px; /* Ultra-compact trading terminal scale: 20% smaller than previous 13px */
 }
 
 :root, body.theme-dark {
