@@ -2,10 +2,11 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 10px 20px;
+  padding: 6px 14px;
   background: var(--bg-header, #0f172a);
   border-bottom: 1px solid var(--border-color, #1e293b);
   transition: background-color 0.25s ease, border-color 0.25s ease;
+  min-height: 40px;
 }
 
 .brand {
@@ -90,7 +91,7 @@
 
 .metrics-bar {
   display: flex;
-  gap: 18px;
+  gap: 12px;
   align-items: center;
 }
 
@@ -203,13 +204,13 @@
   background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #d946ef 100%);
   color: #ffffff;
   border: 1px solid rgba(255, 255, 255, 0.25);
-  padding: 6px 14px;
-  border-radius: 6px;
+  padding: 4px 10px;
+  border-radius: 5px;
   cursor: pointer;
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.3px;
-  box-shadow: 0 0 14px rgba(139, 92, 246, 0.45);
+  box-shadow: 0 0 10px rgba(139, 92, 246, 0.4);
   transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
   position: relative;
   overflow: hidden;
@@ -257,10 +258,10 @@
   background: var(--bg-elevated, #1e293b);
   border: 1px solid var(--border-color, #334155);
   color: var(--text-main, #f8fafc);
-  padding: 6px 12px;
-  border-radius: 6px;
+  padding: 4px 10px;
+  border-radius: 5px;
   cursor: pointer;
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   font-weight: 700;
   transition: all 0.2s ease;
 }
@@ -275,11 +276,11 @@
   background: #16a34a;
   color: #fff;
   border: none;
-  padding: 6px 12px;
-  border-radius: 6px;
+  padding: 4px 10px;
+  border-radius: 5px;
   font-weight: 700;
   cursor: pointer;
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   transition: all 0.15s ease;
 }
 
@@ -298,11 +299,11 @@
   background: #dc2626;
   color: #fff;
   border: none;
-  padding: 6px 12px;
-  border-radius: 6px;
+  padding: 4px 10px;
+  border-radius: 5px;
   font-weight: 700;
   cursor: pointer;
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   transition: all 0.15s ease;
 }
 
@@ -314,10 +315,10 @@
   background: var(--bg-elevated, #334155);
   color: var(--text-main, #e2e8f0);
   border: 1px solid var(--border-color, #475569);
-  padding: 6px 12px;
-  border-radius: 6px;
+  padding: 4px 10px;
+  border-radius: 5px;
   cursor: pointer;
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   font-weight: 700;
   transition: all 0.15s ease;
 }

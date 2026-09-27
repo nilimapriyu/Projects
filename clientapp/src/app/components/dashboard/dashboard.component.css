@@ -14,28 +14,28 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 6px 16px;
+  padding: 4px 12px;
   background: #090d16;
   border-bottom: 1px solid #1e293b;
-  min-height: 44px;
+  min-height: 36px;
 }
 
 .tabs-group {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
 .tab-btn {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 7px 16px;
+  gap: 6px;
+  padding: 4px 10px;
   background: #0d1527;
   border: 1px solid #1e293b;
-  border-radius: 6px;
+  border-radius: 5px;
   color: #94a3b8;
-  font-size: 0.82rem;
+  font-size: 0.76rem;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.18s ease;
@@ -218,9 +218,9 @@
 /* Cockpit Grid */
 .cockpit-grid {
   display: grid;
-  grid-template-columns: 240px 1fr 340px;
-  gap: 10px;
-  padding: 10px;
+  grid-template-columns: 210px 1fr 280px;
+  gap: 8px;
+  padding: 6px 10px;
   flex: 1;
   min-height: 0;
 }
@@ -235,11 +235,11 @@
 .main-col {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
 .chart-section {
-  flex: 1.5;
+  flex: 1.6;
   min-height: 0;
 }
 
@@ -247,7 +247,7 @@
   flex: 1;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  gap: 8px;
   min-height: 0;
 }
 

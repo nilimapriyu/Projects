@@ -12,7 +12,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 10px 14px;
+  padding: 6px 10px;
   background: #131c31;
   border-bottom: 1px solid #1e293b;
 }
@@ -40,20 +40,20 @@
 .data-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.8rem;
+  font-size: 0.75rem;
   text-align: left;
 }
 
 .data-table th {
-  padding: 8px 12px;
+  padding: 5px 8px;
   background: #172033;
   color: #64748b;
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   font-weight: 600;
 }
 
 .data-table td {
-  padding: 8px 12px;
+  padding: 5px 8px;
   border-bottom: 1px solid #1e293b;
   color: #f1f5f9;
 }

@@ -12,7 +12,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 10px 14px;
+  padding: 6px 10px;
   background: #131c31;
   border-bottom: 1px solid #1e293b;
 }
@@ -184,7 +184,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 10px 14px;
+  padding: 6px 10px;
   border-bottom: 1px solid #172033;
   cursor: pointer;
   transition: background 0.15s ease;

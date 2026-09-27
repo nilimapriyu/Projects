@@ -4,6 +4,10 @@
   box-sizing: border-box;
 }
 
+:root {
+  font-size: 13px; /* Compact 80% scale base: 1rem = 13px instead of default 16px */
+}
+
 :root, body.theme-dark {
   --bg-app: #060911;
   --bg-header: #0a0f1d;

@@ -14,7 +14,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 8px 14px;
+  padding: 5px 10px;
   background: var(--bg-card-sub, #0d1322);
   border-bottom: 1px solid var(--border-color, #1e293b);
   flex-shrink: 0;
@@ -24,7 +24,7 @@
 .symbol-info {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .tv-source-badge {
@@ -36,13 +36,13 @@
   color: var(--accent-blue, #60a5fa);
   font-size: 0.68rem;
   font-weight: 700;
-  padding: 3px 8px;
+  padding: 2px 6px;
   border-radius: 4px;
   letter-spacing: 0.03em;
 }
 
 .sym-name {
-  font-size: 1.05rem;
+  font-size: 0.95rem;
   font-weight: 800;
   color: var(--text-main, #f8fafc);
 }
