@@ -39,8 +39,18 @@
         <div class="dishes-list">
           <h3>Menu Selection</h3>
           <div *ngFor="let dish of menuItems" class="dish-card">
+            <div class="dish-img-wrapper" *ngIf="dish.imageUrl">
+              <img [src]="dish.imageUrl" [alt]="dish.name" class="dish-img">
+            </div>
             <div class="dish-details">
-              <h4 class="dish-name">{{ dish.name }}</h4>
+              <div class="dish-title-row">
+                <span class="diet-icon" [title]="dish.isVeg ? 'Vegetarian' : 'Non-Vegetarian'">
+                  {{ dish.isVeg ? '🟢' : '🔴' }}
+                </span>
+                <h4 class="dish-name">{{ dish.name }}</h4>
+                <span *ngIf="dish.isBestSeller" class="bestseller-badge">⭐ Bestseller</span>
+              </div>
+              <span *ngIf="dish.category" class="dish-category-badge">{{ dish.category }}</span>
               <p class="dish-desc">{{ dish.description }}</p>
               <span class="dish-price">₹{{ dish.price | number:'1.2-2' }}</span>
             </div>

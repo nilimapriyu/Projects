@@ -28,4 +28,14 @@ public class MenuItemEntity
 
     [Required]
     public bool IsAvailable { get; set; } = true;
+    [StringLength(50)]
+    public string Category { get; set; } = "Main Course"; //Starters, desserts, beverages etc.
+
+    public bool IsVeg {get ; set;} = true; //Veg / Non-veg
+
+    [StringLength(500)]
+    public string? ImageUrl { get; set; } // Dish photo
+
+    public bool IsBestSeller { get; set; } = false;
+    
 }
