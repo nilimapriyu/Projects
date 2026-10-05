@@ -5,4 +5,8 @@ export interface MenuItem {
   description: string;
   price: number;
   isAvailable: boolean;
+  category: string;
+  isVeg: boolean;
+  imageUrl?: string;
+  isBestSeller?: boolean;
 }

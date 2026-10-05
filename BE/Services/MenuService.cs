@@ -34,7 +34,10 @@ public class MenuService : IMenuService
             Name = createMenuItemDto.Name.Trim(),
             Description = (createMenuItemDto.Description ?? string.Empty).Trim(),
             Price = createMenuItemDto.Price,
-            IsAvailable = true
+            IsAvailable = true,
+            Category = createMenuItemDto.Category,
+            IsVeg = createMenuItemDto.IsVeg,
+            ImageUrl = createMenuItemDto.ImageUrl
         };
 
         var created = await _menuRepository.CreateAsync(item);
@@ -65,6 +68,22 @@ public class MenuService : IMenuService
         {
             existing.IsAvailable = updateMenuItemDto.IsAvailable.Value;
         }
+        if (updateMenuItemDto.Category != null)
+        {
+            existing.Category = updateMenuItemDto.Category.Trim();
+        }
+        if (updateMenuItemDto.IsVeg.HasValue)
+        {
+            existing.IsVeg = updateMenuItemDto.IsVeg.Value;
+        }
+        if (updateMenuItemDto.ImageUrl != null)
+        {
+            existing.ImageUrl = updateMenuItemDto.ImageUrl.Trim();
+        }
+        if (updateMenuItemDto.IsBestSeller.HasValue)
+        {
+            existing.IsBestSeller = updateMenuItemDto.IsBestSeller.Value;
+        }
 
         var updated = await _menuRepository.UpdateAsync(existing);
         return updated == null ? null : MapToDto(updated);
@@ -84,7 +103,11 @@ public class MenuService : IMenuService
             Name = entity.Name,
             Description = entity.Description,
             Price = entity.Price,
-            IsAvailable = entity.IsAvailable
+            IsAvailable = entity.IsAvailable,
+            Category = entity.Category,
+            IsVeg = entity.IsVeg,
+            ImageUrl = entity.ImageUrl,
+            IsBestSeller = entity.IsBestSeller
         };
     }
 }
