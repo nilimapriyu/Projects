@@ -20,7 +20,16 @@ export class MenuService {
     return this.http.get<MenuItem>(url);
   }
 
-  public createMenuItem(payload: { restaurantId: string; name: string; description: string; price: number }): Observable<MenuItem> {
+  public createMenuItem(payload: {
+    restaurantId: string;
+    name: string;
+    description: string;
+    price: number;
+    category?: string;
+    isVeg?: boolean;
+    imageUrl?: string;
+    isBestSeller?: boolean;
+  }): Observable<MenuItem> {
     const url = `${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.menu}`;
     return this.http.post<MenuItem>(url, payload);
   }

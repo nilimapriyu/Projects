@@ -71,6 +71,40 @@
       letter-spacing: 0.5px;
     }
 
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .diet-radio-group {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+      padding: 6px 0;
+
+      .radio-label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        cursor: pointer;
+        font-size: 0.9rem;
+      }
+    }
+
+    .checkbox-group {
+      .checkbox-label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: var(--text-heading);
+      }
+    }
+
+    select,
     input {
       border: 1px solid var(--input-border);
       background: var(--input-bg);
@@ -111,6 +145,7 @@
     opacity: 0;
     transform: translateY(-10px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -118,6 +153,70 @@
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.photo-upload-container {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+
+  .btn-choose-file {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--input-bg);
+    border: 1.5px dashed var(--input-border);
+    color: var(--text-heading);
+    padding: 9px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition: all 0.2s ease;
+
+    &:hover {
+      border-color: var(--primary-color);
+      background: rgba(99, 102, 241, 0.08);
+      color: var(--primary-color);
+    }
+  }
+
+  .image-preview-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--input-bg);
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--input-border);
+
+    .preview-img {
+      width: 44px;
+      height: 44px;
+      border-radius: 6px;
+      object-fit: cover;
+    }
+
+    .btn-remove-photo {
+      background: transparent;
+      border: none;
+      color: #ef4444;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 4px;
+
+      &:hover {
+        background: rgba(239, 68, 68, 0.1);
+      }
+    }
+  }
 }
