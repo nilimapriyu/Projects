@@ -49,7 +49,13 @@ export class CustomerComponent implements OnInit {
   ];
 
   public tableActions: ActionConfig[] = [
-    { label: 'View Details', name: 'details', class: 'btn-secondary' }
+    { label: 'View Details', name: 'details', class: 'btn-secondary' },
+    {
+      label: 'Cancel Order',
+      name: 'cancel',
+      class: 'btn-danger',
+      showIf: (order: Order) => order.status === 'Placed'
+    }
   ];
 
   public orderColumns: ColumnConfig[] = [
@@ -82,7 +88,30 @@ export class CustomerComponent implements OnInit {
       this.selectedItem = event.item;
       this.isEditable = true;
       this.isModalOpen = true;
+    } else if (event.action === 'cancel') {
+      this.cancelOrder(event.item);
     }
+  }
+
+  public cancelOrder(order: Order): void {
+    if (!confirm('Are you sure you want to cancel this order?')) {
+      return;
+    }
+
+    this.orderService.cancelOrder(order.id).subscribe({
+      next: (updatedOrder) => {
+        const index = this.myOrders.findIndex(o => o.id === updatedOrder.id);
+        if (index !== -1) {
+          this.myOrders[index] = updatedOrder;
+          this.myOrders = [...this.myOrders];
+        }
+        alert('Order has been cancelled successfully.');
+      },
+      error: (err) => {
+        console.error('Cancel order failed', err);
+        alert(err.error?.message || 'Failed to cancel order.');
+      }
+    });
   }
 
   public openDetails(item: any): void {
