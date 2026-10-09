@@ -78,16 +78,19 @@ public class OrderRepository : IOrderRepository
         return order;
     }
 
-   public async Task<OrderEntity?> UpdateAsync(OrderEntity order)
-{
-    var existing = await _context.Orders.FindAsync(order.Id);
-    if (existing == null) return null;
+    public async Task<OrderEntity?> UpdateAsync(OrderEntity order)
+    {
+        var existing = await _context.Orders.FindAsync(order.Id);
+        if (existing == null) return null;
 
-    existing.DeliveryAddress = order.DeliveryAddress;
-    existing.RestaurantId = order.RestaurantId;
-    await _context.SaveChangesAsync();
-    return existing;
-}
+        existing.DeliveryAddress = order.DeliveryAddress;
+        existing.RestaurantId = order.RestaurantId;
+        existing.Status = order.Status;
+        existing.DeliveryPartnerId = order.DeliveryPartnerId;
+        existing.TotalAmount = order.TotalAmount;
+        await _context.SaveChangesAsync();
+        return existing;
+    }
 
     public async Task<IEnumerable<OrderEntity>> GetAllAsync()
     {

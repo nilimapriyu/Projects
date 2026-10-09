@@ -281,4 +281,36 @@ public class OrdersController : ControllerBase
         return Ok(result);
     }
 
+    [HttpPut("{id}/cancel")]
+    [Authorize(Roles = "User")]
+    public async Task<ActionResult<OrderDto>> CancelOrder(Guid id)
+    {
+        var userIdStr = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        if (!Guid.TryParse(userIdStr, out var userId))
+        {
+            return Unauthorized();
+        }
+
+        var order = await _orderService.GetByIdAsync(id);
+        if (order == null)
+        {
+            return NotFound(new { message = "Order not found" });
+        }
+
+        // Customer can cancel only their own order
+        if (order.CustomerId != userId)
+        {
+            return Forbid();
+        }
+
+        var result = await _orderService.CancelOrderAsync(id);
+        if (result == null)
+        {
+            return BadRequest(new { message = "Order cannot be cancelled. It may already be prepared or delivered." });
+        }
+
+        return Ok(result);
+    }
+
+
 }

@@ -58,6 +58,12 @@ export class OrderService {
     const url = `${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.orders}/${id}`;
     return this.http.put<Order>(url, payload);
   }
+
+    // ❌ Cancel Order (sirf User, sirf Placed order)
+  public cancelOrder(id: string): Observable<Order> {
+    const url = `${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.orders}/${id}/cancel`;
+    return this.http.put<Order>(url, {});
+  }
   // 📄 1. Single Order HTML Invoice Download
   public downloadInvoice(orderId: string): Observable<Blob> {
     const url = `${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.orders}/${orderId}/invoice`;
