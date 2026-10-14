@@ -30,6 +30,7 @@ export class CustomerComponent implements OnInit {
   public selectedRestaurant: Restaurant | null = null;
   public menuItems: MenuItem[] = [];
   public myOrders: Order[] = [];
+  public selectedStatus: string = '';
   public currentUserName = '';
 
   public cart: Array<{ item: MenuItem; quantity: number }> = [];
@@ -93,6 +94,23 @@ export class CustomerComponent implements OnInit {
     }
   }
 
+  public onStatusChange(status: string): void {
+    this.selectedStatus = status;
+    if (!status) {
+      this.loadMyOrders();
+      return;
+    }
+
+    this.orderService.getOrdersByStatus(status).subscribe({
+      next: (list) => {
+        this.myOrders = list;
+      },
+      error: (err) => {
+        console.error('Failed to filter orders by status', err);
+      }
+    });
+  }
+
   public cancelOrder(order: Order): void {
     if (!confirm('Are you sure you want to cancel this order?')) {
       return;
@@ -100,10 +118,14 @@ export class CustomerComponent implements OnInit {
 
     this.orderService.cancelOrder(order.id).subscribe({
       next: (updatedOrder) => {
-        const index = this.myOrders.findIndex(o => o.id === updatedOrder.id);
-        if (index !== -1) {
-          this.myOrders[index] = updatedOrder;
-          this.myOrders = [...this.myOrders];
+        if (this.selectedStatus && this.selectedStatus !== updatedOrder.status) {
+          this.myOrders = this.myOrders.filter(o => o.id !== updatedOrder.id);
+        } else {
+          const index = this.myOrders.findIndex(o => o.id === updatedOrder.id);
+          if (index !== -1) {
+            this.myOrders[index] = updatedOrder;
+            this.myOrders = [...this.myOrders];
+          }
         }
         alert('Order has been cancelled successfully.');
       },
@@ -213,6 +235,7 @@ export class CustomerComponent implements OnInit {
         this.selectedRestaurant = null;
         this.showCart = false;
         this.deliveryAddress = '';
+        this.selectedStatus = '';
         this.loadMyOrders();
       }
     });

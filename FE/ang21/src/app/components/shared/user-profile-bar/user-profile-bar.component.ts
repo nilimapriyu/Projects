@@ -16,11 +16,17 @@ export class UserProfileBarComponent implements OnInit {
 
   public currentUser: any = null;
   public isModalOpen: boolean = false; // Modal open/close flag
+  public imageError: boolean = false;
 
   ngOnInit(): void {
     this.authService.currentUser$.subscribe((user) => {
       this.currentUser = user || this.authService.currentUserValue;
+      this.imageError = false;
     });
+  }
+
+  public onImageError(): void {
+    this.imageError = true;
   }
 
   public openPhotoModal(): void {

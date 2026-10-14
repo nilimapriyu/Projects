@@ -3,10 +3,11 @@
   <!-- Left Side Avatar Container (Click to Open Upload/Edit Modal) -->
   <div class="avatar-container" (click)="openPhotoModal()">
     <img
-      *ngIf="currentUser.profileImageUrl; else defaultIcon"
+      *ngIf="currentUser.profileImageUrl && !imageError; else defaultIcon"
       [src]="currentUser.profileImageUrl"
       alt="Profile Photo"
       class="user-avatar"
+      (error)="onImageError()"
     />
     
     <ng-template #defaultIcon>
@@ -38,9 +39,10 @@
     <!-- Circle Preview Image -->
     <div class="profile-photo-wrapper">
       <img
-        [src]="currentUser?.profileImageUrl || 'assets/default-avatar.png'"
+        [src]="!imageError && currentUser?.profileImageUrl ? currentUser.profileImageUrl : 'assets/default-avatar.png'"
         alt="Profile Photo"
         class="profile-photo"
+        (error)="onImageError()"
       />
     </div>
 

@@ -1,6 +1,22 @@
 <div class="orders-tab-container">
-  <h2 class="tab-title">Active Orders Queue</h2>
-  <p class="tab-desc">Monitor live incoming customer orders and progress their statuses for delivery dispatch.</p>
+  <div class="header-row">
+    <div>
+      <h2 class="tab-title">Active Orders Queue</h2>
+      <p class="tab-desc">Monitor live incoming customer orders and progress their statuses for delivery dispatch.</p>
+    </div>
+
+    <div class="status-filter">
+      <label for="statusFilter">Filter by Status:</label>
+      <select id="statusFilter" [ngModel]="selectedStatus" (ngModelChange)="onStatusChange($event)">
+        <option value="">All Orders</option>
+        <option value="Placed">Placed</option>
+        <option value="Preparing">Preparing</option>
+        <option value="OutForDelivery">Out For Delivery</option>
+        <option value="Delivered">Delivered</option>
+        <option value="Cancelled">Cancelled</option>
+      </select>
+    </div>
+  </div>
 
   <app-data-table [data]="incomingOrders" [columns]="orderColumns" [actions]="orderActions"
     (actionClicked)="handleOrderAction($event)">

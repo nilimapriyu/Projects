@@ -18,6 +18,7 @@ export class AdminOrdersComponent implements OnInit {
   private orderService = inject(OrderService);
 
   public ordersList: Order[] = [];
+  public selectedStatus: string = '';
 
   public isLoading: boolean = false;
 
@@ -49,8 +50,35 @@ export class AdminOrdersComponent implements OnInit {
       }
     }
   ];
+
   ngOnInit(): void {
     this.loadOrders(this.currentPage, this.pageSize);
+  }
+
+  public onStatusChange(status: string): void {
+    this.selectedStatus = status;
+    if (!status) {
+      this.currentPage = 1;
+      this.loadOrders(this.currentPage, this.pageSize);
+      return;
+    }
+
+    this.isLoading = true;
+    this.orderService.getOrdersByStatus(status).subscribe({
+      next: (list) => {
+        this.ordersList = list;
+        this.totalCount = list.length;
+        this.currentPage = 1;
+        this.totalPages = 1;
+        this.hasPreviousPage = false;
+        this.hasNextPage = false;
+        this.isLoading = false;
+      },
+      error: (err) => {
+        console.error('Failed to filter orders by status', err);
+        this.isLoading = false;
+      }
+    });
   }
   public loadOrders(page: number, size: number): void {
     this.isLoading = true;

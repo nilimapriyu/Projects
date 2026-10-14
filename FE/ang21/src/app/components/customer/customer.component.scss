@@ -391,11 +391,57 @@
   box-shadow: var(--card-shadow);
   border: 1px solid var(--card-border);
 
+  .orders-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 15px;
+
+    .section-title {
+      margin-bottom: 0;
+    }
+  }
+
   .section-title {
     font-size: 1.25rem;
     font-weight: 700;
     color: var(--text-heading);
     margin-bottom: 20px;
+  }
+}
+
+.status-filter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.875rem;
+  color: var(--text-main);
+  font-weight: 600;
+
+  label {
+    cursor: pointer;
+    white-space: nowrap;
+    color: var(--text-muted);
+  }
+
+  select {
+    padding: 8px 14px;
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    font-size: 0.85rem;
+    background: var(--input-bg);
+    color: var(--text-main);
+    font-weight: 600;
+    cursor: pointer;
+    outline: none;
+    transition: all 0.2s ease;
+
+    &:focus {
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 2px var(--primary-glow);
+    }
   }
 }
 
