@@ -428,5 +428,44 @@ public class OrdersControllerTests
         Assert.That(result.Result, Is.InstanceOf<OkObjectResult>());
     }
 
+    [Test]
+    public async Task GetOrdersByStatus_WhenUserRole_ReturnsFilteredUserOrders()
+    {
+        // Arrange
+        var userId = Guid.NewGuid();
+        SetUserContext(userId, "User");
+        var orders = new List<OrderDto>
+        {
+            new OrderDto { Id = Guid.NewGuid(), CustomerId = userId, Status = OrderStatus.Placed },
+            new OrderDto { Id = Guid.NewGuid(), CustomerId = userId, Status = OrderStatus.Delivered }
+        };
+        _orderServiceMock.Setup(s => s.GetByCustomerIdAsync(userId)).ReturnsAsync(orders);
+
+        // Act
+        var result = await _controller.GetOrdersByStatus("Placed");
+
+        // Assert
+        Assert.That(result.Result, Is.InstanceOf<OkObjectResult>());
+        var okResult = (OkObjectResult)result.Result!;
+        var filtered = (IEnumerable<OrderDto>)okResult.Value!;
+        Assert.That(filtered.Count(), Is.EqualTo(1));
+        Assert.That(filtered.First().Status, Is.EqualTo(OrderStatus.Placed));
+    }
+
+    [Test]
+    public async Task GetOrdersByStatus_WhenInvalidStatus_ReturnsBadRequest()
+    {
+        // Arrange
+        var userId = Guid.NewGuid();
+        SetUserContext(userId, "User");
+
+        // Act
+        var result = await _controller.GetOrdersByStatus("NotAValidStatus");
+
+        // Assert
+        Assert.That(result.Result, Is.InstanceOf<BadRequestObjectResult>());
+    }
+
     #endregion
 }
+
