@@ -6,11 +6,12 @@ import { DetailModalComponent, ModalField } from '../../shared/detail-modal/deta
 import { ColumnConfig, ActionConfig } from '../../../models/table-config.model';
 import { User } from '../../../models/user.model';
 import { UploadService } from '../../../services/upload.service';
+import { FormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-admin-users',
   standalone: true,
-  imports: [CommonModule, DataTableComponent, DetailModalComponent],
+  imports: [CommonModule, DataTableComponent, DetailModalComponent, FormsModule],
   templateUrl: './admin-users.component.html',
   styleUrls: ['./admin-users.component.scss']
 })
@@ -19,6 +20,8 @@ export class AdminUsersComponent implements OnInit {
   private uploadService = inject(UploadService);
 
   public usersList: User[] = [];
+  public filteredUsers: User[] = [];
+  public searchTerm: string = '';
 
   public columns: ColumnConfig[] = [
     { header: 'User ID', field: 'userCode' },
@@ -54,8 +57,25 @@ public photoPreview: string | null = null;
     this.authService.getAllUsers().subscribe({
       next: (list) => {
         this.usersList = list.filter(u => u.role !== 'DeliveryPartner');
+        this.applyFilter(); // Apply filter after loading users
       }
     });
+  }
+
+  public applyFilter(): void {
+    const term = this.searchTerm.trim().toLowerCase();
+    if (term) {
+      this.filteredUsers = this.usersList.filter(user =>
+        user.name?.toLowerCase().includes(term)
+      );
+    } else {
+      this.filteredUsers = [...this.usersList];
+    }
+  }
+
+  public clearSearch(): void {
+    this.searchTerm = '';
+    this.applyFilter();
   }
 
   public handleAction(event: { action: string; item: any }): void {
@@ -102,9 +122,9 @@ private updateUser(
       const index = this.usersList.findIndex(
         u => u.id === updatedUser.id
       );
-
       if (index !== -1) {
         this.usersList[index] = updatedUser;
+        this.applyFilter(); // Reapply filter to update filteredUsers
       }
 
       this.selectedUser = updatedUser;
