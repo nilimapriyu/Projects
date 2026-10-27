@@ -7,6 +7,7 @@ import { ColumnConfig, ActionConfig } from '../../../models/table-config.model';
 import { User } from '../../../models/user.model';
 import { UploadService } from '../../../services/upload.service';
 import { FormsModule } from '@angular/forms';
+import { ExportService } from '../../../services/export.service';
 
 @Component({
   selector: 'app-admin-users',
@@ -18,6 +19,9 @@ import { FormsModule } from '@angular/forms';
 export class AdminUsersComponent implements OnInit {
   public authService = inject(AuthService);
   private uploadService = inject(UploadService);
+
+   private exportService = inject(ExportService);
+  public isExporting: boolean = false;
 
   public usersList: User[] = [];
   public filteredUsers: User[] = [];
@@ -35,6 +39,18 @@ export class AdminUsersComponent implements OnInit {
     { label: 'View Details', name: 'details', class: 'btn-secondary' }
   ];
 
+    public exportUsers(): void {
+    this.isExporting = true;
+    this.exportService.exportAndDownload('users', 'Zwigy_Users').subscribe({
+      next: () => {
+        this.isExporting = false;
+      },
+      error: (err) => {
+        console.error('Export failed', err);
+        this.isExporting = false;
+      }
+    });
+  }
   // Modal properties
   public isModalOpen = false;
   public selectedUser: User | null = null;

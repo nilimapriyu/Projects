@@ -3,8 +3,14 @@
     <div class="section-header">
       <h3 class="section-title">Platform Users Directory</h3>
       <span class="count-badge users">{{ filteredUsers.length }} users</span>
-    </div>
-
+  <!-- 📊 Export Button -->
+  <button 
+    class="export-btn" 
+    (click)="exportUsers()" 
+    [disabled]="isExporting || filteredUsers.length === 0">
+    {{ isExporting ? '⏳ Exporting...' : '📊 Export CSV' }}
+  </button>
+</div>
     <!-- Search bar -->
     <div class="search-bar">
       <div class="search-field">
