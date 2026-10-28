@@ -47,6 +47,43 @@ public modalFields: ModalField[] = [
   { label: 'Total Price', key: 'totalAmount', type: 'text' },
   { label: 'Status', key: 'status', type: 'text' }
 ];
+  // 📊 Export Hotel Orders to CSV
+  public exportOrdersCsv(): void {
+    if (!this.incomingOrders || this.incomingOrders.length === 0) {
+      alert('No orders available to export.');
+      return;
+    }
+
+    // 1. CSV Headers
+    const headers = ['Order ID', 'Order Number', 'Customer Name', 'Drop Address', 'Total Amount (INR)', 'Status', 'Order Date'];
+
+    // 2. Data Rows with proper escaping
+    const rows = this.incomingOrders.map(order => [
+      order.id,
+      order.orderNumber || `#ORD-${order.id.substring(0, 6).toUpperCase()}`,
+      `"${(order.customerName || 'N/A').replace(/"/g, '""')}"`,
+      `"${(order.deliveryAddress || '').replace(/"/g, '""')}"`,
+      order.totalAmount.toFixed(2),
+      order.status,
+      order.createdAt ? new Date(order.createdAt).toLocaleString() : 'N/A'
+    ]);
+
+    // 3. UTF-8 BOM (\uFEFF) for Excel compatibility
+    const csvContent = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\r\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+
+    // 4. File name with date
+    const dateStr = new Date().toISOString().slice(0, 10);
+    const fileName = `Hotel_Orders_${dateStr}.csv`;
+
+    // 5. Trigger download
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    a.click();
+    window.URL.revokeObjectURL(url);
+  }
 
   public orderActions: ActionConfig[] = [
   {

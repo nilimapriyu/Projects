@@ -1,6 +1,15 @@
 <div class="orders-tab-container">
-  <h2 class="tab-title">Active Orders Queue</h2>
-  <p class="tab-desc">Monitor live incoming customer orders and progress their statuses for delivery dispatch.</p>
+  <div class="tab-header-row">
+    <div>
+      <h2 class="tab-title">Active Orders Queue</h2>
+      <p class="tab-desc">Monitor live incoming customer orders and progress their statuses for delivery dispatch.</p>
+    </div>
+
+    <!-- 📊 Export Button -->
+    <button class="export-btn" (click)="exportOrdersCsv()" [disabled]="incomingOrders.length === 0">
+      📊 Export Orders (CSV)
+    </button>
+  </div>
 
   <app-data-table [data]="incomingOrders" [columns]="orderColumns" [actions]="orderActions"
     (actionClicked)="handleOrderAction($event)">

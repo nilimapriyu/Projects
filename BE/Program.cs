@@ -7,6 +7,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Microsoft.Extensions.FileProviders;
+using BE.Services.Export;
 
 // Ensure required directories exist before the host initializes static file providers
 var wwwrootPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot");
@@ -40,6 +41,12 @@ builder.Services.AddScoped<IRestaurantService, RestaurantService>();
 builder.Services.AddScoped<IMenuService, MenuService>();
 builder.Services.AddScoped<IOrderService, OrderService>();
 builder.Services.AddScoped<IAdminService, AdminService>();
+
+// Strategy Dependency Injections
+builder.Services.AddScoped<IExportStrategy, UsersExportStrategy>();
+builder.Services.AddScoped<IExportStrategy, RidersExportStrategy>();
+builder.Services.AddScoped<IExportStrategy, RestaurantsExportStrategy>();
+builder.Services.AddScoped<IExportStrategy, OrdersExportStrategy>();
 
 // Configure JWT Authentication
 var jwtSettings = builder.Configuration.GetSection("Jwt");
