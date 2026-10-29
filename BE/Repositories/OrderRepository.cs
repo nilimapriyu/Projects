@@ -125,5 +125,19 @@ public class OrderRepository : IOrderRepository
     return (items, totalCount);
 }
 
+    public async Task<IEnumerable<OrderEntity>> GetOrdersByStatusAsync(OrderStatus status)
+    {
+        return await _context.Orders
+            .AsNoTracking()
+            .Include(o => o.Customer)
+            .Include(o => o.Restaurant)
+            .Include(o => o.DeliveryPartner)
+            .Include(o => o.Items)
+                .ThenInclude(i => i.MenuItem)
+            .Where(o => o.Status == status)
+            .OrderByDescending(o => o.CreatedAt)
+            .ToListAsync();
+    }
+
     
 }

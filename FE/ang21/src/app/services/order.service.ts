@@ -81,5 +81,14 @@ export class OrderService {
     const url = `${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.orders}/paged?pageNumber=${pageNumber}&pageSize=${pageSize}`;
     return this.http.get<PagedResult<Order>>(url);
   }
+
+  public getOrdersByStatus(status: string): Observable<Order[]> {
+    const url = `${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.orders}/by-status?status=${status}`;
+    return this.http.get<Order[]>(url);
+  }
+
+  public getOrderByStatus(status: string): Observable<Order[]> {
+    return this.getOrdersByStatus(status);
+  }
 }
 

@@ -2,6 +2,15 @@
   animation: fadeIn 0.25s ease-out;
 }
 
+.header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
 .tab-title {
   font-size: 1.6rem;
   font-weight: 800;
@@ -12,7 +21,39 @@
   font-size: 0.9rem;
   color: var(--text-muted, #718096);
   margin-top: 4px;
-  margin-bottom: 25px;
+  margin-bottom: 0;
+}
+
+.status-filter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.875rem;
+  color: var(--text-main, #ffffff);
+  font-weight: 600;
+
+  label {
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  select {
+    padding: 8px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 8px;
+    font-size: 0.85rem;
+    background: #1e293b;
+    color: #f8fafc;
+    font-weight: 600;
+    cursor: pointer;
+    outline: none;
+    transition: all 0.2s ease;
+
+    &:focus {
+      border-color: #ff3366;
+      box-shadow: 0 0 0 2px rgba(255, 51, 102, 0.2);
+    }
+  }
 }
 
 @keyframes fadeIn {

@@ -274,4 +274,9 @@ public class OrderService : IOrderService
         await _orderRepository.UpdateAsync(order);
         return MapToDto(order);
     }
+    public async Task<IEnumerable<OrderDto>> GetOrdersByStatusAsync(OrderStatus status)
+    {
+        var orders = await _orderRepository.GetOrdersByStatusAsync(status);
+        return orders.Select(MapToDto).ToList();
+    }
 }

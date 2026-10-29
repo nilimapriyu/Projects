@@ -21,7 +21,20 @@
       </div>
 
       <section class="dashboard-section orders-history">
-        <h3 class="section-title">My Orders History</h3>
+        <div class="orders-header-row">
+          <h3 class="section-title">My Orders History</h3>
+          <div class="status-filter">
+            <label for="statusFilter">Filter by Status:</label>
+            <select id="statusFilter" [ngModel]="selectedStatus" (ngModelChange)="onStatusChange($event)">
+              <option value="">All Orders</option>
+              <option value="Placed">Placed</option>
+              <option value="Preparing">Preparing</option>
+              <option value="OutForDelivery">Out For Delivery</option>
+              <option value="Delivered">Delivered</option>
+              <option value="Cancelled">Cancelled</option>
+            </select>
+          </div>
+        </div>
         <app-data-table [data]="myOrders" [columns]="orderColumns" [actions]="tableActions"
           (actionClicked)="handleAction($event)">
         </app-data-table>
