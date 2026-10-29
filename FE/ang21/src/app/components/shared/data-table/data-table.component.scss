@@ -19,13 +19,58 @@
     color: var(--table-header-text);
 
     th {
-      padding: 16px 20px;
+      padding: 14px 18px;
       font-weight: 700;
       letter-spacing: 0.5px;
       border-bottom: 1px solid var(--table-border);
       text-transform: uppercase;
       font-size: 0.75rem;
       color: rgba(255, 255, 255, 0.85);
+      position: relative;
+      white-space: nowrap;
+      user-select: none;
+
+      &.resizable-th {
+        .th-content {
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+          padding-right: 6px;
+        }
+
+        .col-resizer {
+          position: absolute;
+          top: 0;
+          right: 0;
+          width: 14px;
+          height: 100%;
+          cursor: col-resize !important;
+          z-index: 20;
+          user-select: none;
+          touch-action: none;
+
+          &::after {
+            content: '';
+            position: absolute;
+            right: 4px;
+            top: 20%;
+            bottom: 20%;
+            width: 2px;
+            background: rgba(255, 255, 255, 0.25);
+            transition: all 0.2s ease;
+            border-radius: 1px;
+          }
+
+          &:hover::after,
+          &:active::after {
+            background: #6366f1;
+            width: 3px;
+            top: 8%;
+            bottom: 8%;
+            box-shadow: 0 0 8px rgba(99, 102, 241, 0.8);
+          }
+        }
+      }
     }
   }
 
@@ -43,9 +88,10 @@
       }
 
       td {
-        padding: 16px 20px;
+        padding: 14px 18px;
         color: var(--text-main);
         vertical-align: middle;
+        white-space: nowrap;
       }
     }
   }
@@ -223,4 +269,44 @@
   padding: 45px !important;
   color: var(--text-muted);
   font-style: italic;
+}
+.zwigy-grid-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.92rem;
+
+  thead th {
+    padding: 14px 18px;
+    font-weight: 700;
+    white-space: nowrap; // Headers wrap nahi honge
+
+    &.resizable-th {
+      position: relative;
+      user-select: none;
+
+      // ↔️ Draggable Resizer Bar Styling
+      .col-resizer {
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 7px;
+        height: 100%;
+        cursor: col-resize; // Mouse cursor badal jayega: ⟷
+        z-index: 10;
+        transition: background 0.15s ease;
+
+        &:hover,
+        &:active {
+          background: #6366f1; // Drag karte waqt blue highlight hoga
+        }
+      }
+    }
+  }
+
+  tbody td {
+    padding: 14px 18px;
+    vertical-align: middle;
+    white-space: nowrap; // Text toot kar 2 ya 4 lines me nahi girega!
+  }
 }
