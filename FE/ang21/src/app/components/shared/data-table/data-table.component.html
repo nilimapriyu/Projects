@@ -2,7 +2,17 @@
   <table class="zwigy-grid-table">
     <thead>
       <tr>
-        <th *ngFor="let col of columns">{{ col.header }}</th>
+        <th *ngFor="let col of columns; let i = index" 
+            #thCol 
+            class="resizable-th"
+            [style.width.px]="colWidths[i] || null"
+            [style.min-width.px]="colWidths[i] || null">
+          <div class="th-content">{{ col.header }}</div>
+          <!-- ↔️ Draggable divider bar -->
+          <span class="col-resizer" 
+                (mousedown)="onResizeStart($event, i, thCol)" 
+                title="Click and drag to resize column"></span>
+        </th>
         <th *ngIf="actions && actions.length > 0" class="actions-header">Actions</th>
       </tr>
     </thead>
@@ -31,7 +41,7 @@
           </ng-container>
 
           <ng-container *ngIf="!col.type || col.type === 'text'">
-            <span class="cell-text">{{ getCellValue(row, col.field) }}</span>
+            <span class="cell-text" [title]="getCellValue(row, col.field)">{{ getCellValue(row, col.field) }}</span>
           </ng-container>
         </td>
 

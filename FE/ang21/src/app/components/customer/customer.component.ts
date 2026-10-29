@@ -75,7 +75,9 @@ export class CustomerComponent implements OnInit {
         'Delivered': 'status-delivered',
         'Cancelled': 'status-cancelled'
       }
-    }
+    },
+    { header: 'Date', field: 'createdAt', type: 'date' }
+    
   ];
 
   ngOnInit(): void {
