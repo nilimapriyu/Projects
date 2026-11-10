@@ -19,6 +19,9 @@
         </select>
       </div>
 
+      <app-date-picker label="Filter by Date:" [(ngModel)]="selectedDate" (dateChange)="onDateSelected($event)">
+      </app-date-picker>
+
       <!-- 📊 Export Button -->
       <button class="export-btn" (click)="exportOrdersCsv()" [disabled]="incomingOrders.length === 0">
         📊 Export Orders (CSV)

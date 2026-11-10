@@ -402,6 +402,13 @@
     .section-title {
       margin-bottom: 0;
     }
+
+    .orders-filters-group {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
   }
 
   .section-title {

@@ -6,20 +6,28 @@ import { DataTableComponent } from '../../shared/data-table/data-table.component
 import { ColumnConfig, ActionConfig } from '../../../models/table-config.model';
 import { Order } from '../../../models/order.model';
 import { DetailModalComponent, ModalField } from '../../shared/detail-modal/detail-modal.component';
+import { DatePickerComponent } from "../../shared/date-picker/date-picker.component";
 
 @Component({
   selector: 'app-hotel-orders',
   standalone: true,
-  imports: [CommonModule, FormsModule, DataTableComponent, DetailModalComponent],
+  imports: [CommonModule, FormsModule, DataTableComponent, DetailModalComponent, DatePickerComponent],
   templateUrl: './hotel-orders.component.html',
   styleUrls: ['./hotel-orders.component.scss']
 })
 export class HotelOrdersComponent implements OnInit {
   private orderService = inject(OrderService);
 
+
   public allOrders: Order[] = [];
   public incomingOrders: Order[] = [];
   public selectedStatus: string = '';
+  public selectedDate: string = '';
+
+  public onDateSelected(date: string): void {
+    this.selectedDate = date;
+    console.log('Selected date:', date);
+  }
 
   public orderColumns: ColumnConfig[] = [
     { header: 'Order ID', field: 'id' },
@@ -41,15 +49,15 @@ export class HotelOrdersComponent implements OnInit {
   ];
 
   public isModalOpen = false;
-public selectedItem: any = null;
-public isEditable = true;
-public modalFields: ModalField[] = [
-  { label: 'Order ID', key: 'id', type: 'text' },
-  { label: 'Customer', key: 'customerName', type: 'text' },
-  { label: 'Drop Address', key: 'deliveryAddress', type: 'text' },
-  { label: 'Total Price', key: 'totalAmount', type: 'text' },
-  { label: 'Status', key: 'status', type: 'text' }
-];
+  public selectedItem: any = null;
+  public isEditable = true;
+  public modalFields: ModalField[] = [
+    { label: 'Order ID', key: 'id', type: 'text' },
+    { label: 'Customer', key: 'customerName', type: 'text' },
+    { label: 'Drop Address', key: 'deliveryAddress', type: 'text' },
+    { label: 'Total Price', key: 'totalAmount', type: 'text' },
+    { label: 'Status', key: 'status', type: 'text' }
+  ];
   // 📊 Export Hotel Orders to CSV
   public exportOrdersCsv(): void {
     if (!this.incomingOrders || this.incomingOrders.length === 0) {
