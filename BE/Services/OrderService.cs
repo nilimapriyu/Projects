@@ -11,12 +11,18 @@ public class OrderService : IOrderService
     private readonly IOrderRepository _orderRepository;
     private readonly IMenuRepository _menuRepository;
     private readonly IUserRepository _userRepository;
+    private readonly ILogger<OrderService> _logger; // 👈 Logger variable
 
-    public OrderService(IOrderRepository orderRepository, IMenuRepository menuRepository, IUserRepository userRepository)
+    public OrderService(
+        IOrderRepository orderRepository,
+        IMenuRepository menuRepository,
+        IUserRepository userRepository,
+        ILogger<OrderService> logger) // 👈 Constructor injection
     {
         _orderRepository = orderRepository;
         _menuRepository = menuRepository;
         _userRepository = userRepository;
+        _logger = logger;
     }
 
     public async Task<OrderDto?> GetByIdAsync(Guid id)
@@ -59,6 +65,9 @@ public class OrderService : IOrderService
             var menuItem = await _menuRepository.GetByIdAsync(itemDto.MenuItemId);
             if (menuItem == null || !menuItem.IsAvailable || menuItem.RestaurantId != orderCreationDto.RestaurantId)
             {
+                // 📝 Log: Item not available warning
+                _logger.LogWarning("Order creation failed for Customer {CustomerId}: MenuItem {MenuItemId} is not available.",
+                    customerId, itemDto.MenuItemId);
                 return null;
             }
 
@@ -93,6 +102,11 @@ public class OrderService : IOrderService
         };
 
         var created = await _orderRepository.CreateAsync(order);
+
+        // 📝 Log: Order placed successfully
+        _logger.LogInformation("Order placed successfully: OrderId {OrderId}, CustomerId {CustomerId}, RestaurantId {RestaurantId}, Total ₹{TotalAmount}",
+            created.Id, customerId, orderCreationDto.RestaurantId, totalAmount);
+
         return await GetByIdAsync(created.Id);
     }
 
@@ -101,12 +115,19 @@ public class OrderService : IOrderService
         var order = await _orderRepository.GetByIdAsync(orderId);
         if (order == null || order.DeliveryPartnerId != null)
         {
+            // 📝 Log: Claim order failed
+            _logger.LogWarning("Claim Order failed: OrderId {OrderId} not found or already assigned. PartnerId: {PartnerId}",
+                orderId, partnerId);
             return null;
         }
 
         order.DeliveryPartnerId = partnerId;
         order.Status = OrderStatus.OutForDelivery;
         await _orderRepository.UpdateAsync(order);
+
+        // 📝 Log: Order assigned to rider
+        _logger.LogInformation("Order {OrderId} claimed by Delivery Partner {PartnerId}", orderId, partnerId);
+
         return await GetByIdAsync(order.Id);
     }
 
@@ -115,6 +136,7 @@ public class OrderService : IOrderService
         var order = await _orderRepository.GetByIdAsync(orderId);
         if (order == null)
         {
+            _logger.LogWarning("Update Status failed: OrderId {OrderId} not found.", orderId);
             return null;
         }
 
@@ -124,10 +146,15 @@ public class OrderService : IOrderService
         }
         else
         {
+            _logger.LogWarning("Invalid order status '{Status}' provided for OrderId {OrderId}", status, orderId);
             return null;
         }
 
         await _orderRepository.UpdateAsync(order);
+
+        // 📝 Log: Status updated successfully
+        _logger.LogInformation("Order {OrderId} status updated to '{Status}'", orderId, status);
+
         return await GetByIdAsync(order.Id);
     }
 
@@ -163,24 +190,24 @@ public class OrderService : IOrderService
         };
     }
 
-  public async Task<OrderDto?> UpdateOrderAsync(Guid orderId, OrderUpdateDto updateDto)
-{
-    var order = await _orderRepository.GetByIdAsync(orderId);
-    if (order == null) return null;
-
-    if (updateDto.RestaurantId.HasValue && updateDto.RestaurantId.Value != Guid.Empty)
+    public async Task<OrderDto?> UpdateOrderAsync(Guid orderId, OrderUpdateDto updateDto)
     {
-        order.RestaurantId = updateDto.RestaurantId.Value;
-    }
+        var order = await _orderRepository.GetByIdAsync(orderId);
+        if (order == null) return null;
 
-    if (!string.IsNullOrWhiteSpace(updateDto.DeliveryAddress))
-    {
-        order.DeliveryAddress = updateDto.DeliveryAddress.Trim();
-    }
+        if (updateDto.RestaurantId.HasValue && updateDto.RestaurantId.Value != Guid.Empty)
+        {
+            order.RestaurantId = updateDto.RestaurantId.Value;
+        }
 
-    await _orderRepository.UpdateAsync(order);
-    return MapToDto(order);
-}
+        if (!string.IsNullOrWhiteSpace(updateDto.DeliveryAddress))
+        {
+            order.DeliveryAddress = updateDto.DeliveryAddress.Trim();
+        }
+
+        await _orderRepository.UpdateAsync(order);
+        return MapToDto(order);
+    }
 
     // 📄 HTML Template-based Invoice Generator
     public async Task<byte[]?> GenerateOrderInvoiceAsync(Guid orderId)
@@ -268,7 +295,7 @@ public class OrderService : IOrderService
         {
             return null;
         }
-        if(order.Status != OrderStatus.Placed) return null; // Only allow cancellation for orders that are still placed
+        if (order.Status != OrderStatus.Placed) return null; // Only allow cancellation for orders that are still placed
 
         order.Status = OrderStatus.Cancelled;
         await _orderRepository.UpdateAsync(order);
