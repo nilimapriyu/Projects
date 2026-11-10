@@ -1,0 +1,17 @@
+<div class="custom-datepicker-container">
+  <label *ngIf="label" class="datepicker-label">
+    {{ label }} <span *ngIf="required" class="required-star">*</span>
+  </label>
+
+  <div class="input-wrapper" [class.disabled]="disabled">
+    <span class="calendar-icon">📅</span>
+
+    <input type="date" class="datepicker-input" [value]="value" [min]="minDate" [max]="maxDate" [disabled]="disabled"
+      [placeholder]="placeholder" (input)="onDateInput($event)" />
+
+    <!-- Clear button jab value ho -->
+    <button *ngIf="value && !disabled" type="button" class="clear-btn" title="Clear Date" (click)="clearDate($event)">
+      ✕
+    </button>
+  </div>
+</div>
