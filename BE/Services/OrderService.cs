@@ -261,4 +261,22 @@ public class OrderService : IOrderService
             PageSize = pageSize
         };
     }
+    public async Task<OrderDto?> CancelOrderAsync(Guid orderId)
+    {
+        var order = await _orderRepository.GetByIdAsync(orderId);
+        if (order == null)
+        {
+            return null;
+        }
+        if(order.Status != OrderStatus.Placed) return null; // Only allow cancellation for orders that are still placed
+
+        order.Status = OrderStatus.Cancelled;
+        await _orderRepository.UpdateAsync(order);
+        return MapToDto(order);
+    }
+    public async Task<IEnumerable<OrderDto>> GetOrdersByStatusAsync(OrderStatus status)
+    {
+        var orders = await _orderRepository.GetOrdersByStatusAsync(status);
+        return orders.Select(MapToDto).ToList();
+    }
 }

@@ -12,11 +12,12 @@ import { MenuItem } from '../../models/menu-item.model';
 import { Order } from '../../models/order.model';
 import { DetailModalComponent, ModalField } from '../shared/detail-modal/detail-modal.component';
 import { NavbarComponent } from '../shared/navbar/navbar.component';
+import { DatePickerComponent } from '../shared/date-picker/date-picker.component';
 
 @Component({
   selector: 'app-customer',
   standalone: true,
-  imports: [CommonModule, FormsModule, DataTableComponent, DetailModalComponent, NavbarComponent],
+  imports: [CommonModule, FormsModule, DataTableComponent, DetailModalComponent, NavbarComponent, DatePickerComponent],
   templateUrl: './customer.component.html',
   styleUrls: ['./customer.component.scss']
 })
@@ -30,6 +31,7 @@ export class CustomerComponent implements OnInit {
   public selectedRestaurant: Restaurant | null = null;
   public menuItems: MenuItem[] = [];
   public myOrders: Order[] = [];
+  public selectedStatus: string = '';
   public currentUserName = '';
 
   public cart: Array<{ item: MenuItem; quantity: number }> = [];
@@ -39,6 +41,45 @@ export class CustomerComponent implements OnInit {
   public isModalOpen = false;
   public selectedItem: any = null;
   public isEditable = false;
+  public startDate: string = ''; // 👈 From Date
+  public endDate: string = '';   // 👈 To Date
+  public allOrders: Order[] = []; // Store all orders for filtering
+
+  public loadMyOrders(): void {
+    this.orderService.getMyOrders().subscribe({
+      next: (list) => {
+        this.allOrders = list; // Store all orders for filtering
+        this.myOrders = list;
+      }
+    });
+  }
+  public filterByDateRange(): void {
+    // Agar dono dates empty hain toh sare orders dikhao
+    if (!this.startDate && !this.endDate) {
+      this.myOrders = [...this.allOrders];
+      return;
+    }
+
+    this.myOrders = this.allOrders.filter(order => {
+      if (!order.createdAt) return false;
+
+      // Order date: "YYYY-MM-DD"
+      const orderDate = new Date(order.createdAt).toISOString().split('T')[0];
+
+      // Case 1: Dono dates select ki hain (Between startDate and endDate)
+      if (this.startDate && this.endDate) {
+        return orderDate >= this.startDate && orderDate <= this.endDate;
+      }
+
+      // Case 2: Sirf From date select ki hai (From se aage ka data)
+      if (this.startDate) {
+        return orderDate >= this.startDate;
+      }
+
+      // Case 3: Sirf To date select ki hai (To tak ka data)
+      return orderDate <= this.endDate;
+    });
+  }
 
   public modalFields: ModalField[] = [
     { label: 'Order ID', key: 'id', type: 'text', editable: false },
@@ -49,7 +90,13 @@ export class CustomerComponent implements OnInit {
   ];
 
   public tableActions: ActionConfig[] = [
-    { label: 'View Details', name: 'details', class: 'btn-secondary' }
+    { label: 'View Details', name: 'details', class: 'btn-secondary' },
+    {
+      label: 'Cancel Order',
+      name: 'cancel',
+      class: 'btn-danger',
+      showIf: (order: Order) => order.status === 'Placed'
+    }
   ];
 
   public orderColumns: ColumnConfig[] = [
@@ -68,7 +115,9 @@ export class CustomerComponent implements OnInit {
         'Delivered': 'status-delivered',
         'Cancelled': 'status-cancelled'
       }
-    }
+    },
+    { header: 'Date', field: 'createdAt', type: 'date' }
+
   ];
 
   ngOnInit(): void {
@@ -82,7 +131,53 @@ export class CustomerComponent implements OnInit {
       this.selectedItem = event.item;
       this.isEditable = true;
       this.isModalOpen = true;
+    } else if (event.action === 'cancel') {
+      this.cancelOrder(event.item);
     }
+  }
+
+  public onStatusChange(status: string): void {
+    this.selectedStatus = status;
+    if (!status) {
+      this.loadMyOrders();
+      return;
+    }
+
+    this.orderService.getOrdersByStatus(status).subscribe({
+      next: (list) => {
+        this.allOrders = list; // 👈 Add this
+        this.myOrders = list;
+        this.filterByDateRange(); // 👈 Agar date pehle se select ho toh filter apply ho jaye
+      },
+      error: (err) => {
+        console.error('Failed to filter orders by status', err);
+      }
+    });
+  }
+
+  public cancelOrder(order: Order): void {
+    if (!confirm('Are you sure you want to cancel this order?')) {
+      return;
+    }
+
+    this.orderService.cancelOrder(order.id).subscribe({
+      next: (updatedOrder) => {
+        if (this.selectedStatus && this.selectedStatus !== updatedOrder.status) {
+          this.myOrders = this.myOrders.filter(o => o.id !== updatedOrder.id);
+        } else {
+          const index = this.myOrders.findIndex(o => o.id === updatedOrder.id);
+          if (index !== -1) {
+            this.myOrders[index] = updatedOrder;
+            this.myOrders = [...this.myOrders];
+          }
+        }
+        alert('Order has been cancelled successfully.');
+      },
+      error: (err) => {
+        console.error('Cancel order failed', err);
+        alert(err.error?.message || 'Failed to cancel order.');
+      }
+    });
   }
 
   public openDetails(item: any): void {
@@ -125,12 +220,6 @@ export class CustomerComponent implements OnInit {
   private loadRestaurants(): void {
     this.restaurantService.getAllRestaurants(false).subscribe({
       next: (list) => this.restaurants = list
-    });
-  }
-
-  public loadMyOrders(): void {
-    this.orderService.getMyOrders().subscribe({
-      next: (list) => this.myOrders = list
     });
   }
 
@@ -184,6 +273,7 @@ export class CustomerComponent implements OnInit {
         this.selectedRestaurant = null;
         this.showCart = false;
         this.deliveryAddress = '';
+        this.selectedStatus = '';
         this.loadMyOrders();
       }
     });

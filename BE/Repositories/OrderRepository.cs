@@ -78,16 +78,19 @@ public class OrderRepository : IOrderRepository
         return order;
     }
 
-   public async Task<OrderEntity?> UpdateAsync(OrderEntity order)
-{
-    var existing = await _context.Orders.FindAsync(order.Id);
-    if (existing == null) return null;
+    public async Task<OrderEntity?> UpdateAsync(OrderEntity order)
+    {
+        var existing = await _context.Orders.FindAsync(order.Id);
+        if (existing == null) return null;
 
-    existing.DeliveryAddress = order.DeliveryAddress;
-    existing.RestaurantId = order.RestaurantId;
-    await _context.SaveChangesAsync();
-    return existing;
-}
+        existing.DeliveryAddress = order.DeliveryAddress;
+        existing.RestaurantId = order.RestaurantId;
+        existing.Status = order.Status;
+        existing.DeliveryPartnerId = order.DeliveryPartnerId;
+        existing.TotalAmount = order.TotalAmount;
+        await _context.SaveChangesAsync();
+        return existing;
+    }
 
     public async Task<IEnumerable<OrderEntity>> GetAllAsync()
     {
@@ -121,6 +124,20 @@ public class OrderRepository : IOrderRepository
 
     return (items, totalCount);
 }
+
+    public async Task<IEnumerable<OrderEntity>> GetOrdersByStatusAsync(OrderStatus status)
+    {
+        return await _context.Orders
+            .AsNoTracking()
+            .Include(o => o.Customer)
+            .Include(o => o.Restaurant)
+            .Include(o => o.DeliveryPartner)
+            .Include(o => o.Items)
+                .ThenInclude(i => i.MenuItem)
+            .Where(o => o.Status == status)
+            .OrderByDescending(o => o.CreatedAt)
+            .ToListAsync();
+    }
 
     
 }

@@ -154,6 +154,45 @@ export class HotelMenuComponent implements OnInit {
   { label: 'Delete', name: 'delete', class: 'btn-danger' }
 ];
 
+  // 📊 Export Menu to CSV
+  public exportMenuCsv(): void {
+    if (!this.menuItems || this.menuItems.length === 0) {
+      alert('No menu items available to export.');
+      return;
+    }
+
+    // 1. CSV Headers
+    const headers = ['Dish Name', 'Category', 'Dietary Type', 'Price (INR)', 'Availability', 'Bestseller', 'Description'];
+
+    // 2. Data Rows with proper escaping
+    const rows = this.menuItems.map(item => [
+      `"${(item.name || '').replace(/"/g, '""')}"`,
+      `"${(item.category || '').replace(/"/g, '""')}"`,
+      item.isVeg ? 'Vegetarian' : 'Non-Vegetarian',
+      item.price.toFixed(2),
+      item.isAvailable ? 'Available' : 'Unavailable',
+      item.isBestSeller ? 'Yes' : 'No',
+      `"${(item.description || '').replace(/"/g, '""')}"`
+    ]);
+
+    // 3. UTF-8 BOM (\uFEFF) so Excel opens Hindi/special characters correctly
+    const csvContent = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\r\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+
+    // 4. File name with Restaurant Name and Date
+    const restName = (this.myRestaurant?.name || 'Restaurant').replace(/[^a-zA-Z0-9]/g, '_');
+    const dateStr = new Date().toISOString().slice(0, 10);
+    const fileName = `${restName}_Menu_${dateStr}.csv`;
+
+    // 5. Trigger download
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    a.click();
+    window.URL.revokeObjectURL(url);
+  }
+  
 ngOnInit(): void {
   this.loadRestaurantProfile();
 }

@@ -1,10 +1,22 @@
 <div class="admin-tab-container">
   <section class="dashboard-section">
     <div class="section-header">
-    <div>
-      <h3 class="section-title">Global Platform Orders</h3>
-      <span class="count-badge orders">{{ totalCount }} total orders</span>
-    </div>
+      <div>
+        <h3 class="section-title">Global Platform Orders</h3>
+        <span class="count-badge orders">{{ totalCount }} total orders</span>
+      </div>
+
+      <div class="status-filter">
+        <label for="statusFilter">Filter by Status:</label>
+        <select id="statusFilter" [ngModel]="selectedStatus" (ngModelChange)="onStatusChange($event)">
+          <option value="">All Orders</option>
+          <option value="Placed">Placed</option>
+          <option value="Preparing">Preparing</option>
+          <option value="OutForDelivery">Out For Delivery</option>
+          <option value="Delivered">Delivered</option>
+          <option value="Cancelled">Cancelled</option>
+        </select>
+      </div>
     </div>
     <!-- Data Table -->
     <app-data-table [data]="ordersList" [columns]="columns"></app-data-table>

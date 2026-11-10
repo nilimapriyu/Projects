@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using BE.Common;
 using BE.Models;
 using BE.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -281,4 +282,85 @@ public class OrdersController : ControllerBase
         return Ok(result);
     }
 
+    [HttpPut("{id}/cancel")]
+    [Authorize(Roles = "User")]
+    public async Task<ActionResult<OrderDto>> CancelOrder(Guid id)
+    {
+        var userIdStr = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        if (!Guid.TryParse(userIdStr, out var userId))
+        {
+            return Unauthorized();
+        }
+
+        var order = await _orderService.GetByIdAsync(id);
+        if (order == null)
+        {
+            return NotFound(new { message = "Order not found" });
+        }
+
+        // Customer can cancel only their own order
+        if (order.CustomerId != userId)
+        {
+            return Forbid();
+        }
+
+        var result = await _orderService.CancelOrderAsync(id);
+        if (result == null)
+        {
+            return BadRequest(new { message = "Order cannot be cancelled. It may already be prepared or delivered." });
+        }
+
+        return Ok(result);
+    }
+
+    [HttpGet("filter")]
+    [HttpGet("by-status")]
+    [Authorize]
+    public async Task<ActionResult<IEnumerable<OrderDto>>> GetOrdersByStatus([FromQuery] string status)
+    {
+        if (!Enum.TryParse<OrderStatus>(status, true, out var orderStatus))
+        {
+            return BadRequest(new { message = "Invalid status value." });
+        }
+
+        var userIdStr = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        if (!Guid.TryParse(userIdStr, out var userId))
+        {
+            return Unauthorized();
+        }
+
+        var role = User.FindFirst(ClaimTypes.Role)?.Value;
+
+        if (role == "Admin")
+        {
+            var result = await _orderService.GetOrdersByStatusAsync(orderStatus);
+            return Ok(result);
+        }
+        else if (role == "Hotel")
+        {
+            var restaurant = await _restaurantService.GetByOwnerIdAsync(userId);
+            if (restaurant == null)
+            {
+                return Ok(Enumerable.Empty<OrderDto>());
+            }
+
+            var hotelOrders = await _orderService.GetByRestaurantIdAsync(restaurant.Id);
+            var filtered = hotelOrders.Where(o => o.Status == orderStatus);
+            return Ok(filtered);
+        }
+        else if (role == "User")
+        {
+            var userOrders = await _orderService.GetByCustomerIdAsync(userId);
+            var filtered = userOrders.Where(o => o.Status == orderStatus);
+            return Ok(filtered);
+        }
+        else if (role == "DeliveryPartner")
+        {
+            var partnerOrders = await _orderService.GetByDeliveryPartnerIdAsync(userId);
+            var filtered = partnerOrders.Where(o => o.Status == orderStatus);
+            return Ok(filtered);
+        }
+
+        return Forbid();
+    }
 }

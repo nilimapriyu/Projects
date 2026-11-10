@@ -1,4 +1,6 @@
+using BE.Common;
 using BE.Entities;
+
 
 namespace BE.Repositories;
 
@@ -13,5 +15,6 @@ public interface IOrderRepository
     Task<OrderEntity?> UpdateAsync(OrderEntity order);
     Task<IEnumerable<OrderEntity>> GetAllAsync();
     Task<(IEnumerable<OrderEntity> Items, int TotalCount)> GetPagedOrdersAsync(int pageNumber, int pageSize);
+    Task<IEnumerable<OrderEntity>> GetOrdersByStatusAsync(OrderStatus status);
 
 }

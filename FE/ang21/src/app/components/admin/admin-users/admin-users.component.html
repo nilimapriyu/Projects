@@ -2,12 +2,46 @@
   <section class="dashboard-section">
     <div class="section-header">
       <h3 class="section-title">Platform Users Directory</h3>
-      <span class="count-badge users">{{ usersList.length }} users</span>
+      <span class="count-badge users">{{ filteredUsers.length }} users</span>
+  <!-- 📊 Export Button -->
+  <button 
+    class="export-btn" 
+    (click)="exportUsers()" 
+    [disabled]="isExporting || filteredUsers.length === 0">
+    {{ isExporting ? '⏳ Exporting...' : '📊 Export CSV' }}
+  </button>
+</div>
+    <!-- Search bar -->
+    <div class="search-bar">
+      <div class="search-field">
+        <svg class="search-icon" viewBox="0 0 24 24" width="18" height="18" fill="none"
+             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="7"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+
+        <input
+          type="text"
+          class="search-input"
+          placeholder="Search users by name..."
+          [(ngModel)]="searchTerm"
+          (ngModelChange)="applyFilter()"
+        />
+
+        <button
+          *ngIf="searchTerm"
+          type="button"
+          class="clear-btn"
+          aria-label="Clear search"
+          (click)="clearSearch()">
+          ✕
+        </button>
+      </div>
     </div>
-    
+
     <!-- Simple Data Table without row click trigger -->
-    <app-data-table 
-      [data]="usersList" 
+    <app-data-table
+      [data]="filteredUsers"
       [columns]="columns"
       [actions]="tableActions"
       (actionClicked)="handleAction($event)">
@@ -15,7 +49,7 @@
   </section>
 </div>
 
-<!-- Reusable User Detail Modal (only opens on 'View Details' action button if needed) -->
+<!-- Reusable User Detail Modal -->
 <app-detail-modal
   [isOpen]="isModalOpen"
   [title]="'User Account Profile'"

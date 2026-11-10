@@ -1,3 +1,4 @@
+using BE.Common;
 using BE.Models;
 
 namespace BE.Services;
@@ -17,4 +18,6 @@ public interface IOrderService
     Task<byte[]?> GenerateOrderInvoiceAsync(Guid orderId);
     Task<byte[]> ExportOrdersToCsvAsync();
     Task<PagedResult<OrderDto>> GetPagedOrdersAsync(int pageNumber, int pageSize);
+    Task<OrderDto?> CancelOrderAsync(Guid orderId);
+    Task<IEnumerable<OrderDto>> GetOrdersByStatusAsync(OrderStatus status);
 }

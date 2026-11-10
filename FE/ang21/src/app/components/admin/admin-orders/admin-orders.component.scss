@@ -30,6 +30,36 @@
     background: var(--btn-secondary-bg, #edf2f7);
     color: #c05621;
   }
+
+  .status-filter {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.875rem;
+    color: var(--text-main, #333333);
+    font-weight: 600;
+
+    label {
+      cursor: pointer;
+    }
+
+    select {
+      padding: 0.45rem 0.85rem;
+      border: 1px solid var(--input-border, #cbd5e1);
+      border-radius: 8px;
+      font-size: 0.85rem;
+      background: var(--input-bg, #ffffff);
+      color: var(--input-text, #2d3748);
+      font-weight: 500;
+      cursor: pointer;
+      outline: none;
+      transition: all 0.2s ease;
+
+      &:focus {
+        border-color: var(--border-focus, #ff3366);
+      }
+    }
+  }
 }
 
 @keyframes fadeIn {

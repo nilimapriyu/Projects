@@ -1,13 +1,20 @@
 <div class="menu-tab-container">
   <div *ngIf="myRestaurant && myRestaurant.isApproved">
-    <div class="tab-header-row">
+        <div class="tab-header-row">
       <div>
         <h2 class="tab-title">Menu Management</h2>
         <p class="tab-desc">Add, edit, or toggle availability of dishes for your bistro outlet.</p>
       </div>
-      <button class="add-dish-btn" (click)="showAddDishForm = !showAddDishForm">
-        {{ showAddDishForm ? 'Close Form' : '+ Add New Dish' }}
-      </button>
+      <div class="header-actions">
+        <!-- 📊 Export Button -->
+        <button class="export-btn" (click)="exportMenuCsv()" [disabled]="menuItems.length === 0">
+          📊 Export Menu (CSV)
+        </button>
+        <!-- Add Dish Button -->
+        <button class="add-dish-btn" (click)="showAddDishForm = !showAddDishForm">
+          {{ showAddDishForm ? 'Close Form' : '+ Add New Dish' }}
+        </button>
+      </div>
     </div>
 
     <div *ngIf="showAddDishForm" class="add-dish-card">
