@@ -14,17 +14,22 @@ public class AuthService : IAuthService
     private readonly IUserRepository _userRepository;
     private readonly IConfiguration _configuration;
 
-    public AuthService(IUserRepository userRepository, IConfiguration configuration)
+    private readonly ILogger<AuthService> _logger; // 👈 1. Ye line add karein
+
+    public AuthService(IUserRepository userRepository, IConfiguration configuration, ILogger<AuthService> logger)
     {
         _userRepository = userRepository;
         _configuration = configuration;
+        _logger = logger;
     }
 
-    public async Task<UserDto?> RegisterAsync(RegisterDto registerDto)
+       public async Task<UserDto?> RegisterAsync(RegisterDto registerDto)
     {
         var existingUser = await _userRepository.GetByEmailAsync(registerDto.Email);
         if (existingUser != null)
         {
+            // 📝 Log: Email already exists warning
+            _logger.LogWarning("Registration failed: Email {Email} is already registered.", registerDto.Email);
             return null;
         }
 
@@ -56,6 +61,10 @@ public class AuthService : IAuthService
             await _userRepository.AddDeliveryProfileAsync(profile);
         }
 
+        // 📝 Log: User registered successfully
+        _logger.LogInformation("New user registered successfully: UserId {UserId}, Role {Role}, Email {Email}", 
+            createdUser.Id, createdUser.Role, createdUser.Email);
+
         var token = GenerateJwtToken(createdUser);
         return new UserDto
         {
@@ -75,12 +84,18 @@ public class AuthService : IAuthService
         var user = await _userRepository.GetByEmailAsync(loginDto.Email);
         if (user == null || !BCrypt.Net.BCrypt.Verify(loginDto.Password, user.PasswordHash))
         {
+            // 📝 Log: Invalid login attempt
+            _logger.LogWarning("Failed login attempt for email: {Email}", loginDto.Email);
             return null;
         }
 
         user.RefreshToken = GenerateRefreshToken();
         user.RefreshTokenExpiryTime = DateTime.UtcNow.AddDays(Constants.TokenSettings.RefreshTokenExpiryDays);
         await _userRepository.UpdateAsync(user);
+
+        // 📝 Log: Login successful
+        _logger.LogInformation("User logged in successfully: UserId {UserId}, Role {Role}, Email {Email}", 
+            user.Id, user.Role, user.Email);
 
         var token = GenerateJwtToken(user);
         return new UserDto
@@ -92,7 +107,7 @@ public class AuthService : IAuthService
             Token = token,
             RefreshToken = user.RefreshToken ?? string.Empty,
             PhoneNumber = user.PhoneNumber,
-ProfileImageUrl = user.ProfileImageUrl
+            ProfileImageUrl = user.ProfileImageUrl
         };
     }
 
