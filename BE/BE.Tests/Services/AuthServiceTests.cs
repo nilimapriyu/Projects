@@ -4,6 +4,7 @@ using BE.Models;
 using BE.Repositories;
 using BE.Services;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 using Moq;
 using NUnit.Framework;
 using System.IdentityModel.Tokens.Jwt;
@@ -16,12 +17,14 @@ public class AuthServiceTests
 {
     private Mock<IUserRepository> _userRepositoryMock;
     private IConfiguration _configuration;
+    private Mock<ILogger<AuthService>> _loggerMock;
     private AuthService _authService;
 
     [SetUp]
     public void Setup()
     {
         _userRepositoryMock = new Mock<IUserRepository>();
+        _loggerMock = new Mock<ILogger<AuthService>>();
 
         var settings = new Dictionary<string, string?>
         {
@@ -33,7 +36,7 @@ public class AuthServiceTests
             .AddInMemoryCollection(settings)
             .Build();
 
-        _authService = new AuthService(_userRepositoryMock.Object, _configuration);
+        _authService = new AuthService(_userRepositoryMock.Object, _configuration, _loggerMock.Object);
     }
 
     #region RegisterAsync Tests

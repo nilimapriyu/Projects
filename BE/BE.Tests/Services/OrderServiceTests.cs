@@ -3,6 +3,7 @@ using BE.Entities;
 using BE.Models;
 using BE.Repositories;
 using BE.Services;
+using Microsoft.Extensions.Logging;
 using Moq;
 using NUnit.Framework;
 using System.Text;
@@ -15,6 +16,7 @@ public class OrderServiceTests
     private Mock<IOrderRepository> _orderRepositoryMock;
     private Mock<IMenuRepository> _menuRepositoryMock;
     private Mock<IUserRepository> _userRepositoryMock;
+    private Mock<ILogger<OrderService>> _loggerMock;
     private OrderService _orderService;
 
     [SetUp]
@@ -23,11 +25,13 @@ public class OrderServiceTests
         _orderRepositoryMock = new Mock<IOrderRepository>();
         _menuRepositoryMock = new Mock<IMenuRepository>();
         _userRepositoryMock = new Mock<IUserRepository>();
+        _loggerMock = new Mock<ILogger<OrderService>>();
 
         _orderService = new OrderService(
             _orderRepositoryMock.Object,
             _menuRepositoryMock.Object,
-            _userRepositoryMock.Object
+            _userRepositoryMock.Object,
+            _loggerMock.Object
         );
     }
 
