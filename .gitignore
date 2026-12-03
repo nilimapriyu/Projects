@@ -3,3 +3,7 @@ bin/
 obj/
 .nuget/
 node_modules/
+**/node_modules/
+**/bin/
+**/obj/
+**/.nuget/
