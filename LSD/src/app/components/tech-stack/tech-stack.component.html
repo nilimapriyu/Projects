@@ -1,0 +1,110 @@
+<section id="tech-stack" class="tech-section">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-tag">Enterprise Technology Stack</span>
+      <h2>Specialized in .NET, Python, React, Angular &amp; Azure</h2>
+      <p>
+        Our engineering practice focuses on high-performance frameworks with proven scalability. 
+        Filter by discipline to explore our core architecture.
+      </p>
+    </div>
+
+    <!-- Category Filters -->
+    <div class="filter-tabs">
+      <button 
+        class="tab-btn" 
+        [class.active]="activeCategory === 'all'" 
+        (click)="setCategory('all')">
+        All Technologies (5)
+      </button>
+      <button 
+        class="tab-btn" 
+        [class.active]="activeCategory === 'backend'" 
+        (click)="setCategory('backend')">
+        Backend (.NET Core &amp; Python)
+      </button>
+      <button 
+        class="tab-btn" 
+        [class.active]="activeCategory === 'frontend'" 
+        (click)="setCategory('frontend')">
+        Frontend (Angular &amp; React)
+      </button>
+      <button 
+        class="tab-btn" 
+        [class.active]="activeCategory === 'cloud'" 
+        (click)="setCategory('cloud')">
+        Cloud &amp; DevOps (Microsoft Azure)
+      </button>
+    </div>
+
+    <!-- Tech Grid -->
+    <div class="tech-grid">
+      @for (tech of filteredList; track tech.id) {
+        <div 
+          class="tech-card" 
+          [class.selected]="selectedId === tech.id" 
+          (click)="onSelect(tech.id)">
+          <div class="tech-card-header">
+            <div class="tech-symbol" [innerHTML]="tech.safeSvg"></div>
+            <div class="tech-title-group">
+              <h3>{{ tech.name }}</h3>
+              <span class="tech-badge" [style.background-color]="tech.badgeColor + '22'" [style.color]="tech.badgeColor">
+                {{ tech.category | uppercase }}
+              </span>
+            </div>
+          </div>
+
+          <div class="tech-tagline">{{ tech.tagline }}</div>
+          <p class="tech-desc">{{ tech.description }}</p>
+
+          <div class="tech-features">
+            <div class="feature-heading">Production Capabilities:</div>
+            <ul>
+              @for (feature of tech.keyFeatures; track feature) {
+                <li>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                  <span>{{ feature }}</span>
+                </li>
+              }
+            </ul>
+          </div>
+
+          <div class="tech-chips">
+            @for (lib of tech.libraries; track lib) {
+              <span class="chip">{{ lib }}</span>
+            }
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- Architecture Spotlight -->
+    @if (selectedItem) {
+      <div class="architecture-spotlight">
+        <div class="spotlight-badge">Active Architecture Spotlight</div>
+        <div class="spotlight-content">
+          <div class="spotlight-info">
+            <h3>Enterprise Standards in {{ selectedItem.name }}</h3>
+            <p>{{ selectedItem.description }}</p>
+            <div class="spotlight-highlights">
+              <div class="highlight-item">
+                <strong>Quality Assurance:</strong> xUnit testing, clean SOLID architecture, Fortify security scans
+              </div>
+              <div class="highlight-item">
+                <strong>Azure Integration:</strong> Cloud-native hosting, automated CI/CD pipelines &amp; App Insights
+              </div>
+              <div class="highlight-item">
+                <strong>High Performance:</strong> Microservices, Kafka event streaming &amp; in-memory caching
+              </div>
+            </div>
+          </div>
+          <div class="spotlight-cta">
+            <a href="#contact" class="btn btn-primary btn-sm">Inquire for {{ selectedItem.name }}</a>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+</section>

@@ -1,0 +1,6 @@
+@RecruitmentCrm.WebApi_HostAddress = http://localhost:5023
+
+GET {{RecruitmentCrm.WebApi_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

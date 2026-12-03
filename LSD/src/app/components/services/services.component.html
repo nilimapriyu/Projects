@@ -1,0 +1,43 @@
+<section id="services" class="services-section">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-tag">Engineering Offerings</span>
+      <h2>Full-Cycle Enterprise Software Services</h2>
+      <p>
+        Whether modernizing a legacy Angular/ASP.NET monolithic system or architecting zero-downtime Azure microservices, 
+        we deliver high-reliability software.
+      </p>
+    </div>
+
+    <div class="services-grid">
+      @for (service of services; track service.id) {
+        <div class="service-card">
+          <div class="service-icon" [innerHTML]="service.safeIcon"></div>
+          <h3>{{ service.title }}</h3>
+          <p class="service-desc">{{ service.shortDesc }}</p>
+          
+          <div class="deliverables-box">
+            <div class="deliverable-label">Key Deliverables:</div>
+            <ul>
+              @for (item of service.deliverables; track item) {
+                <li>
+                  <span class="check-icon">&#10003;</span>
+                  {{ item }}
+                </li>
+              }
+            </ul>
+          </div>
+
+          <div class="service-footer">
+            <div class="service-tags">
+              @for (t of service.techUsed; track t) {
+                <span class="service-tag">{{ t }}</span>
+              }
+            </div>
+            <a href="#contact" class="inquire-link" (click)="onInquire(service)">Inquire &rarr;</a>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</section>

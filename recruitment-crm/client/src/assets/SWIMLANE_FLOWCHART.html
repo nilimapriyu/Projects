@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Recruitment CRM - Cross-Functional Process Swimlane Flowchart</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card-bg: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+    }
+    .header {
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 24px;
+      color: #ffffff;
+    }
+    p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+    .legend {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      background: var(--card-bg);
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+    }
+    .dot-admin { background: #f59e0b; }
+    .dot-client { background: #f43f5e; }
+    .dot-recruiter { background: #8b5cf6; }
+    .dot-candidate { background: #10b981; }
+    
+    .diagram-container {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      overflow-x: auto;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+    }
+    .mermaid {
+      display: flex;
+      justify-content: center;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div>
+      <h1>🏊 Cross-Functional Process Flowchart (Swimlane Diagram)</h1>
+      <p>Multi-Country Enterprise Recruitment CRM • 4 Functional Roles • 12 Enterprise Lifecycle Stages</p>
+    </div>
+    <div class="legend">
+      <div class="legend-item"><span class="dot dot-admin"></span> Lane 1: Agency Admin (Commercials)</div>
+      <div class="legend-item"><span class="dot dot-client"></span> Lane 2: Corporate HR / Client (Hiring)</div>
+      <div class="legend-item"><span class="dot dot-recruiter"></span> Lane 3: Recruiter & AI Engine (Sourcing)</div>
+      <div class="legend-item"><span class="dot dot-candidate"></span> Lane 4: Candidate (Talent)</div>
+    </div>
+  </div>
+
+  <div class="diagram-container">
+    <pre class="mermaid">
+flowchart TD
+    %% ==========================================
+    %% SWIMLANE 1: AGENCY ADMIN
+    %% ==========================================
+    subgraph LANE_ADMIN ["👔 LANE 1: AGENCY ADMIN (Commercials & MSA)"]
+        A_START(["([Start: Business Lead])"]):::nodeStart
+        A_CONTRACT["1. Negotiate MSA & Fee %\n(15-20% CTC, 90d Guarantee)"]:::nodeAdmin
+        A_DEC_CONTRACT{"MSA Signed?"}:::nodeDecision
+        A_END_LOST(["([End: Deal Lost])"]):::nodeEnd
+        A_ONBOARD["2. Onboard Client Profile\n(Entity, Contacts, Billing)"]:::nodeAdmin
+        A_ASSIGN["3. Assign Requirement\nto Lead Recruiter"]:::nodeAdmin
+        A_INV["4. Issue Placement Invoice\n(Commission + Tax)"]:::nodeAdmin
+        A_GUARANTEE{"90-Day Guarantee\nCompleted?"}:::nodeDecision
+        A_CLOSED(["([End: Placement Closed])"]):::nodeEnd
+    end
+
+    %% ==========================================
+    %% SWIMLANE 2: CORPORATE HR & CLIENT
+    %% ==========================================
+    subgraph LANE_CLIENT ["🏢 LANE 2: CORPORATE HR & CLIENT (Hiring Authority)"]
+        C_JOB_DEF["5. Define Job Requisition\n(4-6 yrs, Budget: 20 LPA, 5 Openings)"]:::nodeClient
+        C_REVIEW_SUB["6. Review Masked Candidate\n(Check 95% Match Score)"]:::nodeClient
+        C_DEC_SHORTLIST{"Profile\nShortlisted?"}:::nodeDecision
+        C_REJECT_SUB["Send Profile Rejection Reason"]:::nodeClient
+        C_SCHEDULE["7. Schedule Interview Rounds\n(R1: Tech, R2: Leadership)"]:::nodeClient
+        C_INTERVIEW["8. Conduct Technical Evaluation"]:::nodeClient
+        C_DEC_EVAL{"Interview\nScorecard?"}:::nodeDecision
+        C_REJECT_INT["Submit Rejection Scorecard"]:::nodeClient
+        C_OFFER_APP["9. Approve Final CTC Budget"]:::nodeClient
+    end
+
+    %% ==========================================
+    %% SWIMLANE 3: RECRUITER & AI ENGINE
+    %% ==========================================
+    subgraph LANE_RECRUITER ["🎯 LANE 3: RECRUITER & AI ENGINE (Operations)"]
+        R_RECEIVE["10. Receive Assigned Job Requirement"]:::nodeRecruiter
+        R_SOURCE["11. Multi-Channel Sourcing\n(LinkedIn, Portals, Referrals)"]:::nodeRecruiter
+        R_PARSER["12. Async AI Resume Parser\n(Injection Defense + Dedupe)"]:::nodeRecruiter
+        R_MATCH["13. Run 5-Factor Matching\n(Skills 50%, Exp 20%, Loc 10%, Notice 10%, Sal 10%)"]:::nodeRecruiter
+        R_DEC_MATCH{"Match Score\n>= 75%?"}:::nodeDecision
+        R_POOL["Retain in Talent Pool"]:::nodeRecruiter
+        R_MASK["14. Generate Masked Client CV\n(Hide Direct Contact Details)"]:::nodeRecruiter
+        R_COORD["15. Dispatch Calendar Invites\n& Candidate Prep Brief"]:::nodeRecruiter
+        R_OFFER_PREP["16. Formulate Offer Letter\n(Multi-Currency: INR/USD)"]:::nodeRecruiter
+        R_BGV["17. Initiate Background Verification\n(Employment, Criminal, Education)"]:::nodeRecruiter
+        R_DEC_BGV{"BGV Status\nVerified?"}:::nodeDecision
+        R_BGV_FLAG["Flag Candidate Risk"]:::nodeRecruiter
+    end
+
+    %% ==========================================
+    %% SWIMLANE 4: CANDIDATE
+    %% ==========================================
+    subgraph LANE_CANDIDATE ["🎓 LANE 4: CANDIDATE (Applicant & Talent)"]
+        K_CONSENT["18. Provide DPDP/GDPR Consent\n& Submit Profile"]:::nodeCandidate
+        K_ATTEND["19. Attend Technical Interviews"]:::nodeCandidate
+        K_RECEIVE_OFFER["20. Review Job Offer Letter"]:::nodeCandidate
+        K_DEC_OFFER{"Accept Offer?"}:::nodeDecision
+        K_COUNTER["Negotiate CTC / Notice"]:::nodeCandidate
+        K_SIGN["21. Sign Offer & Submit Docs\n(Download Verified ATS Resume)"]:::nodeCandidate
+        K_JOIN["22. Day 1 Joining & Onboarding"]:::nodeCandidate
+    end
+
+    %% ==========================================
+    %% PROCESS CONNECTIONS & HANDOFFS
+    %% ==========================================
+    A_START --> A_CONTRACT
+    A_CONTRACT --> A_DEC_CONTRACT
+    A_DEC_CONTRACT -- No --> A_END_LOST
+    A_DEC_CONTRACT -- Yes --> A_ONBOARD
+    A_ONBOARD --> C_JOB_DEF
+    C_JOB_DEF --> A_ASSIGN
+    A_ASSIGN --> R_RECEIVE
+
+    R_RECEIVE --> R_SOURCE
+    R_SOURCE --> K_CONSENT
+    K_CONSENT --> R_PARSER
+    R_PARSER --> R_MATCH
+    R_MATCH --> R_DEC_MATCH
+    R_DEC_MATCH -- No (<75%) --> R_POOL
+    R_DEC_MATCH -- Yes (>=75%) --> R_MASK
+
+    R_MASK --> C_REVIEW_SUB
+    C_REVIEW_SUB --> C_DEC_SHORTLIST
+    C_DEC_SHORTLIST -- Rejected --> C_REJECT_SUB
+    C_REJECT_SUB --> R_SOURCE
+    C_DEC_SHORTLIST -- Shortlisted --> C_SCHEDULE
+    C_SCHEDULE --> R_COORD
+    R_COORD --> K_ATTEND
+    K_ATTEND --> C_INTERVIEW
+    C_INTERVIEW --> C_DEC_EVAL
+    C_DEC_EVAL -- Rejected --> C_REJECT_INT
+    C_REJECT_INT --> R_SOURCE
+    C_DEC_EVAL -- Proceed --> C_OFFER_APP
+
+    C_OFFER_APP --> R_OFFER_PREP
+    R_OFFER_PREP --> K_RECEIVE_OFFER
+    K_RECEIVE_OFFER --> K_DEC_OFFER
+    K_DEC_OFFER -- Counter-Offer --> K_COUNTER
+    K_COUNTER --> R_OFFER_PREP
+    K_DEC_OFFER -- Accepted --> K_SIGN
+    K_SIGN --> R_BGV
+    R_BGV --> R_DEC_BGV
+    R_DEC_BGV -- Failed --> R_BGV_FLAG
+    R_DEC_BGV -- Clear --> K_JOIN
+
+    K_JOIN --> A_INV
+    A_INV --> A_GUARANTEE
+    A_GUARANTEE -- Early Replacement --> R_SOURCE
+    A_GUARANTEE -- 90 Days Completed --> A_CLOSED
+
+    %% ==========================================
+    %% CLASSES
+    %% ==========================================
+    classDef nodeStart fill:#1e293b,stroke:#e2e8f0,stroke-width:2px,color:#ffffff,font-weight:bold;
+    classDef nodeEnd fill:#0f172a,stroke:#ef4444,stroke-width:2px,color:#f87171,font-weight:bold;
+    classDef nodeDecision fill:#7c2d12,stroke:#f97316,stroke-width:2px,color:#ffedd5,font-weight:bold;
+    classDef nodeAdmin fill:#451a03,stroke:#d97706,stroke-width:2px,color:#fef3c7;
+    classDef nodeClient fill:#4c0519,stroke:#e11d48,stroke-width:2px,color:#ffe4e6;
+    classDef nodeRecruiter fill:#2e1065,stroke:#8b5cf6,stroke-width:2px,color:#ede9fe;
+    classDef nodeCandidate fill:#022c22,stroke:#10b981,stroke-width:2px,color:#d1fae5;
+    </pre>
+  </div>
+
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'dark',
+      flowchart: {
+        useMaxWidth: false,
+        htmlLabels: true,
+        curve: 'basis'
+      }
+    });
+  </script>
+</body>
+</html>
+

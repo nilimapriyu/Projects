@@ -1,0 +1,31 @@
+<section id="testimonials" class="testimonials-section">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-tag">Client Feedback</span>
+      <h2>Endorsements from Technical Stakeholders</h2>
+      <p>
+        Here is what enterprise directors and project managers say about engineering with Meet, Nilima, and the team.
+      </p>
+    </div>
+
+    <div class="testimonials-grid">
+      @for (test of testimonials; track test.id) {
+        <div class="testimonial-card">
+          <div class="rating-stars">
+            &#9733;&#9733;&#9733;&#9733;&#9733;
+          </div>
+          <blockquote class="quote-text">
+            "{{ test.quote }}"
+          </blockquote>
+          <div class="author-block">
+            <div class="avatar-circle">{{ test.avatarPlaceholder }}</div>
+            <div class="author-details">
+              <div class="author-name">{{ test.authorName }}</div>
+              <div class="author-role">{{ test.authorRole }} &bull; {{ test.companyName }}</div>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</section>

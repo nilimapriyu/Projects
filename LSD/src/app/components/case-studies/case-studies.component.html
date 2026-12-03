@@ -1,0 +1,49 @@
+<section id="case-studies" class="case-studies-section">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-tag">Production Track Record</span>
+      <h2>Real-World Enterprise Systems Delivered</h2>
+      <p>
+        Actual production systems engineered across Healthcare (HIPAA), Global Financial Reporting (Kafka), 
+        Industrial Automation, and High-Throughput E-Commerce.
+      </p>
+    </div>
+
+    <div class="case-grid">
+      @for (cs of caseStudies; track cs.id) {
+        <div class="case-card">
+          <div class="case-header">
+            <span class="badge badge-client">{{ cs.placeholderTag }}</span>
+            <span class="industry-badge">{{ cs.clientIndustry }}</span>
+          </div>
+          <h3>{{ cs.title }}</h3>
+          <div class="case-summary-block">
+            <strong>Challenge:</strong> {{ cs.summary }}
+          </div>
+          <div class="case-solution-block">
+            <strong>Architecture Solution:</strong> {{ cs.solution }}
+          </div>
+
+          <!-- Metric Results Strip -->
+          <div class="case-metrics">
+            @for (res of cs.results; track res.label) {
+              <div class="metric-item">
+                <div class="metric-value">{{ res.metric }}</div>
+                <div class="metric-label">{{ res.label }}</div>
+              </div>
+            }
+          </div>
+
+          <div class="case-footer">
+            <div class="case-tech-row">
+              @for (tech of cs.technologies; track tech) {
+                <span class="badge-tech">{{ tech }}</span>
+              }
+            </div>
+            <button class="case-btn" (click)="onSelect(cs)">View Details &rarr;</button>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</section>

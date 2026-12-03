@@ -1,0 +1,97 @@
+<aside class="announcement-bar" aria-label="Announcement">
+  <div class="container announcement-content">
+    <span class="announcement-pill">LSG Engineering</span>
+    <span class="announcement-text">
+      <strong>Local to Global (LSG)</strong> &mdash; 50% White &bull; 30% Gold &bull; 20% Black Enterprise Architecture
+    </span>
+    <a href="#contact" (click)="onLinkClick('contact')" class="announcement-link">Schedule Discovery Call &rarr;</a>
+  </div>
+</aside>
+
+<header class="navbar">
+  <div class="container nav-container">
+    <a href="#" class="brand-logo" (click)="onLinkClick('hero')">
+      <!-- Custom SVG Icon for Local to Global / LSG -->
+      <div class="logo-mark-wrap" [innerHTML]="safeLogo"></div>
+      <div class="logo-text">
+        <div class="brand-name-row">
+          <span class="company-name">{{ company.name }}</span>
+          <span class="short-badge">{{ company.shortName }}</span>
+        </div>
+        <span class="company-sub">Enterprise Cloud &amp; AI Systems</span>
+      </div>
+    </a>
+
+    <!-- Desktop Navigation Links -->
+    <nav class="nav-menu">
+      <a href="#tech-stack" (click)="onLinkClick('tech-stack')" class="nav-link">Tech Stack</a>
+      <a href="#services" (click)="onLinkClick('services')" class="nav-link">Services</a>
+      <a href="#team" (click)="onLinkClick('team')" class="nav-link">Founders</a>
+      <a href="#case-studies" (click)="onLinkClick('case-studies')" class="nav-link">Case Studies</a>
+      <a href="#process" (click)="onLinkClick('process')" class="nav-link">Process</a>
+      <a href="#testimonials" (click)="onLinkClick('testimonials')" class="nav-link">Reviews</a>
+      <a href="#contact" (click)="onLinkClick('contact')" class="nav-link">Contact</a>
+    </nav>
+
+    <!-- Action Buttons & Theme Change Switcher -->
+    <div class="nav-actions">
+      <!-- Theme Toggle Switch Button -->
+      <button 
+        class="theme-toggle-btn" 
+        (click)="onThemeClick()" 
+        [title]="currentTheme === 'light' ? 'Switch to Dark Mode' : 'Switch to Light Mode'"
+        aria-label="Toggle theme mode">
+        @if (currentTheme === 'light') {
+          <!-- Moon Icon for switching to dark -->
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
+          <span class="theme-text">Dark</span>
+        } @else {
+          <!-- Sun Icon for switching to light -->
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2"></path>
+            <path d="M12 20v2"></path>
+            <path d="m4.93 4.93 1.41 1.41"></path>
+            <path d="m17.66 17.66 1.41 1.41"></path>
+            <path d="M2 12h2"></path>
+            <path d="M20 12h2"></path>
+            <path d="m6.34 17.66-1.41 1.41"></path>
+            <path d="m19.07 4.93-1.41 1.41"></path>
+          </svg>
+          <span class="theme-text">Light</span>
+        }
+      </button>
+
+      <button class="btn btn-primary btn-sm" (click)="onQuoteClick()">Get Estimate</button>
+      
+      <!-- Mobile Menu Toggle -->
+      <button class="mobile-toggle" (click)="toggleMobileMenu()" aria-label="Toggle navigation menu">
+        <span class="bar" [class.open]="isMobileMenuOpen"></span>
+        <span class="bar" [class.open]="isMobileMenuOpen"></span>
+        <span class="bar" [class.open]="isMobileMenuOpen"></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Drawer -->
+  <div class="mobile-drawer" [class.active]="isMobileMenuOpen">
+    <div class="mobile-nav-links">
+      <div class="mobile-theme-bar">
+        <span>Current Mode: <strong>{{ currentTheme | uppercase }}</strong></span>
+        <button class="theme-toggle-btn" (click)="onThemeClick()">
+          Toggle Theme
+        </button>
+      </div>
+      <a href="#tech-stack" (click)="onLinkClick('tech-stack')">Tech Stack</a>
+      <a href="#services" (click)="onLinkClick('services')">Services</a>
+      <a href="#team" (click)="onLinkClick('team')">Founders &amp; Team</a>
+      <a href="#case-studies" (click)="onLinkClick('case-studies')">Case Studies</a>
+      <a href="#process" (click)="onLinkClick('process')">Development Process</a>
+      <a href="#testimonials" (click)="onLinkClick('testimonials')">Client Reviews</a>
+      <a href="#contact" (click)="onLinkClick('contact')">Contact &amp; Estimation</a>
+      <button class="btn btn-primary" (click)="onQuoteClick()">Start Your Project</button>
+    </div>
+  </div>
+</header>

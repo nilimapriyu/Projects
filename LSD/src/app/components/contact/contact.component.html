@@ -1,0 +1,215 @@
+<section id="contact" class="contact-section">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-tag">Direct Founder Collaboration</span>
+      <h2>Start Your Project with Our Lead Engineers &amp; Founders</h2>
+      <p>
+        Reach out directly to Meet Makvana, Nilima Patil, and Pallavi Kasture. We review technical specifications 
+        and respond with actionable architectural feedback within 24 business hours.
+      </p>
+    </div>
+
+    <div class="contact-layout">
+      <!-- Left: Direct Office & Founders Contact -->
+      <div class="company-info-card">
+        <h3>Founders &amp; Direct Contacts</h3>
+        <p class="company-intro">
+          Contact our founding leadership directly for software development, cloud consulting, or AI engineering:
+        </p>
+
+        <div class="founders-contact-list">
+          <div class="founder-card-item">
+            <div class="founder-badge">Meet Makvana</div>
+            <div class="founder-role-sub">Co-Founder &amp; Lead Full-Stack Architect (.NET &amp; Azure)</div>
+            <div class="founder-links">
+              <span>📧 Meet.m.dev9221&#64;gmail.com</span>
+              <span>📞 +91 63532 11906</span>
+            </div>
+          </div>
+
+          <div class="founder-card-item">
+            <div class="founder-badge">Nilima Patil</div>
+            <div class="founder-role-sub">Co-Founder &amp; Principal Software Engineer (.NET, Kafka &amp; Angular)</div>
+            <div class="founder-links">
+              <span>📧 nilima.patil.dev&#64;gmail.com</span>
+              <span>📞 +91 97278 98848</span>
+            </div>
+          </div>
+
+          <div class="founder-card-item">
+            <div class="founder-badge">Pallavi Kasture</div>
+            <div class="founder-role-sub">Co-Founder &amp; Principal AIML Engineer (Gen AI, LangGraph, RAG)</div>
+            <div class="founder-links">
+              <span>📧 pallavii.kasturee&#64;gmail.com</span>
+              <span>📞 +91 7666650879</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="info-items">
+          <div class="info-item">
+            <div class="info-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffbd59" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+              </svg>
+            </div>
+            <div class="info-text">
+              <span class="info-label">Engineering Hub Address:</span>
+              <span class="info-val">{{ company.address }}</span>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <div class="info-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffbd59" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+            </div>
+            <div class="info-text">
+              <span class="info-label">Active Working Hours:</span>
+              <span class="info-val">{{ company.workingHours }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="tech-availability">
+          <h4>Immediate Squad Availability:</h4>
+          <div class="avail-pills">
+            <span class="avail-badge"><span class="green-indicator"></span> .NET Core 8/9 &amp; C# Architects</span>
+            <span class="avail-badge"><span class="green-indicator"></span> Generative AI, LangGraph &amp; RAG Engineers</span>
+            <span class="avail-badge"><span class="green-indicator"></span> Angular 17/18 &amp; React Leads</span>
+            <span class="avail-badge"><span class="green-indicator"></span> Apache Kafka &amp; Event Streaming</span>
+            <span class="avail-badge"><span class="green-indicator"></span> Azure Functions &amp; Cloud Migration</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Interactive Project Inquiry Form -->
+      <div class="inquiry-form-card">
+        @if (isSubmitted) {
+          <div class="form-success-banner">
+            <div class="success-icon">&#10003;</div>
+            <h3>Thank You for Reaching Out!</h3>
+            <p>
+              Your project requirements have been routed directly to founders <strong>Meet Makvana</strong>, <strong>Nilima Patil</strong>, and <strong>Pallavi Kasture</strong>.
+              We will review your requirements and reply with an architectural proposal within 24 hours.
+            </p>
+            <button class="btn btn-secondary btn-sm" (click)="reset()">Submit Another Inquiry</button>
+          </div>
+        } @else {
+          <form #contactForm="ngForm" (ngSubmit)="submitForm(contactForm)">
+            <h3>Request Technical Scope &amp; Estimation</h3>
+            <p class="form-subtitle">Share your goals below for a detailed feasibility review by our founding team.</p>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="fullName">Your Full Name *</label>
+                <input 
+                  type="text" 
+                  id="fullName" 
+                  name="fullName" 
+                  [(ngModel)]="formModel.fullName" 
+                  #nameField="ngModel" 
+                  required 
+                  placeholder="e.g. David Miller"
+                  class="form-control" />
+                @if (nameField.invalid && (nameField.dirty || nameField.touched)) {
+                  <span class="field-error">Please enter your name.</span>
+                }
+              </div>
+
+              <div class="form-group">
+                <label for="email">Work Email *</label>
+                <input 
+                  type="email" 
+                  id="email" 
+                  name="email" 
+                  [(ngModel)]="formModel.email" 
+                  #emailField="ngModel" 
+                  required 
+                  email
+                  placeholder="david@company.com" 
+                  class="form-control" />
+                @if (emailField.invalid && (emailField.dirty || emailField.touched)) {
+                  <span class="field-error">Please enter a valid email.</span>
+                }
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="company">Company / Client</label>
+                <input 
+                  type="text" 
+                  id="company" 
+                  name="company" 
+                  [(ngModel)]="formModel.company" 
+                  placeholder="e.g. Healthcare Corp / AI Startup" 
+                  class="form-control" />
+              </div>
+
+              <div class="form-group">
+                <label for="scope">Project Scope</label>
+                <select id="scope" name="projectScope" [(ngModel)]="formModel.projectScope" class="form-control">
+                  <option value="Generative AI & LLM RAG">Generative AI, LangGraph &amp; RAG Agent Systems</option>
+                  <option value="New Custom Application">New .NET &amp; Angular/React Web App</option>
+                  <option value="Legacy Modernization">Legacy Modernization to Angular 18 / .NET 9</option>
+                  <option value="Azure Cloud & Microservices">Azure Cloud Migration &amp; Microservices</option>
+                  <option value="Kafka & Real-Time Reporting">Kafka Streaming &amp; Real-time Dashboards</option>
+                  <option value="Dedicated Engineering Squad">Dedicated Full-Stack Developer</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="group-label">Target Technologies (Check all that apply):</label>
+              <div class="tech-checkbox-grid">
+                <label class="checkbox-pill">
+                  <input type="checkbox" name="dotnet" [(ngModel)]="formModel.technologies.dotnet">
+                  <span>.NET Core / C#</span>
+                </label>
+                <label class="checkbox-pill">
+                  <input type="checkbox" name="python" [(ngModel)]="formModel.technologies.python">
+                  <span>Python &amp; Gen AI</span>
+                </label>
+                <label class="checkbox-pill">
+                  <input type="checkbox" name="react" [(ngModel)]="formModel.technologies.react">
+                  <span>React / Next.js</span>
+                </label>
+                <label class="checkbox-pill">
+                  <input type="checkbox" name="angular" [(ngModel)]="formModel.technologies.angular">
+                  <span>Angular 18</span>
+                </label>
+                <label class="checkbox-pill">
+                  <input type="checkbox" name="azure" [(ngModel)]="formModel.technologies.azure">
+                  <span>Microsoft Azure</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="message">Project Description &amp; Performance Objectives</label>
+              <textarea 
+                id="message" 
+                name="message" 
+                [(ngModel)]="formModel.message" 
+                rows="4" 
+                placeholder="Describe your current system, AI/ML requirements, performance targets, or timeline..."
+                class="form-control"></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary submit-btn" [disabled]="contactForm.invalid || isSubmitting">
+              @if (isSubmitting) {
+                <span>Transmitting Project Scope...</span>
+              } @else {
+                <span>Send Technical Inquiry &rarr;</span>
+              }
+            </button>
+          </form>
+        }
+      </div>
+    </div>
+  </div>
+</section>

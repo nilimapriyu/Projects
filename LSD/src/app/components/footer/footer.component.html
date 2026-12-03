@@ -1,0 +1,89 @@
+<footer class="site-footer">
+  <div class="container footer-container">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div class="brand-logo">
+          <div class="logo-mark-wrap" [innerHTML]="safeLogo"></div>
+          <div class="logo-text">
+            <span class="company-name">{{ company.name }}</span>
+            <span class="short-badge">{{ company.shortName }}</span>
+          </div>
+        </div>
+        <p class="footer-about">
+          {{ company.tagline }}. Founded by <strong>Meet Makvana</strong>, <strong>Nilima Patil</strong> &amp; <strong>Pallavi Kasture</strong>. 
+          Enterprise engineering partner taking local software architectures to global scale with .NET, Python, Generative AI, React, Angular &amp; Azure.
+        </p>
+        <div class="social-links">
+          <a [href]="company.socialLinks.github" target="_blank" rel="noopener" class="social-icon" title="GitHub">
+            <span class="placeholder-tag">GitHub</span>
+          </a>
+          <a [href]="company.socialLinks.linkedin" target="_blank" rel="noopener" class="social-icon" title="LinkedIn">
+            <span class="placeholder-tag">LinkedIn</span>
+          </a>
+          <a [href]="company.socialLinks.twitter" target="_blank" rel="noopener" class="social-icon" title="Twitter">
+            <span class="placeholder-tag">Twitter</span>
+          </a>
+          <a [href]="company.socialLinks.azureMarketplace" target="_blank" rel="noopener" class="social-icon" title="Azure Marketplace">
+            <span class="placeholder-tag">Azure Marketplace</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="footer-links-col">
+        <h4>Core Tech Disciplines</h4>
+        <ul>
+          <li><a href="#tech-stack" (click)="onNavigate('tech-stack')">.NET Core 8/9 &amp; C#</a></li>
+          <li><a href="#tech-stack" (click)="onNavigate('tech-stack')">Generative AI, LangGraph &amp; RAG</a></li>
+          <li><a href="#tech-stack" (click)="onNavigate('tech-stack')">Python &amp; FastAPI Services</a></li>
+          <li><a href="#tech-stack" (click)="onNavigate('tech-stack')">React &amp; Next.js Portals</a></li>
+          <li><a href="#tech-stack" (click)="onNavigate('tech-stack')">Angular 18 Enterprise SPAs</a></li>
+          <li><a href="#tech-stack" (click)="onNavigate('tech-stack')">Microsoft Azure &amp; Serverless</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-links-col">
+        <h4>Engineering Capabilities</h4>
+        <ul>
+          <li><a href="#services" (click)="onNavigate('services')">Agentic AI &amp; Vector Databases</a></li>
+          <li><a href="#services" (click)="onNavigate('services')">Microservices &amp; Apache Kafka</a></li>
+          <li><a href="#services" (click)="onNavigate('services')">HIPAA Healthcare Systems</a></li>
+          <li><a href="#services" (click)="onNavigate('services')">Legacy Angular Upgrades</a></li>
+          <li><a href="#services" (click)="onNavigate('services')">Azure DevOps &amp; CI/CD</a></li>
+          <li><a href="#team" (click)="onNavigate('team')">Meet The Founders</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-links-col">
+        <h4>Founders &amp; Owners Direct Contact</h4>
+        <div class="footer-contact-details">
+          <div class="owner-contact-block">
+            <p><strong>Meet Makvana:</strong></p>
+            <p><span class="contact-code">Meet.m.dev9221&#64;gmail.com</span> | <span class="contact-code">+91 63532 11906</span></p>
+          </div>
+          <div class="owner-contact-block">
+            <p><strong>Nilima Patil:</strong></p>
+            <p><span class="contact-code">nilima.patil.dev&#64;gmail.com</span> | <span class="contact-code">+91 97278 98848</span></p>
+          </div>
+          <div class="owner-contact-block">
+            <p><strong>Pallavi Kasture:</strong></p>
+            <p><span class="contact-code">pallavii.kasturee&#64;gmail.com</span> | <span class="contact-code">+91 7666650879</span></p>
+          </div>
+          <p class="loc-text">{{ company.address }}</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="copyright">
+        &copy; 2026 <strong>{{ company.name }} ({{ company.shortName }})</strong>. All rights reserved.
+      </div>
+      <div class="footer-legal">
+        <a href="#contact" class="legal-link">Privacy Policy</a>
+        <span class="divider">&bull;</span>
+        <a href="#contact" class="legal-link">Terms of Service</a>
+        <span class="divider">&bull;</span>
+        <a href="#contact" class="legal-link">Security Governance</a>
+      </div>
+    </div>
+  </div>
+</footer>
