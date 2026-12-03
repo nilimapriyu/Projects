@@ -21,6 +21,19 @@ node_modules/
 dist/
 out-tsc/
 bazel-out/
-EOF
-BE/obj/
-BE/bin/
+# Logs
+Logs/
+BE/Logs/
+
+# Temporary and device files
+.local/
+BE/.local/
+Library/
+
+# Python virtual environment and caches
+AI/venv/
+venv/
+__pycache__/
+*.pyc
+.env
+

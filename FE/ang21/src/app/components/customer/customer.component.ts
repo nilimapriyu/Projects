@@ -13,6 +13,8 @@ import { Order } from '../../models/order.model';
 import { DetailModalComponent, ModalField } from '../shared/detail-modal/detail-modal.component';
 import { NavbarComponent } from '../shared/navbar/navbar.component';
 import { DatePickerComponent } from '../shared/date-picker/date-picker.component';
+import { AiService } from '../../services/ai.service';
+import { SmartSearchRecommendation } from '../../models/ai.model';
 
 @Component({
   selector: 'app-customer',
@@ -26,6 +28,7 @@ export class CustomerComponent implements OnInit {
   private menuService = inject(MenuService);
   private orderService = inject(OrderService);
   private authService = inject(AuthService);
+  private aiService = inject(AiService);
 
   public restaurants: Restaurant[] = [];
   public selectedRestaurant: Restaurant | null = null;
@@ -33,6 +36,14 @@ export class CustomerComponent implements OnInit {
   public myOrders: Order[] = [];
   public selectedStatus: string = '';
   public currentUserName = '';
+
+  // AI Assistant Properties
+  public aiQuery: string = '';
+  public isAiSearching: boolean = false;
+  public aiRecommendations: SmartSearchRecommendation[] = [];
+  public aiSearchPerformed: boolean = false;
+  public aiEta: number | null = null;
+  public isAiEtaLoading: boolean = false;
 
   public cart: Array<{ item: MenuItem; quantity: number }> = [];
   public deliveryAddress = '';
@@ -231,6 +242,48 @@ export class CustomerComponent implements OnInit {
     });
   }
 
+  public onAiSearch(): void {
+    if (!this.aiQuery.trim()) {
+      return;
+    }
+    this.isAiSearching = true;
+    this.aiSearchPerformed = true;
+    this.aiService.smartSearch(this.aiQuery.trim()).subscribe({
+      next: (res) => {
+        this.aiRecommendations = res.recommendations;
+        this.isAiSearching = false;
+      },
+      error: (err) => {
+        console.error('AI smart search failed', err);
+        this.isAiSearching = false;
+      }
+    });
+  }
+
+  public clearAiSearch(): void {
+    this.aiQuery = '';
+    this.aiRecommendations = [];
+    this.aiSearchPerformed = false;
+  }
+
+  public updateEtaPrediction(): void {
+    if (this.cart.length === 0) {
+      this.aiEta = null;
+      return;
+    }
+    const totalItems = this.cart.reduce((sum, entry) => sum + entry.quantity, 0);
+    this.isAiEtaLoading = true;
+    this.aiService.predictEta({ distance_km: 4.5, item_count: totalItems }).subscribe({
+      next: (res) => {
+        this.aiEta = res.estimated_minutes;
+        this.isAiEtaLoading = false;
+      },
+      error: () => {
+        this.isAiEtaLoading = false;
+      }
+    });
+  }
+
   public addToCart(item: MenuItem): void {
     const existing = this.cart.find(c => c.item.id === item.id);
     if (existing) {
@@ -239,6 +292,7 @@ export class CustomerComponent implements OnInit {
       this.cart.push({ item, quantity: 1 });
     }
     this.showCart = true;
+    this.updateEtaPrediction();
   }
 
   public removeFromCart(itemId: string): void {
@@ -250,6 +304,7 @@ export class CustomerComponent implements OnInit {
         this.cart.splice(idx, 1);
       }
     }
+    this.updateEtaPrediction();
   }
 
   public getCartTotal(): number {

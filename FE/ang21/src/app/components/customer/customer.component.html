@@ -3,6 +3,57 @@
   <app-navbar roleTitle="Customer"></app-navbar>
 
   <main class="dashboard-body">
+    <!-- ✨ AI Smart Craving Assistant Banner -->
+    <div class="ai-search-banner">
+      <div class="ai-search-header">
+        <div class="ai-title-row">
+          <span class="ai-sparkle">✨</span>
+          <h3 class="ai-banner-title">Zwigy AI Craving Assistant</h3>
+        </div>
+        <p class="ai-subtitle">Tell us what you crave in plain English (e.g. <em>"Spicy paneer starters"</em>, <em>"Healthy high protein salad under ₹300"</em>, <em>"Sweet dessert"</em>)</p>
+      </div>
+
+      <div class="ai-input-group">
+        <input 
+          type="text" 
+          [(ngModel)]="aiQuery" 
+          (keyup.enter)="onAiSearch()"
+          placeholder="What are you craving today? Ask AI..." 
+          class="ai-search-input"
+        />
+        <button class="ai-search-btn" (click)="onAiSearch()" [disabled]="isAiSearching">
+          <span *ngIf="!isAiSearching">🔍 Ask AI</span>
+          <span *ngIf="isAiSearching">Thinking...</span>
+        </button>
+        <button *ngIf="aiSearchPerformed" class="ai-clear-btn" (click)="clearAiSearch()">✕ Clear</button>
+      </div>
+
+      <!-- AI Recommended Results Cards -->
+      <div *ngIf="aiSearchPerformed" class="ai-results-container">
+        <h4 class="ai-results-heading" *ngIf="aiRecommendations.length > 0">
+          🎯 AI Recommendations ({{ aiRecommendations.length }} matches)
+        </h4>
+
+        <div class="ai-cards-grid" *ngIf="aiRecommendations.length > 0">
+          <div *ngFor="let rec of aiRecommendations" class="ai-dish-card">
+            <div class="ai-card-header">
+              <span class="ai-match-badge">🔥 {{ rec.match_score }}% Match</span>
+              <span class="ai-dish-price">₹{{ rec.price | number:'1.2-2' }}</span>
+            </div>
+            <h4 class="ai-dish-title">{{ rec.name }}</h4>
+            <p class="ai-dish-restaurant" *ngIf="rec.restaurant_name">📍 {{ rec.restaurant_name }}</p>
+            <div class="ai-reason-pill">
+              💡 {{ rec.reason }}
+            </div>
+          </div>
+        </div>
+
+        <div *ngIf="aiRecommendations.length === 0 && !isAiSearching" class="ai-empty-matches">
+          No matching dishes found for your craving. Try a different search!
+        </div>
+      </div>
+    </div>
+
     <div *ngIf="!selectedRestaurant">
       <h2 class="page-title">Explore Restaurants</h2>
 
@@ -97,6 +148,15 @@
                 <button class="qty-btn" (click)="addToCart(entry.item)">+</button>
               </div>
               <span class="item-subtotal">₹{{ entry.item.price * entry.quantity | number:'1.2-2' }}</span>
+            </div>
+          </div>
+
+          <!-- ⚡ AI Predicted Delivery Time (ETA) -->
+          <div class="ai-eta-badge" *ngIf="aiEta">
+            <span class="eta-icon">⚡</span>
+            <div class="eta-content">
+              <span class="eta-title">AI Estimated Delivery: <strong>~{{ aiEta }} mins</strong></span>
+              <small class="eta-note">Predicted dynamically using kitchen prep & distance</small>
             </div>
           </div>
 

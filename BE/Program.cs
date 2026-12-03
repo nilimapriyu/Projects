@@ -58,6 +58,14 @@ builder.Services.AddScoped<IExportStrategy, RidersExportStrategy>();
 builder.Services.AddScoped<IExportStrategy, RestaurantsExportStrategy>();
 builder.Services.AddScoped<IExportStrategy, OrdersExportStrategy>();
 
+// Register AI Microservice HttpClient
+var aiServiceUrl = builder.Configuration["AiService:BaseUrl"] ?? "http://localhost:8000";
+builder.Services.AddHttpClient<IAiService, AiService>(client =>
+{
+    client.BaseAddress = new Uri(aiServiceUrl);
+    client.Timeout = TimeSpan.FromSeconds(15);
+});
+
 // Configure JWT Authentication
 var jwtSettings = builder.Configuration.GetSection("Jwt");
 var secretKey = jwtSettings["Key"] ?? throw new InvalidOperationException("JWT Secret Key is missing in appsettings.json");

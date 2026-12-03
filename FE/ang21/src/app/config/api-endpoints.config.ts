@@ -10,6 +10,7 @@ export const API_CONFIG = {
     menu: '/menu',
     orders: '/orders',
     uploads: '/uploads',
-    export: '/export'
+    export: '/export',
+    ai: '/ai'
   }
 };
