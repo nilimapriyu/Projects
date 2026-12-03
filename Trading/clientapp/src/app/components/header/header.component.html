@@ -1,0 +1,92 @@
+<header class="cockpit-header">
+  <div class="brand">
+    <div class="pulse-indicator" [class.connected]="isConnected" [title]="isConnected ? 'SignalR Live Streaming Connected' : 'Connecting to TradePulse SignalR...'"></div>
+    <span class="brand-title">TradePulse <span class="brand-ai">AI</span></span>
+    <span class="market-tag">NSE / BSE</span>
+
+    <div class="market-status-pill" [class.open]="status?.isMarketOpen" [class.closed]="!status?.isMarketOpen" [title]="status?.marketStatusText || ''">
+      <span class="status-dot"></span>
+      <span class="status-text">{{ status?.isMarketOpen ? 'NSE LIVE' : 'NSE CLOSED' }}</span>
+    </div>
+  </div>
+
+  <div class="metrics-bar">
+    <div class="metric-item global-env-metric">
+      <span class="m-label">GLOBAL ENVIRONMENT</span>
+      <div class="header-mode-toggle-segmented" title="Switch Global Trading Environment across all tabs and features">
+        <button 
+          type="button" 
+          class="seg-mode-btn btn-test-mode" 
+          [class.active]="status?.mode !== TradingMode.AngelOne"
+          (click)="onToggleMode(TradingMode.Paper)">
+          <span class="seg-icon">🧪</span>
+          <span class="seg-text">TEST (PAPER)</span>
+        </button>
+        <button 
+          type="button" 
+          class="seg-mode-btn btn-live-mode" 
+          [class.active]="status?.mode === TradingMode.AngelOne"
+          (click)="onToggleMode(TradingMode.AngelOne)">
+          <span class="seg-icon">🔴</span>
+          <span class="seg-text">LIVE MONEY</span>
+        </button>
+      </div>
+    </div>
+    <div class="metric-item">
+      <span class="m-label">BALANCE</span>
+      <span class="m-val mono">₹{{ status?.totalBalance | number:'1.2-2' }}</span>
+    </div>
+    <div class="metric-item">
+      <span class="m-label">DAY P&L</span>
+      <span class="m-val mono" [class.green]="(status?.dayPnL ?? 0) >= 0" [class.red]="(status?.dayPnL ?? 0) < 0">
+        {{ (status?.dayPnL ?? 0) >= 0 ? '+' : '' }}₹{{ status?.dayPnL | number:'1.2-2' }}
+      </span>
+    </div>
+    <div class="metric-item">
+      <span class="m-label">POSITIONS</span>
+      <span class="m-val mono">{{ status?.activePositionsCount ?? 0 }}</span>
+    </div>
+    <div class="metric-item highlight-metric" (click)="onOpenSettings()" style="cursor: pointer;" title="Click to adjust strict Money Limit">
+      <span class="m-label">MONEY LIMIT</span>
+      <span class="m-val mono yellow">₹{{ (status?.maxTotalCapitalLimit ?? 100000) | number:'1.0-0' }}</span>
+    </div>
+    <div class="metric-item">
+      <span class="m-label">WIN RATE</span>
+      <span class="m-val mono">{{ status?.winRate ?? 0 }}%</span>
+    </div>
+  </div>
+
+  <div class="controls-bar">
+    <!-- AI Copilot Button -->
+    <button class="btn-ai-copilot" (click)="onOpenAiCopilot()" title="Open Interactive AI Copilot & Market Stance">
+      <span class="ai-sparkle">✨</span>
+      <span class="ai-btn-text">🤖 AI COPILOT</span>
+      <span class="ai-live-tag">LIVE</span>
+    </button>
+
+    <!-- Theme Toggle Switcher -->
+    <button class="btn-theme-toggle" (click)="toggleTheme()" [title]="isDarkMode ? 'Switch to Light Theme' : 'Switch to Dark Theme'">
+      <span class="theme-icon">{{ isDarkMode ? '🌙' : '☀️' }}</span>
+      <span class="theme-text">{{ isDarkMode ? 'Dark' : 'Light' }}</span>
+    </button>
+
+    <button class="btn-toggle" [class.running]="status?.isActive" (click)="onToggleBot()">
+      {{ status?.isActive ? '⏹ PAUSE BOT' : '▶ START BOT' }}
+    </button>
+
+    <button class="btn-panic" (click)="onSquareOffAll()">
+      ⚠ SQUARE OFF ALL
+    </button>
+
+    <!-- App Documentation & Architecture Manual Button -->
+    <button class="btn-docs" (click)="onOpenDocs()" title="Open Complete Documentation & Download Word/PDF Manual with Diagrams">
+      <span class="docs-icon">📖</span>
+      <span class="docs-btn-text">DOCS</span>
+      <span class="docs-badge">PDF/DOC</span>
+    </button>
+
+    <button class="btn-settings" (click)="onOpenSettings()">
+      ⚙ SETTINGS
+    </button>
+  </div>
+</header>

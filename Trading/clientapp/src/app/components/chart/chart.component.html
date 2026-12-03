@@ -1,0 +1,117 @@
+<div class="chart-panel">
+  <!-- Chart Top Header -->
+  <div class="chart-header">
+    <div class="symbol-info">
+      <span class="tv-source-badge">
+        <svg class="tv-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+        TRADINGVIEW CHART
+      </span>
+      <span class="sym-name">{{ symbol }}</span>
+      <span class="sym-exchange">{{ isFno ? 'NFO DERIVATIVES' : (exchange + ' EQ') }}</span>
+      
+      <!-- Quick Exchange Switcher Button inside Chart Header -->
+      <button *ngIf="!isFno" 
+              type="button" 
+              class="chart-header-ex-toggle" 
+              (click)="toggleExchange()" 
+              [title]="'Click to switch stock to ' + (exchange === 'NSE' ? 'BSE' : 'NSE')">
+        <span class="ex-curr-tag">🏛️ {{ exchange }}</span>
+        <span class="swap-arrow">⇄</span>
+        <span class="switch-to-txt">Switch to {{ exchange === 'NSE' ? 'BSE' : 'NSE' }}</span>
+      </button>
+
+      <span class="sym-price mono" *ngIf="quote">₹{{ quote.lastPrice | number:'1.2-2' }}</span>
+      <span class="sym-change mono" *ngIf="quote" [class.green]="quote.change >= 0" [class.red]="quote.change < 0">
+        {{ quote.change >= 0 ? '+' : '' }}₹{{ quote.change | number:'1.2-2' }} ({{ quote.changePercent }}%)
+      </span>
+    </div>
+
+    <div class="chart-actions">
+      <!-- Timeframe Buttons -->
+      <div class="interval-selector">
+        <button [class.active]="activeInterval === '1m'" (click)="setInterval('1m')">1m</button>
+        <button [class.active]="activeInterval === '5m'" (click)="setInterval('5m')">5m</button>
+        <button [class.active]="activeInterval === '15m'" (click)="setInterval('15m')">15m</button>
+        <button [class.active]="activeInterval === '1h'" (click)="setInterval('1h')">1h</button>
+        <button [class.active]="activeInterval === '1d'" (click)="setInterval('1d')">1D</button>
+      </div>
+
+      <!-- Quick Zoom to Current Day Button -->
+      <button type="button" class="btn-zoom-today" (click)="resetZoomToToday()" title="Zoom directly to Current Day trading session (pan left to view full 1 month history)">
+        🎯 Today
+      </button>
+
+      <!-- Signals Overlay Toggle -->
+      <button class="btn-toggle-signals" [class.active]="showSignalsOverlay" (click)="toggleSignalsOverlay()" title="Toggle Buy/Sell AI Suggestions on chart">
+        🔔 Signals: {{ showSignalsOverlay ? 'ON' : 'OFF' }}
+      </button>
+
+      <!-- Real-Time Feed Pill -->
+      <div class="guarantee-pill">
+        <span class="green-live-dot"></span>
+        100% Real Exchange Feed
+      </div>
+
+      <!-- Direct TradingView.com Verification Link -->
+      <a [href]="tradingViewUrl" target="_blank" rel="noopener noreferrer" class="tv-external-link" title="Verify live chart on official TradingView.com">
+        TradingView ↗
+      </a>
+    </div>
+  </div>
+
+  <!-- AI BUY / SELL SUGGESTION RIBBON (ON TOP OF CHART) -->
+  <div *ngIf="showBuySellSuggestions && showSignalsOverlay && aiSuggestion" 
+       class="chart-ai-banner" 
+       [ngClass]="aiSuggestion.action === 'BUY' ? 'banner-buy' : (aiSuggestion.action === 'SELL' ? 'banner-sell' : 'banner-hold')">
+    <div class="banner-badge">
+      <span class="pulse-indicator"></span>
+      <span class="action-text">
+        {{ aiSuggestion.action === 'BUY' ? (isFno ? (optionType === 'PE' ? '🚀 SUGGESTION: BUY PUT (PE)' : '🚀 SUGGESTION: BUY CALL (CE)') : '🚀 SUGGESTION: BUY') : (aiSuggestion.action === 'SELL' ? '🔻 SUGGESTION: SELL / EXIT' : '⏸️ SUGGESTION: HOLD') }}
+      </span>
+      <span class="conf-pill">{{ aiSuggestion.confidence }}% AI Confidence</span>
+    </div>
+
+    <div class="banner-levels">
+      <div class="level-chip entry">
+        <span class="lbl">SUGGESTED ENTRY:</span>
+        <strong class="val mono">₹{{ aiSuggestion.entryPrice | number:'1.2-2' }}</strong>
+      </div>
+      <div class="level-chip tgt">
+        <span class="lbl">TARGET (+{{ aiSuggestion.targetPercent }}%):</span>
+        <strong class="val mono green">₹{{ aiSuggestion.targetPrice | number:'1.2-2' }}</strong>
+      </div>
+      <div class="level-chip sl">
+        <span class="lbl">5% STOP LOSS (-{{ aiSuggestion.stopLossPercent }}%):</span>
+        <strong class="val mono red">₹{{ aiSuggestion.stopLossPrice | number:'1.2-2' }}</strong>
+      </div>
+      <div class="level-chip rr">
+        <span class="lbl">R:R:</span>
+        <strong class="val mono">{{ aiSuggestion.riskReward }}</strong>
+      </div>
+    </div>
+
+    <div class="banner-btn-group">
+      <button *ngIf="aiSuggestion.action === 'BUY'" class="btn-chart-trade buy" (click)="onExecuteTrade('BUY')" title="One-Click Buy Order">
+        ⚡ BUY NOW (₹{{ aiSuggestion.entryPrice | number:'1.2-2' }})
+      </button>
+      <button *ngIf="aiSuggestion.action === 'SELL'" class="btn-chart-trade sell" (click)="onExecuteTrade('SELL')" title="One-Click Sell Order">
+        🔻 SELL NOW (₹{{ aiSuggestion.entryPrice | number:'1.2-2' }})
+      </button>
+    </div>
+  </div>
+
+  <!-- Rationale & Candlestick Markers Legend Bar -->
+  <div *ngIf="showBuySellSuggestions && showSignalsOverlay && aiSuggestion" class="chart-rationale-row">
+    <span class="rationale-text">💡 <strong>AI Technical Rationale:</strong> {{ aiSuggestion.rationale }}</span>
+    <span class="markers-badge">📌 Candlestick signals: 🟢 <strong>BUY (▲)</strong> & 🔴 <strong>SELL (▼)</strong></span>
+  </div>
+
+  <!-- Floating Infinite Scroll Loading Badge -->
+  <div *ngIf="isLoadingOlderData" class="loading-older-indicator">
+    <span class="spinner-mini"></span>
+    <span>Loading older historical candles (scroll back)...</span>
+  </div>
+
+  <!-- Main Chart Canvas -->
+  <div class="chart-canvas-wrapper" #chartContainer></div>
+</div>

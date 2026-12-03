@@ -1,0 +1,214 @@
+<div class="ai-copilot-backdrop" *ngIf="isOpen" (click)="onClose()">
+  <aside class="ai-copilot-drawer" (click)="$event.stopPropagation()">
+    <!-- Drawer Top Header -->
+    <header class="copilot-header">
+      <div class="header-left">
+        <div class="ai-avatar-icon">
+          <span class="sparkle">✨</span>
+          <span class="bot-icon">🤖</span>
+        </div>
+        <div class="header-titles">
+          <div class="title-row">
+            <h2 class="copilot-title">TradePulse <span class="ai-badge-text">AI COPILOT</span></h2>
+            <span class="live-dot-pulse" title="Connected to Real Exchange Intelligence"></span>
+          </div>
+          <p class="copilot-subtitle">Real-Time Market Position & Auto-Risk Trade Guardian</p>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <div class="mode-badge" [class.live]="tradingMode === 'LIVE'">
+          {{ tradingMode === 'LIVE' ? '🔴 LIVE MONEY' : '🧪 TEST MODE' }}
+        </div>
+        <button type="button" class="btn-close-drawer" (click)="onClose()" title="Close AI Copilot (Esc)">✕</button>
+      </div>
+    </header>
+
+    <!-- SECTION 1: TODAY'S MARKET POSITION & STANCE BANNER -->
+    <section class="market-stance-card" *ngIf="marketOutlook">
+      <div class="stance-header">
+        <div class="stance-badge-wrap">
+          <span class="stance-pill" 
+                [class.bullish]="marketOutlook.marketStance === 'BULLISH'"
+                [class.bearish]="marketOutlook.marketStance === 'BEARISH'"
+                [class.bypass]="marketOutlook.marketStance === 'BYPASS'">
+            {{ marketOutlook.marketStance === 'BULLISH' ? '🟢 BULLISH STANCE' : (marketOutlook.marketStance === 'BEARISH' ? '🔴 BEARISH STANCE' : '🟡 BYPASS / RANGEBOUND (SIDEWAYS)') }}
+          </span>
+          <span class="confidence-tag">{{ marketOutlook.stanceConfidence }}% AI Confidence</span>
+        </div>
+        <span class="session-status">{{ marketOutlook.marketStatusText }}</span>
+      </div>
+
+      <!-- Live Indices Snapshot -->
+      <div class="indices-grid">
+        <div class="index-box">
+          <span class="idx-name">NIFTY 50</span>
+          <span class="idx-val mono">₹{{ marketOutlook.niftyPrice | number:'1.2-2' }}</span>
+          <span class="idx-chg mono" [class.green]="marketOutlook.niftyChangePercent >= 0" [class.red]="marketOutlook.niftyChangePercent < 0">
+            {{ marketOutlook.niftyChangePercent >= 0 ? '+' : '' }}{{ marketOutlook.niftyChangePercent | number:'1.2-2' }}%
+          </span>
+        </div>
+        <div class="index-box">
+          <span class="idx-name">BANK NIFTY</span>
+          <span class="idx-val mono">₹{{ marketOutlook.bankNiftyPrice | number:'1.2-2' }}</span>
+          <span class="idx-chg mono" [class.green]="marketOutlook.bankNiftyChangePercent >= 0" [class.red]="marketOutlook.bankNiftyChangePercent < 0">
+            {{ marketOutlook.bankNiftyChangePercent >= 0 ? '+' : '' }}{{ marketOutlook.bankNiftyChangePercent | number:'1.2-2' }}%
+          </span>
+        </div>
+        <div class="index-box">
+          <span class="idx-name">INDIA VIX</span>
+          <span class="idx-val mono">{{ marketOutlook.indiaVix | number:'1.1-1' }}</span>
+          <span class="idx-badge" [class.low]="marketOutlook.vixRiskLevel === 'LOW'">{{ marketOutlook.vixRiskLevel }} VOLATILITY</span>
+        </div>
+        <div class="index-box">
+          <span class="idx-name">PCR RATIO</span>
+          <span class="idx-val mono">{{ marketOutlook.pcrRatio | number:'1.2-2' }}</span>
+          <span class="idx-chg green" *ngIf="marketOutlook.pcrRatio >= 1.0">Bullish Put Support</span>
+          <span class="idx-chg red" *ngIf="marketOutlook.pcrRatio < 1.0">Call Wall Resistance</span>
+        </div>
+      </div>
+
+      <!-- AI Stance Summary & Recommendation -->
+      <div class="stance-summary-block">
+        <p class="summary-txt">{{ marketOutlook.stanceSummary }}</p>
+        <div class="recom-line">
+          <span class="recom-icon">💡</span>
+          <span class="recom-txt"><strong>Key Stance:</strong> {{ marketOutlook.keyRecommendation }}</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: CONTEXT-AWARE LIVE TRADE ALERT CARD -->
+    <section class="context-alert-card" *ngIf="contextAlert">
+      <div class="alert-top-row">
+        <div class="alert-tag-group">
+          <span class="context-tag">{{ contextAlert.contextType === 'FNO' ? '⚡ F&O OPTION SUGGESTION' : '📈 ACTIVE STOCK SUGGESTION' }}</span>
+          <span class="action-pill" 
+                [class.buy-ce]="contextAlert.action === 'BUY_CE' || contextAlert.action === 'BUY_STOCK'"
+                [class.buy-pe]="contextAlert.action === 'BUY_PE' || contextAlert.action === 'SELL_STOCK'">
+            {{ contextAlert.actionLabel }}
+          </span>
+        </div>
+        <span class="contract-name">{{ contextAlert.symbolOrContract }}</span>
+      </div>
+
+      <!-- Pricing & Strict Risk Levels Grid -->
+      <div class="levels-grid">
+        <div class="level-cell entry-cell">
+          <span class="lbl">ENTRY PRICE</span>
+          <strong class="val mono">₹{{ contextAlert.entryPrice | number:'1.2-2' }}</strong>
+        </div>
+        <div class="level-cell sl-cell">
+          <span class="lbl">STOP LOSS (5%)</span>
+          <strong class="val mono red">₹{{ contextAlert.stopLossPrice | number:'1.2-2' }}</strong>
+          <span class="sub-val red">-₹{{ contextAlert.expectedLoss | number:'1.2-2' }} (-5%)</span>
+        </div>
+        <div class="level-cell tp-cell">
+          <span class="lbl">TARGET GAIN (15%)</span>
+          <strong class="val mono green">₹{{ contextAlert.targetPrice | number:'1.2-2' }}</strong>
+          <span class="sub-val green">+₹{{ contextAlert.expectedProfit | number:'1.2-2' }} (+15%)</span>
+        </div>
+        <div class="level-cell risk-cell">
+          <span class="lbl">RISK / REWARD</span>
+          <strong class="val mono">{{ contextAlert.riskRewardRatio }}</strong>
+          <span class="sub-val" [class.badge-low]="contextAlert.riskLevel === 'LOW'" [class.badge-mod]="contextAlert.riskLevel === 'MODERATE'" [class.badge-high]="contextAlert.riskLevel === 'HIGH'">
+            {{ contextAlert.riskLevel }} RISK
+          </span>
+        </div>
+      </div>
+
+      <!-- Technical Rationale -->
+      <div class="alert-rationale">
+        <span class="rat-icon">🎯</span>
+        <span class="rat-text">{{ contextAlert.technicalRationale }}</span>
+      </div>
+
+      <!-- Automated Execution & Risk Protection Action -->
+      <div class="alert-action-bar">
+        <div class="risk-protection-info">
+          <span class="shield-icon">🛡️</span>
+          <div class="prot-texts">
+            <span class="prot-title">AI Auto-Sell Risk Guardian</span>
+            <span class="prot-desc">Auto-sells at 5% stop-loss OR if high-risk technical reversal is detected.</span>
+          </div>
+        </div>
+
+        <button *ngIf="!executedAlertSymbols.has(contextAlert.symbolOrContract)" 
+                type="button" 
+                class="btn-accept-trade" 
+                (click)="onAcceptTrade(contextAlert)">
+          <span class="bolt">⚡</span>
+          <span>Accept & Buy Trade</span>
+        </button>
+
+        <div *ngIf="executedAlertSymbols.has(contextAlert.symbolOrContract)" class="trade-active-tag">
+          <span class="green-dot"></span>
+          <span>Trade Active in Market (Auto-Sell Watcher ON)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: INTERACTIVE CHAT STREAM -->
+    <section class="copilot-chat-area" #chatScrollArea>
+      <div class="chat-messages-list">
+        <div *ngFor="let msg of messages" class="chat-message-row" [class.user-row]="msg.sender === 'user'" [class.ai-row]="msg.sender === 'ai'">
+          <div class="msg-avatar">
+            {{ msg.sender === 'ai' ? '🤖' : '👤' }}
+          </div>
+          <div class="msg-bubble">
+            <div class="msg-text-content" [innerHTML]="msg.text"></div>
+            <span class="msg-timestamp">{{ msg.timestamp | date:'HH:mm:ss' }}</span>
+
+            <!-- Follow-up Prompt Chips -->
+            <div class="msg-followups" *ngIf="msg.followups && msg.followups.length > 0">
+              <button *ngFor="let chip of msg.followups" 
+                      type="button" 
+                      class="followup-btn" 
+                      (click)="onPromptClick(chip)">
+                {{ chip }}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Animated AI Thinking Indicator -->
+        <div *ngIf="isThinking" class="chat-message-row ai-row">
+          <div class="msg-avatar">🤖</div>
+          <div class="msg-bubble thinking-bubble">
+            <span class="thinking-dot"></span>
+            <span class="thinking-dot"></span>
+            <span class="thinking-dot"></span>
+            <span class="thinking-txt">Analyzing live ticks & market depth...</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: QUICK PROMPTS CHIPS -->
+    <div class="quick-prompts-bar">
+      <button *ngFor="let p of quickPrompts" 
+              type="button" 
+              class="quick-prompt-btn" 
+              (click)="onPromptClick(p)">
+        {{ p }}
+      </button>
+    </div>
+
+    <!-- SECTION 5: INTERACTIVE MESSAGE INPUT -->
+    <footer class="copilot-footer">
+      <form class="chat-input-form" (ngSubmit)="onSendClick()">
+        <input 
+          type="text" 
+          [(ngModel)]="userMessage" 
+          name="userMessage"
+          placeholder="Ask AI anything (e.g. Is it safe to buy CE? What about Bank Nifty?)..." 
+          class="chat-text-input" 
+          [disabled]="isThinking" />
+        <button type="submit" class="btn-send-chat" [disabled]="!userMessage.trim() || isThinking">
+          <span>Send</span>
+          <span class="arrow">➔</span>
+        </button>
+      </form>
+    </footer>
+  </aside>
+</div>
