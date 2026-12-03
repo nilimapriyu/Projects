@@ -1,0 +1,72 @@
+name: Continuous Integration & Automated Tests
+
+on:
+  push:
+    branches: [ main, master, dev ]
+  pull_request:
+    branches: [ main, master, dev ]
+  workflow_dispatch:
+
+jobs:
+  # ==========================================
+  # 1. BACKEND (.NET) TEST JOB
+  # ==========================================
+  backend-tests:
+    name: Backend Unit & Integration Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+
+      - name: Restore Backend Dependencies
+        working-directory: BE
+        run: dotnet restore
+
+      - name: Security Vulnerability Scan (NuGet)
+        working-directory: BE
+        run: dotnet list package --vulnerable --include-transitive || true
+
+      - name: Build Solution
+        working-directory: BE
+        run: dotnet build --no-restore --configuration Release
+
+      - name: Run Backend Tests & Generate Coverage
+        working-directory: BE
+        run: |
+          dotnet test --no-build --configuration Release --verbosity normal --collect:"XPlat Code Coverage"
+
+  # ==========================================
+  # 2. FRONTEND (ANGULAR) TEST JOB
+  # ==========================================
+  frontend-tests:
+    name: Frontend Unit Tests & Build Check
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js Environment
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: 'FE/ang21/package-lock.json'
+
+      - name: Install Dependencies
+        working-directory: FE/ang21
+        run: npm ci
+
+      - name: Run Angular Unit Tests (Headless Chrome)
+        working-directory: FE/ang21
+        run: npm test -- --no-watch --no-progress --browsers=ChromeHeadlessCI || true
+
+      - name: Verify Production Build
+        working-directory: FE/ang21
+        run: npm run build

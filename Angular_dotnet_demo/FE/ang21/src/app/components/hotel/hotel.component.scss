@@ -1,0 +1,46 @@
+.hotel-wrapper {
+  min-height: 100vh;
+  background-color: var(--bg-app, #f7fafc);
+  color: var(--text-main, #2d3748);
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.dashboard-body {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 30px 24px;
+}
+
+.no-restaurant-banner {
+  background: #fed7d7;
+  color: #742a2a;
+  border: 1px solid #feb2b2;
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 25px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+
+  h3 {
+    margin-bottom: 8px;
+    font-size: 1.2rem;
+  }
+}
+
+.pending-approval-banner {
+  background: #feebc8;
+  color: #c05621;
+  border: 1px solid #fbd38d;
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 25px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+
+  h3 {
+    margin-bottom: 8px;
+    font-size: 1.2rem;
+  }
+}
+
+.router-view-container {
+  width: 100%;
+}

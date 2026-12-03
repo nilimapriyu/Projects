@@ -1,0 +1,97 @@
+<div class="menu-tab-container">
+  <div *ngIf="myRestaurant && myRestaurant.isApproved">
+        <div class="tab-header-row">
+      <div>
+        <h2 class="tab-title">Menu Management</h2>
+        <p class="tab-desc">Add, edit, or toggle availability of dishes for your bistro outlet.</p>
+      </div>
+      <div class="header-actions">
+        <!-- 📊 Export Button -->
+        <button class="export-btn" (click)="exportMenuCsv()" [disabled]="menuItems.length === 0">
+          📊 Export Menu (CSV)
+        </button>
+        <!-- Add Dish Button -->
+        <button class="add-dish-btn" (click)="showAddDishForm = !showAddDishForm">
+          {{ showAddDishForm ? 'Close Form' : '+ Add New Dish' }}
+        </button>
+      </div>
+    </div>
+
+    <div *ngIf="showAddDishForm" class="add-dish-card">
+      <h3>Add Menu Item</h3>
+      <form (ngSubmit)="onSubmitDish()">
+        <div class="form-group">
+          <label for="dish-name">Dish Name</label>
+          <input type="text" id="dish-name" name="name" [(ngModel)]="dishData.name" required
+            placeholder="e.g. Red Burgundy Roast">
+        </div>
+        <div class="form-group">
+          <label for="dish-desc">Description</label>
+          <input type="text" id="dish-desc" name="description" [(ngModel)]="dishData.description" required
+            placeholder="Describe ingredients, portion, etc.">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="dish-category">Category</label>
+            <select id="dish-category" name="category" [(ngModel)]="dishData.category" required>
+              <option *ngFor="let cat of categories" [value]="cat">{{ cat }}</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="dish-price">Price (₹ INR)</label>
+            <input type="number" id="dish-price" name="price" [(ngModel)]="dishData.price" required min="1">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Dietary Type</label>
+            <div class="diet-radio-group">
+              <label class="radio-label">
+                <input type="radio" name="isVeg" [value]="true" [(ngModel)]="dishData.isVeg">
+                <span class="veg-badge">🟢 Vegetarian</span>
+              </label>
+              <label class="radio-label">
+                <input type="radio" name="isVeg" [value]="false" [(ngModel)]="dishData.isVeg">
+                <span class="nonveg-badge">🔴 Non-Vegetarian</span>
+              </label>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Dish Photo (Upload from device)</label>
+            <div class="photo-upload-container">
+              <!-- Choose Button -->
+              <label class="btn-choose-file" *ngIf="!imagePreviewUrl">
+                📷 Choose Photo
+                <input type="file" (change)="onFileSelected($event)"
+                  accept="image/png, image/jpeg, image/jpg, image/webp" hidden>
+              </label>
+
+              <!-- Instant Preview Box -->
+              <div *ngIf="imagePreviewUrl" class="image-preview-card">
+                <img [src]="imagePreviewUrl" alt="Dish Preview" class="preview-img">
+                <button type="button" class="btn-remove-photo" (click)="removePhoto()">✕ Remove</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group checkbox-group">
+          <label class="checkbox-label">
+            <input type="checkbox" name="isBestSeller" [(ngModel)]="dishData.isBestSeller">
+            <span>⭐ Mark as Bestseller</span>
+          </label>
+        </div>
+
+        <button type="submit" class="submit-dish-btn" [disabled]="isUploading">
+          {{ isUploading ? 'Uploading & Saving...' : 'Save Dish' }}
+        </button>
+
+      </form>
+    </div>
+
+    <app-data-table [data]="menuItems" [columns]="menuColumns" [actions]="menuActions"
+      (actionClicked)="handleMenuAction($event)">
+    </app-data-table>
+  </div>
+</div>

@@ -1,0 +1,70 @@
+<div class="table-responsive-container">
+  <table class="zwigy-grid-table">
+    <thead>
+      <tr>
+        <th *ngFor="let col of columns; let i = index" 
+            #thCol 
+            class="resizable-th"
+            [style.width.px]="colWidths[i] || null"
+            [style.min-width.px]="colWidths[i] || null">
+          <div class="th-content">{{ col.header }}</div>
+          <!-- ↔️ Draggable divider bar -->
+          <span class="col-resizer" 
+                (mousedown)="onResizeStart($event, i, thCol)" 
+                title="Click and drag to resize column"></span>
+        </th>
+        <th *ngIf="actions && actions.length > 0" class="actions-header">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let row of data">
+        <td *ngFor="let col of columns">
+          <ng-container *ngIf="col.type === 'currency'">
+            <span class="cell-currency">₹{{ getCellValue(row, col.field) | number:'1.2-2' }}</span>
+          </ng-container>
+
+          <ng-container *ngIf="col.type === 'date'">
+            <span class="cell-date">{{ getCellValue(row, col.field) | date:'mediumDate' }}</span>
+          </ng-container>
+
+          <ng-container *ngIf="col.type === 'boolean'">
+            <span class="cell-boolean" [ngClass]="getCellValue(row, col.field) ? 'bool-yes' : 'bool-no'">
+              <span class="bool-dot"></span>
+              <span class="bool-text">{{ getCellValue(row, col.field) ? 'Active' : 'Inactive' }}</span>
+            </span>
+          </ng-container>
+
+          <ng-container *ngIf="col.type === 'badge'">
+            <span class="cell-badge" [ngClass]="col.badgeMapping ? col.badgeMapping[getCellValue(row, col.field)] : ''">
+              {{ getCellValue(row, col.field) }}
+            </span>
+          </ng-container>
+
+          <ng-container *ngIf="!col.type || col.type === 'text'">
+            <span class="cell-text" [title]="getCellValue(row, col.field)">{{ getCellValue(row, col.field) }}</span>
+          </ng-container>
+        </td>
+
+        <td *ngIf="actions && actions.length > 0" class="actions-cell">
+          <ng-container *ngFor="let act of actions">
+            <button 
+              *ngIf="shouldShowAction(act, row)" 
+              type="button"
+              class="zwigy-table-btn" 
+              [ngClass]="act.class || 'btn-secondary'" 
+              [title]="act.title || act.label"
+              (click)="onActionClick(act.name, row)">
+              {{ act.label }}
+            </button>
+          </ng-container>
+        </td>
+      </tr>
+
+      <tr *ngIf="data.length === 0">
+        <td [attr.colspan]="columns.length + (actions && actions.length > 0 ? 1 : 0)" class="empty-table-placeholder">
+          No records found
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>

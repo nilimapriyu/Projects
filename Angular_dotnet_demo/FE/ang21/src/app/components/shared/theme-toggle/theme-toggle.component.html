@@ -1,0 +1,15 @@
+<button 
+  type="button" 
+  class="theme-toggle-btn" 
+  [class.dark]="themeService.isDark()"
+  (click)="onToggle()"
+  [attr.aria-label]="themeService.isDark() ? 'Switch to Light Mode' : 'Switch to Dark Mode'"
+  [title]="themeService.isDark() ? 'Switch to Light Mode' : 'Switch to Dark Mode'">
+  <div class="toggle-track">
+    <div class="icon-sun">☀️</div>
+    <div class="icon-moon">🌙</div>
+    <div class="toggle-thumb">
+      <span class="thumb-icon">{{ themeService.isDark() ? '🌙' : '☀️' }}</span>
+    </div>
+  </div>
+</button>

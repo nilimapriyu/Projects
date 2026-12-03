@@ -1,0 +1,39 @@
+# OS Metadata
+.DS_Store
+Thumbs.db
+
+# .NET build artifacts and caches
+BE/bin/
+BE/obj/
+bin/
+obj/
+*.user
+*.suo
+.vs/
+.vscode/
+
+# Node.js and Angular folders
+FE/ang21/node_modules/
+FE/ang21/.angular/
+FE/ang21/dist/
+node_modules/
+.angular/
+dist/
+out-tsc/
+bazel-out/
+# Logs
+Logs/
+BE/Logs/
+
+# Temporary and device files
+.local/
+BE/.local/
+Library/
+
+# Python virtual environment and caches
+AI/venv/
+venv/
+__pycache__/
+*.pyc
+.env
+
