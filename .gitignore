@@ -7,3 +7,10 @@ node_modules/
 **/bin/
 **/obj/
 **/.nuget/
+
+Angular_dotnet_demo/
+LSD/
+Trading/
+Zwigy/
+automation for mail/
+recruitment-crm/

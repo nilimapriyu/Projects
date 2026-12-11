@@ -1,6 +1,0 @@
-@EmailAutomation.Api_HostAddress = http://localhost:5210
-
-GET {{EmailAutomation.Api_HostAddress}}/weatherforecast/
-Accept: application/json
-
-###
