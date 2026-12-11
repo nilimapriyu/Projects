@@ -1,0 +1,70 @@
+@if (auth.isAuthenticated()) {
+  <mat-sidenav-container class="app-shell">
+    <mat-sidenav mode="side" opened class="app-sidenav" [class.collapsed]="sidenavCollapsed()">
+      <div class="brand" [class.collapsed]="sidenavCollapsed()">
+        <mat-icon>local_hospital</mat-icon>
+        @if (!sidenavCollapsed()) {
+          <span>AarogyaCare</span>
+        }
+      </div>
+      <mat-nav-list>
+        @for (item of navItems; track item.route) {
+          <a
+            mat-list-item
+            [routerLink]="item.route"
+            routerLinkActive="active-link"
+            [matTooltip]="sidenavCollapsed() ? item.label : ''"
+            matTooltipPosition="right">
+            <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
+            @if (!sidenavCollapsed()) {
+              <span matListItemTitle>{{ item.label }}</span>
+            }
+          </a>
+        }
+        @if (auth.isAdmin()) {
+          <a
+            mat-list-item
+            routerLink="/users"
+            routerLinkActive="active-link"
+            [matTooltip]="sidenavCollapsed() ? 'User Management' : ''"
+            matTooltipPosition="right">
+            <mat-icon matListItemIcon>group</mat-icon>
+            @if (!sidenavCollapsed()) {
+              <span matListItemTitle>User Management</span>
+            }
+          </a>
+        }
+      </mat-nav-list>
+    </mat-sidenav>
+
+    <mat-sidenav-content>
+      <mat-toolbar class="app-toolbar">
+        <button
+          mat-icon-button
+          (click)="toggleSidenav()"
+          [matTooltip]="sidenavCollapsed() ? 'Expand menu' : 'Collapse menu'"
+          aria-label="Toggle navigation menu">
+          <mat-icon>{{ sidenavCollapsed() ? 'menu' : 'menu_open' }}</mat-icon>
+        </button>
+        <span class="toolbar-title">Hospital Operations</span>
+        <span class="spacer"></span>
+        <button
+          mat-icon-button
+          (click)="theme.toggle()"
+          [matTooltip]="theme.isDark() ? 'Switch to Light Theme' : 'Switch to Dark Theme'"
+          aria-label="Toggle theme">
+          <mat-icon>{{ theme.isDark() ? 'light_mode' : 'dark_mode' }}</mat-icon>
+        </button>
+        <button mat-button (click)="auth.logout()">
+          <mat-icon>logout</mat-icon>
+          Sign out
+        </button>
+      </mat-toolbar>
+      <main class="app-content">
+        <router-outlet />
+      </main>
+    </mat-sidenav-content>
+  </mat-sidenav-container>
+} @else {
+  <router-outlet />
+}

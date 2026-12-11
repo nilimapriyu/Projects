@@ -1,0 +1,80 @@
+@use '@angular/material' as mat;
+
+:root {
+  --fd-bg: #f1f5f9;
+  --fd-surface: #ffffff;
+  --fd-border: #e2e8f0;
+  --fd-text: #0f172a;
+  --fd-muted: #64748b;
+  --fd-table-header: #f8fafc;
+}
+
+body.dark-theme {
+  --fd-bg: #0b1120;
+  --fd-surface: #111827;
+  --fd-border: #1f2937;
+  --fd-text: #f1f5f9;
+  --fd-muted: #94a3b8;
+  --fd-table-header: #1e293b;
+  color-scheme: dark;
+}
+
+html {
+  height: 100%;
+  @include mat.theme((
+    color: (
+      theme-type: light,
+      primary: mat.$cyan-palette,
+      tertiary: mat.$blue-palette,
+    ),
+    typography: Inter,
+    density: 0,
+  ));
+}
+
+body {
+  height: 100%;
+  margin: 0;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--fd-bg);
+  color: var(--fd-text);
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+h1, h2, h3 {
+  margin: 0;
+  font-weight: 600;
+  color: var(--fd-text);
+}
+
+mat-card {
+  background-color: var(--fd-surface) !important;
+  color: var(--fd-text) !important;
+  border-color: var(--fd-border) !important;
+  border-radius: 12px !important;
+}
+
+.preview-table th {
+  background: var(--fd-table-header) !important;
+  color: var(--fd-text) !important;
+}
+
+.preview-table th,
+.preview-table td {
+  border-color: var(--fd-border) !important;
+}
+
+body.dark-theme .mat-mdc-table,
+body.dark-theme .mat-mdc-header-cell,
+body.dark-theme .mat-mdc-cell {
+  background-color: var(--fd-surface) !important;
+  color: var(--fd-text) !important;
+  border-bottom-color: var(--fd-border) !important;
+}
+
+body.dark-theme .mat-mdc-form-field .mdc-text-field--outlined {
+  --mdc-outlined-text-field-outline-color: #334155;
+  --mdc-outlined-text-field-input-text-color: #f1f5f9;
+  --mdc-outlined-text-field-label-text-color: #94a3b8;
+}

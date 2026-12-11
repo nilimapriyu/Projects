@@ -1,0 +1,6 @@
+@FinDavos.Reporting.API_HostAddress = http://localhost:5075
+
+GET {{FinDavos.Reporting.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

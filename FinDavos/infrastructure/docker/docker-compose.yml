@@ -1,0 +1,115 @@
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD}"
+    ports:
+      - "127.0.0.1:1434:1433"
+    volumes:
+      - mssql_data:/var/opt/mssql
+
+  identity-api:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/Dockerfile.dotnet
+      args:
+        SERVICE_PROJECT: services/Identity/FinDavos.Identity.API/FinDavos.Identity.API.csproj
+        SERVICE_ASSEMBLY: FinDavos.Identity.API
+    ports:
+      - "127.0.0.1:5101:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__IdentityDb: "Server=sqlserver,1433;Database=FinDavos_IdentityDb;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True;"
+      Okta__Authority: "${OKTA_ISSUER}"
+    depends_on:
+      - sqlserver
+
+  reporting-api:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/Dockerfile.dotnet
+      args:
+        SERVICE_PROJECT: services/Reporting/FinDavos.Reporting.API/FinDavos.Reporting.API.csproj
+        SERVICE_ASSEMBLY: FinDavos.Reporting.API
+    ports:
+      - "127.0.0.1:5102:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__ReportingDb: "Server=sqlserver,1433;Database=FinDavos_ReportingDb;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True;"
+      Services__DataServiceUrl: "http://data-api:8080"
+      Okta__Authority: "${OKTA_ISSUER}"
+    depends_on:
+      - sqlserver
+      - data-api
+
+  data-api:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/Dockerfile.dotnet
+      args:
+        SERVICE_PROJECT: services/Data/FinDavos.Data.API/FinDavos.Data.API.csproj
+        SERVICE_ASSEMBLY: FinDavos.Data.API
+    ports:
+      - "127.0.0.1:5103:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__DataDb: "Server=sqlserver,1433;Database=FinDavos_DataDb;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True;"
+      Okta__Authority: "${OKTA_ISSUER}"
+    depends_on:
+      - sqlserver
+
+  ai-api:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/Dockerfile.dotnet
+      args:
+        SERVICE_PROJECT: services/AI/FinDavos.AI.API/FinDavos.AI.API.csproj
+        SERVICE_ASSEMBLY: FinDavos.AI.API
+    ports:
+      - "127.0.0.1:5104:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__AIDb: "Server=sqlserver,1433;Database=FinDavos_AIDb;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True;"
+      ConnectionStrings__ReadOnlyAnalyticsDb: "Server=sqlserver,1433;Database=FinDavos_DataDb;User Id=findavos_readonly;Password=${MSSQL_READONLY_PASSWORD};TrustServerCertificate=True;"
+      Services__DataServiceUrl: "http://data-api:8080"
+      OpenAI__ApiKey: "${OPENAI_API_KEY}"
+      Okta__Authority: "${OKTA_ISSUER}"
+    depends_on:
+      - sqlserver
+      - data-api
+
+  gateway:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/Dockerfile.dotnet
+      args:
+        SERVICE_PROJECT: gateway/FinDavos.Gateway/FinDavos.Gateway.csproj
+        SERVICE_ASSEMBLY: FinDavos.Gateway
+    ports:
+      - "127.0.0.1:5100:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      Okta__Authority: "${OKTA_ISSUER}"
+    command:
+      - "--ReverseProxy:Clusters:identity-cluster:Destinations:destination1:Address=http://identity-api:8080"
+      - "--ReverseProxy:Clusters:reporting-cluster:Destinations:destination1:Address=http://reporting-api:8080"
+      - "--ReverseProxy:Clusters:data-cluster:Destinations:destination1:Address=http://data-api:8080"
+      - "--ReverseProxy:Clusters:ai-cluster:Destinations:destination1:Address=http://ai-api:8080"
+    depends_on:
+      - identity-api
+      - reporting-api
+      - data-api
+      - ai-api
+
+  frontend:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/Dockerfile.frontend
+    ports:
+      - "4200:80"
+    depends_on:
+      - gateway
+
+volumes:
+  mssql_data:

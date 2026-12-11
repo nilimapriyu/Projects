@@ -1,0 +1,96 @@
+.app-shell {
+  height: 100vh;
+  background: var(--fd-bg);
+}
+
+.app-sidenav {
+  width: 256px;
+  transition: width 0.2s ease;
+  overflow-x: hidden;
+  background: #0f172a !important;
+  color: #e2e8f0 !important;
+  border-right: 1px solid #1e293b;
+  --mat-list-list-item-label-text-color: #cbd5e1;
+  --mat-list-list-item-hover-label-text-color: #ffffff;
+  --mat-list-list-item-focus-label-text-color: #ffffff;
+  --mat-list-list-item-leading-icon-color: #94a3b8;
+  --mat-list-list-item-hover-leading-icon-color: #ffffff;
+  --mat-list-list-item-focus-leading-icon-color: #ffffff;
+}
+
+.app-sidenav.collapsed {
+  width: 72px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1.25rem 1.25rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #ffffff;
+  border-bottom: 1px solid #1e293b;
+  white-space: nowrap;
+}
+
+.brand.collapsed {
+  justify-content: center;
+  padding: 1.25rem 0;
+}
+
+.brand mat-icon {
+  color: #2dd4bf;
+}
+
+.app-sidenav a[mat-list-item] {
+  color: #cbd5e1 !important;
+  margin: 0.25rem 0.5rem;
+  border-radius: 8px;
+}
+
+.app-sidenav a[mat-list-item] [matListItemTitle] {
+  color: #e2e8f0 !important;
+  font-weight: 500;
+}
+
+.app-sidenav a[mat-list-item] mat-icon {
+  color: #94a3b8 !important;
+}
+
+.active-link {
+  background: rgba(20, 184, 166, 0.25) !important;
+  color: #ffffff !important;
+  --mat-list-list-item-label-text-color: #ffffff;
+  --mat-list-list-item-leading-icon-color: #2dd4bf;
+}
+
+.active-link [matListItemTitle] {
+  color: #ffffff !important;
+  font-weight: 600;
+}
+
+.app-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--fd-surface) !important;
+  color: var(--fd-text) !important;
+  border-bottom: 1px solid var(--fd-border);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  gap: 0.5rem;
+}
+
+.toolbar-title {
+  font-weight: 600;
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+.app-content {
+  padding: 1.75rem;
+  max-width: 1440px;
+  margin: 0 auto;
+}

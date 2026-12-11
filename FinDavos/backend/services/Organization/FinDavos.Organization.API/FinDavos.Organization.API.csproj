@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.15" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\FinDavos.Organization.Application\FinDavos.Organization.Application.csproj" />
+    <ProjectReference Include="..\FinDavos.Organization.Infrastructure\FinDavos.Organization.Infrastructure.csproj" />
+    <ProjectReference Include="..\FinDavos.Organization.Contracts\FinDavos.Organization.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\building-blocks\FinDavos.Shared.Security\FinDavos.Shared.Security.csproj" />
+    <ProjectReference Include="..\..\..\building-blocks\FinDavos.Shared.Contracts\FinDavos.Shared.Contracts.csproj" />
+  </ItemGroup>
+
+</Project>
